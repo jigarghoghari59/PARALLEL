@@ -662,7 +662,13 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                navigate(`/explore?search=${encodeURIComponent(card.title)}`);
+                                if (customUniverses && customUniverses.some(u => u.id === card.id)) {
+                                  navigate(`/explore/${card.id}`);
+                                } else if (customUniverses?.[0]?.id) {
+                                  navigate(`/explore/${customUniverses[0].id}`);
+                                } else {
+                                  navigate('/explore');
+                                }
                               }}
                               className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-accent-ink font-semibold text-xs hover:bg-accent/90 active:scale-[0.98] transition-colors shadow-sm group cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                             >
@@ -674,7 +680,12 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                navigate(`/simulate?name=${encodeURIComponent(card.title)}`);
+                                const targetUni = (customUniverses || []).find(u => u.id === card.id) || customUniverses?.[0];
+                                if (targetUni && targetUni.realities?.[0]) {
+                                  navigate(`/simulate/${targetUni.id}/${targetUni.realities[1]?.id || targetUni.realities[0].id}`);
+                                } else {
+                                  navigate('/simulate');
+                                }
                               }}
                               title="Simulate Divergence"
                               className="w-10 h-10 rounded-btn bg-surface hover:bg-surface/80 border border-rule flex items-center justify-center text-muted hover:text-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"

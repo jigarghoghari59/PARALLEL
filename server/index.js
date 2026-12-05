@@ -2,36 +2,109 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-console.log(
-  "Gemini API Key Loaded:",
-  !!process.env.GEMINI_API_KEY
-);
-
 import express from "express";
 import cors from "cors";
+import helmet from "helmet";
 import rateLimit from "express-rate-limit";
 import universeRoutes from "./routes/universeRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 
-const app = express();
+const IS_PROD = process.env.NODE_ENV === "production";
 const PORT = process.env.PORT || 5000;
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "*";
 
-// Middleware
+// --- Safe startup log (reveals no secret values) ---
+if (process.env.GEMINI_API_KEY) {
+  console.log("Gemini AI configured: key present");
+} else if (process.env.MOCK_AI === "true") {
+  console.log("Gemini AI configured: mock mode");
+} else {
+  console.log("Gemini AI configured: no key" + (IS_PROD ? " — WARNING: AI calls will fail in production" : ""));
+}
+
+// --- CORS origins ---
+let corsOrigins;
+if (IS_PROD) {
+  if (!process.env.CLIENT_ORIGIN) {
+    console.error("[PARALLEL] FATAL: CLIENT_ORIGIN is required in production. Exiting.");
+    process.exit(1);
+  }
+  corsOrigins = process.env.CLIENT_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean);
+} else {
+  corsOrigins = process.env.CLIENT_ORIGIN
+    ? process.env.CLIENT_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean)
+    : ["http://localhost:5173", "http://localhost:3000"];
+}
+
+const app = express();
+
+// Trust reverse proxy (Render, etc.) — ensures real client IP is used for rate limiting
+app.set("trust proxy", 1);
+
+// Security headers
+app.use(helmet());
+
+// CORS
 app.use(
   cors({
-    origin: CLIENT_ORIGIN,
+    origin: (origin, callback) => {
+      // Allow no-origin requests (server-to-server, curl) only in development
+      if (!origin) {
+        return callback(null, !IS_PROD);
+      }
+      if (corsOrigins.includes(origin)) {
+        return callback(null, true);
+      }
+      return callback(new Error("Not allowed by CORS"));
+    },
     methods: ["GET", "POST", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
 );
 
-app.use(express.json({ limit: "1mb" }));
+// Body parser — 100kb limit (inputs are short text)
+app.use(express.json({ limit: "100kb" }));
 
-// Rate Limiter per docs/AI_INTEGRATION.md (20 requests per 15 minutes per IP for AI endpoints, relaxed in dev)
-const limiter = rateLimit({
+// --- Daily AI cap (in-memory, resets at 00:00 UTC) ---
+const DAILY_AI_LIMIT = parseInt(process.env.DAILY_AI_LIMIT, 10) || 300;
+let dailyCounter = 0;
+let dailyResetDate = new Date().toISOString().slice(0, 10); // YYYY-MM-DD UTC
+
+function dailyCapMiddleware(req, res, next) {
+  const todayUtc = new Date().toISOString().slice(0, 10);
+  if (todayUtc !== dailyResetDate) {
+    dailyCounter = 0;
+    dailyResetDate = todayUtc;
+  }
+  if (dailyCounter >= DAILY_AI_LIMIT) {
+    return res.status(429).json({
+      error: {
+        code: "AI_CAPACITY",
+        message: "The multiverse engine has reached its daily capacity. Please try again tomorrow.",
+      },
+    });
+  }
+  dailyCounter++;
+  next();
+}
+
+// --- General limiter (all /api/ routes; generous limit) ---
+const generalLimiter = rateLimit({
   windowMs: 15 * 60 * 1000,
-  max: process.env.NODE_ENV === "production" ? 20 : 100,
+  max: IS_PROD ? 300 : 1000,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: {
+      code: "RATE_LIMIT",
+      message: "Too many requests. Please try again later.",
+    },
+  },
+});
+
+// --- Stricter AI limiter for universe POST routes ---
+const aiLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  max: IS_PROD ? 20 : 100,
   standardHeaders: true,
   legacyHeaders: false,
   message: {
@@ -42,25 +115,30 @@ const limiter = rateLimit({
   },
 });
 
-app.use("/api/", limiter);
-
-// Health check endpoint
-app.get("/api/health", (req, res) => {
+// Health check — under general limiter only, never touched by AI limiter
+app.get("/api/health", generalLimiter, (req, res) => {
   res.json({
     status: "ok",
-    model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
     timestamp: new Date().toISOString(),
   });
 });
 
-// AI Universe Routes
-app.use("/api/universe", universeRoutes);
+// Apply general limiter to remaining /api/ routes
+app.use("/api/", generalLimiter);
+
+// AI Universe Routes — with AI limiter + daily cap
+app.use("/api/universe", aiLimiter, dailyCapMiddleware, universeRoutes);
 
 // Centralized error handler
 app.use(errorHandler);
 
-app.listen(PORT, "0.0.0.0", () => {
-  console.log(`PARALLEL Server listening on http://0.0.0.0:${PORT}`);
-});
+let serverInstance = null;
+if (process.env.NODE_ENV !== "test") {
+  serverInstance = app.listen(PORT, "0.0.0.0", () => {
+    console.log(`PARALLEL Server listening on http://0.0.0.0:${PORT}`);
+  });
+}
 
+export { serverInstance };
 export default app;

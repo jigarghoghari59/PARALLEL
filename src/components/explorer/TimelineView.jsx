@@ -23,120 +23,117 @@ export function TimelineView({
   const [timeDropdownOpen, setTimeDropdownOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
 
-  // Selected event / reality on the right panel
-  const [selectedMilestoneId, setSelectedMilestoneId] = useState("milestone-1");
+  // Derive milestones dynamically from universe
+  const buildMilestones = () => {
+    const list = [];
+    (universe?.realities || []).forEach((reality, rIdx) => {
+      const isOriginal = reality.type === "original" || rIdx === 0;
+      const badge = isOriginal ? "REALITY A" : `REALITY ${String.fromCharCode(65 + rIdx)}`;
 
-  // Timeline events matching Image 3
-  const milestones = [
-    {
-      id: "milestone-1",
-      year: "2026",
-      date: "Mar 2026",
-      category: "Career",
-      title: "Software Developer",
-      description: "You chose to build a career in tech.",
-      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=85",
-      panelData: {
-        badge: "REALITY A",
-        title: "Software Developer",
-        subtitle: "A successful tech journey in the digital world.",
-        image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=85",
-        meta: [
-          { icon: Calendar, label: "2026 - Present" },
-          { icon: Briefcase, label: "Career" },
-          { icon: MapPin, label: "Remote" },
-        ],
-        stats: { events: 4, branches: 2, successRate: "95%" },
-        keyEvents: [
-          "Started coding in college",
-          "Built first major project",
-          "Got placed at a top tech company",
-        ],
-        realityId: "real-software-dev",
-      },
-    },
-    {
-      id: "milestone-2",
-      year: "2027",
-      date: "Jul 2027",
-      category: "Lifestyle",
-      title: "Travel the World",
-      description: "You started exploring the world.",
-      image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=85",
-      panelData: {
-        badge: "BRANCH B",
-        title: "Global Nomad",
-        subtitle: "A journey of discovery through continents and cultures.",
-        image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85",
-        meta: [
-          { icon: Calendar, label: "2027 - Present" },
-          { icon: Briefcase, label: "Lifestyle" },
-          { icon: MapPin, label: "Worldwide" },
-        ],
-        stats: { events: 6, branches: 3, successRate: "92%" },
-        keyEvents: [
-          "Published alpine photo collection",
-          "Reached 50k expedition readers",
-          "Established remote creative studio",
-        ],
-        realityId: "real-mechanical-eng",
-      },
-    },
-    {
-      id: "milestone-3",
-      year: "2027",
-      date: "Jan 2027",
-      category: "Education",
-      title: "Start a Company",
-      description: "You founded your own tech company.",
-      image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=85",
-      panelData: {
-        badge: "VENTURE PATH",
-        title: "Tech Entrepreneur",
-        subtitle: "Pioneering intelligent software systems for global markets.",
-        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=85",
-        meta: [
-          { icon: Calendar, label: "2027 - Present" },
-          { icon: Briefcase, label: "Venture" },
-          { icon: MapPin, label: "San Francisco" },
-        ],
-        stats: { events: 5, branches: 2, successRate: "88%" },
-        keyEvents: [
-          "Incorporated cloud platform",
-          "Raised angel seed funding",
-          "Built foundational engineering team",
-        ],
-        realityId: "real-product-manager",
-      },
-    },
-    {
-      id: "milestone-4",
-      year: "2028",
-      date: "Oct 2028",
-      category: "Personal",
-      title: "Better Health",
-      description: "You focused on your health and wellness.",
-      image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=85",
-      panelData: {
-        badge: "WELLNESS VECTOR",
-        title: "Holistic Wellness",
-        subtitle: "Cultivating balance, longevity, and peaceful daily life.",
-        image: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1000&q=85",
-        meta: [
-          { icon: Calendar, label: "2028 - Present" },
-          { icon: Briefcase, label: "Lifestyle" },
-          { icon: MapPin, label: "Alps & Coastal" },
-        ],
-        stats: { events: 4, branches: 1, successRate: "98%" },
-        keyEvents: [
-          "Adopted restorative physical routine",
-          "Balanced professional and personal time",
-          "Reached peak physical vitality",
-        ],
-        realityId: "real-software-dev",
-      },
-    },
-  ];
+      // First add reality origin milestone
+      const firstEvt = reality.events?.[0];
+      const year = firstEvt?.year ? String(firstEvt.year) : (2026 + rIdx * 2).toString();
+
+      list.push({
+        id: `milestone-${reality.id}-origin`,
+        year,
+        date: `Jan ${year}`,
+        category: reality.category || universe?.category || "Career",
+        title: reality.name || "Parallel Reality",
+        description: reality.summary || reality.outcome || "A distinct timeline initialized.",
+        image: reality.image || (isOriginal
+          ? "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=85"
+          : "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=85"),
+        panelData: {
+          badge,
+          title: reality.name || "Parallel Reality",
+          subtitle: `${reality.career || reality.industry || "Explorer"} • ${reality.location || "Remote"}`,
+          image: reality.image || "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=85",
+          meta: [
+            { icon: Calendar, label: `${year} - Present` },
+            { icon: Briefcase, label: reality.industry || reality.category || "Career" },
+            { icon: MapPin, label: reality.location || "Remote" },
+          ],
+          stats: {
+            events: (reality.events || []).length || 3,
+            branches: rIdx === 0 ? 2 : 1,
+            successRate: isOriginal ? "95%" : "92%",
+          },
+          keyEvents: (reality.events && reality.events.length)
+            ? reality.events.map((e) => e.title)
+            : ["Decision point manifested", "Path divergence solidified", "Parallel future established"],
+          realityId: reality.id,
+        },
+      });
+
+      // Also add subsequent milestone events from reality
+      (reality.events || []).slice(1, 3).forEach((evt, eIdx) => {
+        const evtYear = evt.year ? String(evt.year) : (2026 + eIdx + 1).toString();
+        list.push({
+          id: `milestone-${evt.id || eIdx}`,
+          year: evtYear,
+          date: `Jul ${evtYear}`,
+          category: evt.category || reality.category || "Growth",
+          title: evt.title,
+          description: evt.description || evt.consequences || "Pivotal reality event.",
+          image: reality.image || "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=800&q=85",
+          panelData: {
+            badge: `${badge} • EVENT`,
+            title: evt.title,
+            subtitle: evt.description || "Key evolutionary point in this timeline.",
+            image: reality.image || "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85",
+            meta: [
+              { icon: Calendar, label: evtYear },
+              { icon: Briefcase, label: evt.category || "Milestone" },
+              { icon: MapPin, label: reality.location || "Global" },
+            ],
+            stats: {
+              events: (reality.events || []).length,
+              branches: 1,
+              successRate: "94%",
+            },
+            keyEvents: evt.skills?.length
+              ? evt.skills
+              : [evt.consequences || "Event executed successfully", "Pivotal progression point"],
+            realityId: reality.id,
+          },
+        });
+      });
+    });
+
+    if (list.length === 0) {
+      list.push({
+        id: "milestone-default",
+        year: "2026",
+        date: "Present",
+        category: "Career",
+        title: "Original Timeline",
+        description: "The baseline trajectory.",
+        image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=85",
+        panelData: {
+          badge: "REALITY A",
+          title: "Original Timeline",
+          subtitle: "Current reality",
+          image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=85",
+          meta: [
+            { icon: Calendar, label: "2026 - Present" },
+            { icon: Briefcase, label: "Core" },
+            { icon: MapPin, label: "Origin" },
+          ],
+          stats: { events: 1, branches: 1, successRate: "95%" },
+          keyEvents: ["Baseline started"],
+          realityId: "default",
+        },
+      });
+    }
+
+    return list;
+  };
+
+  const milestones = buildMilestones();
+
+  // Selected event / reality on the right panel
+  const [selectedMilestoneId, setSelectedMilestoneId] = useState(milestones[0]?.id || "milestone-0");
 
   // Filter milestones by category if selected
   const filteredMilestones = milestones.filter((m) => {
@@ -409,8 +406,8 @@ export function TimelineView({
               </div>
             </div>
 
-            {/* Bottom Button: View Full Details */}
-            <div className="pt-4 border-t border-rule/60 mt-4">
+            {/* Bottom Buttons: View Full Details & Simulate */}
+            <div className="pt-4 border-t border-rule/60 mt-4 space-y-2">
               <button
                 type="button"
                 onClick={() => {
@@ -422,6 +419,17 @@ export function TimelineView({
               >
                 <span>View Full Details</span>
                 <ArrowRight size={13} className="text-accent" aria-hidden="true" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  navigate(
+                    `/simulate/${universe?.id || "uni-computer-eng-01"}/${activePanel.realityId}`
+                  );
+                }}
+                className="w-full py-2 px-3 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-xs font-medium text-accent transition-colors cursor-pointer text-center"
+              >
+                Simulate A Day in this Timeline
               </button>
             </div>
           </motion.div>

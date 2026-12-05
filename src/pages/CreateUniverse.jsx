@@ -1,6 +1,6 @@
 // src/pages/CreateUniverse.jsx
 import React, { useState, useEffect } from "react";
-import { useNavigate, useLocation } from "react-router-dom";
+import { useNavigate, useLocation, Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   GitFork,
@@ -135,13 +135,26 @@ export default function CreateUniverse() {
         return;
       }
 
+      // Use response.id as universeId (fallback to response.universeId or generated id for malformed response)
+      const universeId = response?.id || response?.universeId || `univ-${Date.now()}`;
+      const createdAt = typeof response?.createdAt === "number" || typeof response?.createdAt === "string"
+        ? response.createdAt
+        : Date.now();
+
       let realities = response?.realities || response?.universes || [];
+
+      // Keep each reality's universeId consistent with the universe id
+      realities = realities.map((r) => ({
+        ...r,
+        universeId,
+      }));
+
       const hasOriginal = realities.some((r) => r.type === "original");
 
       if (!hasOriginal) {
         const rootReality = {
           id: `real-orig-${Date.now()}`,
-          universeId: response?.universeId || `univ-${Date.now()}`,
+          universeId,
           name: "Original Timeline",
           type: "original",
           status: "Baseline reality",
@@ -159,18 +172,28 @@ export default function CreateUniverse() {
         realities = [rootReality, ...realities];
       }
 
+      const uniTitle = response?.title || response?.name || response?.universeName || trimmedDecision.slice(0, 48);
+      const primaryRealityName = realities[0]?.name || "Original Path";
+      const altRealityName = realities[1]?.name || realities[0]?.name || "Alternative Path";
+      const pathText = `${primaryRealityName} → ${altRealityName}`;
+
       const newUniverse = {
-        id: response?.universeId || `univ-${Date.now()}`,
-        name: response?.universeName || trimmedDecision.slice(0, 48),
-        originalDecision: trimmedDecision,
-        category,
-        durationYears: Number(durationYears) || 10,
-        createdAt: new Date().toISOString(),
+        id: universeId,
+        title: uniTitle,
+        name: uniTitle,
+        pathText,
+        status: "original",
+        badgeColor: "sage",
+        originalDecision: response?.originalDecision || trimmedDecision,
+        category: response?.category || category,
+        durationYears: Number(response?.durationYears ?? durationYears) || 10,
+        createdAt,
+        bookmarked: Boolean(response?.bookmarked),
         realities,
       };
 
       saveUniverseToContext(newUniverse);
-      navigate(`/explore/${newUniverse.id}`);
+      navigate(`/explore/${newUniverse.id}`, { state: { universe: newUniverse } });
     } catch (err) {
       setIsLoading(false);
       setErrorMessage(
@@ -472,6 +495,16 @@ export default function CreateUniverse() {
               <span>Estimated time: 15 to 30s</span>
             </div>
           </div>
+
+          {/* LEGAL & AI NOTICE */}
+          <p className="text-[11px] sm:text-xs text-muted leading-relaxed mt-1">
+            <Link
+              to="/legal"
+              className="text-muted hover:text-ink underline underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-sm"
+            >
+              AI-generated speculative fiction. Your text is sent to Google Gemini to generate results.
+            </Link>
+          </p>
         </div>
       </div>
 

@@ -30,38 +30,28 @@ import { useUniverse } from "../context/UniverseContext";
 import { api } from "../services/apiClient";
 import { Modal } from "../components/common/Modal";
 
-// Preset comparison items
-const DEFAULT_PRESETS = [
-  {
-    id: "preset-1",
-    universeId: "uni-computer-eng-01",
-    realityIds: ["real-software-dev", "real-mechanical-eng"],
-    title: "Computer Eng. vs Mechanical Eng.",
-    subtitle: "2 Realities",
-    image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=85",
-  },
-  {
-    id: "preset-2",
-    universeId: "uni-auto-path-03",
-    realityIds: ["real-auto-aero", "real-auto-motorsport"],
-    title: "Stay in India vs Move Abroad",
-    subtitle: "2 Realities",
-    image: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=85",
-  },
-  {
-    id: "preset-3",
-    universeId: "uni-tech-ent-04",
-    realityIds: ["real-seed-founder", "real-venture-partner"],
-    title: "Tech vs Business",
-    subtitle: "2 Realities",
-    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=85",
-  },
-];
+// Dynamic presets derived from real universes
+
 
 export default function Compare() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { universes, getComparison, saveComparison } = useUniverse();
+
+  // Dynamic presets generated only from real universes with >= 2 realities
+  const dynamicPresets = useMemo(() => {
+    if (!Array.isArray(universes)) return [];
+    return universes
+      .filter((u) => u.realities && u.realities.length >= 2)
+      .map((u) => ({
+        id: `preset-${u.id}`,
+        universeId: u.id,
+        realityIds: [u.realities[0].id, u.realities[1].id],
+        title: `${u.realities[0].name} vs ${u.realities[1].name}`,
+        subtitle: `${u.realities.length} Realities in ${u.title || "Universe"}`,
+        image: u.image || u.realities[0].image || "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=85",
+      }));
+  }, [universes]);
 
   // Modal for new comparison
   const [newComparisonModalOpen, setNewComparisonModalOpen] = useState(false);
@@ -332,40 +322,46 @@ export default function Compare() {
 
             {/* Presets List */}
             <div className="space-y-2 pt-1">
-              {DEFAULT_PRESETS.map((preset) => {
-                const active = isPresetActive(preset);
+              {dynamicPresets.length > 0 ? (
+                dynamicPresets.map((preset) => {
+                  const active = isPresetActive(preset);
 
-                return (
-                  <button
-                    key={preset.id}
-                    onClick={() => handleSelectPreset(preset)}
-                    className={`w-full text-left p-3 rounded-card flex items-center gap-3 transition-colors duration-150 cursor-pointer overflow-hidden border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
-                      active
-                        ? "bg-accent/10 border-accent/40 text-ink"
-                        : "bg-surface/50 hover:bg-surface border-rule text-muted hover:text-ink"
-                    }`}
-                  >
-                    {/* Thumbnail Image */}
-                    <div className="w-11 h-11 rounded-lg overflow-hidden bg-paper-3 border border-rule shrink-0">
-                      <img
-                        src={preset.image}
-                        alt={preset.title}
-                        className="w-full h-full object-cover opacity-80"
-                      />
-                    </div>
+                  return (
+                    <button
+                      key={preset.id}
+                      onClick={() => handleSelectPreset(preset)}
+                      className={`w-full text-left p-3 rounded-card flex items-center gap-3 transition-colors duration-150 cursor-pointer overflow-hidden border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                        active
+                          ? "bg-accent/10 border-accent/40 text-ink"
+                          : "bg-surface/50 hover:bg-surface border-rule text-muted hover:text-ink"
+                      }`}
+                    >
+                      {/* Thumbnail Image */}
+                      <div className="w-11 h-11 rounded-lg overflow-hidden bg-paper-3 border border-rule shrink-0">
+                        <img
+                          src={preset.image}
+                          alt={preset.title}
+                          className="w-full h-full object-cover opacity-80"
+                        />
+                      </div>
 
-                    {/* Text */}
-                    <div className="min-w-0 flex-1">
-                      <h4 className="text-xs font-semibold text-ink truncate leading-tight">
-                        {preset.title}
-                      </h4>
-                      <p className="text-[11px] text-muted mt-0.5">
-                        {preset.subtitle}
-                      </p>
-                    </div>
-                  </button>
-                );
-              })}
+                      {/* Text */}
+                      <div className="min-w-0 flex-1">
+                        <h4 className="text-xs font-semibold text-ink truncate leading-tight">
+                          {preset.title}
+                        </h4>
+                        <p className="text-[11px] text-muted mt-0.5">
+                          {preset.subtitle}
+                        </p>
+                      </div>
+                    </button>
+                  );
+                })
+              ) : (
+                <div className="p-3.5 rounded-card bg-surface/30 border border-rule text-xs text-muted leading-relaxed">
+                  No multi-reality universes available yet. Create alternate branches to compare them here.
+                </div>
+              )}
             </div>
 
             {/* Inset Panel: Explore More */}
@@ -805,8 +801,8 @@ export default function Compare() {
                 </div>
 
                 {/* Speculative notice */}
-                <div className="relative z-10 pt-6 text-[11px] text-muted/70">
-                  AI-generated speculative comparison, not predictive fact.
+                <div className="relative z-10 pt-6 text-[11px] text-muted/70 text-center">
+                  All universes, timelines, and outcomes are AI-generated speculative fiction and do not guarantee future predictions.
                 </div>
               </div>
             </div>

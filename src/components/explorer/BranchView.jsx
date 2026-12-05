@@ -25,162 +25,207 @@ export function BranchView({
   const [timeDropdownOpen, setTimeDropdownOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
 
-  // Default active branch matches Image 2: "Travel Branch"
-  const [selectedBranchId, setSelectedBranchId] = useState("travel");
+  // Extract dynamic realities from universe
+  const originalReality =
+    universe?.realities?.find((r) => r.type === "original" || !r.parentRealityId) ||
+    universe?.realities?.[0] ||
+    null;
+  const altRealities =
+    universe?.realities?.filter((r) => r.id !== originalReality?.id) || [];
 
-  // Branch data dictionary matching Image 2
-  const branchData = {
-    original: {
-      id: "original",
-      title: "Original Timeline",
-      subtitle: "Your current reality",
-      date: "Now",
-      category: "Career",
-      image: "https://images.unsplash.com/photo-1506703719100-a0f3a48c0f86?auto=format&fit=crop&w=800&q=85",
-      description: "The baseline reality from which all parallel vectors diverge.",
+  // Build branchData dynamically from actual universe data
+  const buildBranchData = () => {
+    const data = {};
+
+    const rootReality = originalReality || {
+      id: "real-software-dev",
+      name: "Original Timeline",
+      career: "Software Developer",
+      location: "San Francisco, CA",
+      skills: ["Core Engineering"],
+      summary: "Your current reality",
+      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=85",
+    };
+
+    const primaryAlt = altRealities[0] || rootReality;
+    const secondaryAlt = altRealities[1] || primaryAlt;
+
+    const makeBranch = (id, realityId, title, subtitle, date, category, image, description, location, path, details) => ({
+      id,
+      realityId: realityId || rootReality.id,
+      title,
+      subtitle,
+      date,
+      category,
+      image,
+      description,
       meta: [
-        { icon: Calendar, label: "Present" },
-        { icon: Compass, label: "San Francisco" },
-        { icon: Tag, label: "Anchor Reality" },
+        { icon: Calendar, label: date },
+        { icon: Compass, label: location || "Earth" },
+        { icon: Tag, label: category },
       ],
-      path: ["Original Timeline"],
-      details: ["Baseline trajectory", "Full memory retention", "Known outcomes"],
-    },
-    career: {
-      id: "career",
-      title: "Career Focus",
-      subtitle: "Tech journey continues...",
-      date: "Mar 2026",
-      category: "Career",
-      image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=85",
-      description: "Diving deeper into enterprise tech, scaling systems, and building high-impact tech companies.",
-      meta: [
-        { icon: Calendar, label: "Mar 2026" },
-        { icon: Compass, label: "Silicon Valley" },
-        { icon: Tag, label: "Career" },
-      ],
-      path: ["Original Timeline", "Career Focus", "Startup / FAANG"],
-      details: ["Deep tech mastery", "Rapid startup scaling", "Venture equity potential"],
-    },
-    startup: {
-      id: "startup",
-      title: "Startup Founder",
-      subtitle: "Build your own company...",
-      date: "2030+",
-      category: "Career",
-      image: "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=85",
-      description: "Bootstrapping an AI-driven platform into a venture-backed enterprise.",
-      meta: [
-        { icon: Calendar, label: "2030+" },
-        { icon: Compass, label: "San Francisco" },
-        { icon: Tag, label: "Founder" },
-      ],
-      path: ["Original Timeline", "Career Focus", "Startup Founder"],
-      details: ["High risk & reward", "Team builder", "Industry disruptor"],
-    },
-    google: {
-      id: "google",
-      title: "Google SDE",
-      subtitle: "Join Google",
-      date: "2030+",
-      category: "Career",
-      image: "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=85",
-      description: "Contributing to world-class machine intelligence and foundational models.",
-      meta: [
-        { icon: Calendar, label: "2030+" },
-        { icon: Compass, label: "Mountain View" },
-        { icon: Tag, label: "FAANG" },
-      ],
-      path: ["Original Timeline", "Career Focus", "Google SDE"],
-      details: ["Global scale infrastructure", "Top compensation", "Frontier research"],
-    },
-    travel: {
-      id: "travel",
-      title: "Travel Branch",
-      subtitle: "Explore the world and create unforgettable memories.",
-      date: "Jul 2027",
-      category: "Lifestyle",
-      image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85",
-      description: "Explore the world and create unforgettable memories.",
-      meta: [
-        { icon: Calendar, label: "Jul 2027" },
-        { icon: Compass, label: "Global" },
-        { icon: Tag, label: "Lifestyle" },
-      ],
-      path: ["Original Timeline", "Travel Branch", "Japan Trip / Switzerland"],
-      details: [
-        "World travel experience",
-        "New cultures & skills",
-        "A fresh perspective",
-      ],
-    },
-    japan: {
-      id: "japan",
-      title: "Japan Trip",
-      subtitle: "Experience Tokyo & Kyoto cultural immersion.",
-      date: "2028",
-      category: "Lifestyle",
-      image: "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=85",
-      description: "Submerging into Tokyo's neon streets and Kyoto's tranquil zen sanctuaries.",
-      meta: [
-        { icon: Calendar, label: "2028" },
-        { icon: Compass, label: "Tokyo, Japan" },
-        { icon: Tag, label: "Lifestyle" },
-      ],
-      path: ["Original Timeline", "Travel Branch", "Japan Trip"],
-      details: ["Language learning", "Visual documentation", "Urban exploration"],
-    },
-    switzerland: {
-      id: "switzerland",
-      title: "Switzerland",
-      subtitle: "Alpine adventures and mountain mindfulness.",
-      date: "2028",
-      category: "Lifestyle",
-      image: "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=800&q=85",
-      description: "Hiking through the Bernese Oberland and capturing snow-capped peaks.",
-      meta: [
-        { icon: Calendar, label: "2028" },
-        { icon: Compass, label: "Alps, Switzerland" },
-        { icon: Tag, label: "Lifestyle" },
-      ],
-      path: ["Original Timeline", "Travel Branch", "Switzerland"],
-      details: ["High-altitude photography", "Decelerated living", "Wilderness resilience"],
-    },
-    education: {
-      id: "education",
-      title: "Education Path",
-      subtitle: "Higher Studies Abroad",
-      date: "Oct 2027",
-      category: "Education",
-      image: "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=85",
-      description: "Advancing into doctoral research in distributed computing and neural architectures.",
-      meta: [
-        { icon: Calendar, label: "Oct 2027" },
-        { icon: Compass, label: "Cambridge, MA" },
-        { icon: Tag, label: "Education" },
-      ],
-      path: ["Original Timeline", "Education Path"],
-      details: ["Peer-reviewed publications", "Academic fellowship", "Intellectual autonomy"],
-    },
-    different: {
-      id: "different",
-      title: "Different Life",
-      subtitle: "A peaceful life",
-      date: "2026",
-      category: "Lifestyle",
-      image: "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=85",
-      description: "Choosing quiet contentment, simple routines, and intentional everyday peace.",
-      meta: [
-        { icon: Calendar, label: "2026" },
-        { icon: Compass, label: "Coastal Retreat" },
-        { icon: Tag, label: "Wellness" },
-      ],
-      path: ["Original Timeline", "Different Life"],
-      details: ["Stress-free environment", "Daily creative hobbies", "Deeper relationships"],
-    },
+      path,
+      details: (details && details.length) ? details.slice(0, 3) : ["Parallel vector", "Unique experiences", "Simulated path"],
+    });
+
+    data.original = makeBranch(
+      "original",
+      rootReality.id,
+      rootReality.name || "Original Timeline",
+      rootReality.career || "Your baseline reality",
+      "Now",
+      "Career",
+      rootReality.image || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=85",
+      rootReality.summary || "The baseline reality from which all parallel vectors diverge.",
+      rootReality.location,
+      ["Original Timeline"],
+      rootReality.skills || ["Baseline trajectory", "Known outcomes"]
+    );
+
+    data.career = makeBranch(
+      "career",
+      primaryAlt.id,
+      primaryAlt.name || "Divergent Vector",
+      primaryAlt.career || "Alternative Path",
+      primaryAlt.events?.[0]?.year ? String(primaryAlt.events[0].year) : "Mar 2026",
+      primaryAlt.category || "Career",
+      primaryAlt.image || "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=800&q=85",
+      primaryAlt.summary || "A parallel trajectory through alternate choices.",
+      primaryAlt.location,
+      ["Original Timeline", primaryAlt.name || "Divergent Vector"],
+      primaryAlt.skills || ["New skills", "Parallel opportunities"]
+    );
+
+    data.travel = makeBranch(
+      "travel",
+      secondaryAlt.id,
+      secondaryAlt.name || "Exploration Branch",
+      secondaryAlt.career || "Lifestyle & Discovery",
+      secondaryAlt.events?.[0]?.year ? String(secondaryAlt.events[0].year) : "Jul 2027",
+      secondaryAlt.category || "Lifestyle",
+      secondaryAlt.image || "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85",
+      secondaryAlt.summary || "Exploring uncharted horizons and creative expression.",
+      secondaryAlt.location,
+      ["Original Timeline", secondaryAlt.name || "Exploration Branch"],
+      secondaryAlt.skills || ["Adaptability", "Broadened perspective"]
+    );
+
+    data.education = makeBranch(
+      "education",
+      primaryAlt.id,
+      primaryAlt.events?.[1]?.title || "Advanced Mastery",
+      primaryAlt.events?.[1]?.category || "Deep Learning",
+      primaryAlt.events?.[1]?.year ? String(primaryAlt.events[1].year) : "Oct 2027",
+      "Education",
+      "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=800&q=85",
+      primaryAlt.events?.[1]?.description || "Advancing into specialized research and higher craft.",
+      primaryAlt.location,
+      ["Original Timeline", "Mastery Path"],
+      primaryAlt.events?.[1]?.skills || ["Deep focus", "Intellectual autonomy"]
+    );
+
+    data.different = makeBranch(
+      "different",
+      rootReality.id,
+      rootReality.events?.[1]?.title || "Balanced Rhythm",
+      "A peaceful life",
+      "2026",
+      "Lifestyle",
+      "https://images.unsplash.com/photo-1513694203232-719a280e022f?auto=format&fit=crop&w=800&q=85",
+      "Choosing quiet contentment, simple routines, and intentional everyday peace.",
+      rootReality.location,
+      ["Original Timeline", "Balanced Rhythm"],
+      ["Stress-free environment", "Daily creative hobbies", "Deeper relationships"]
+    );
+
+    data.startup = makeBranch(
+      "startup",
+      primaryAlt.id,
+      primaryAlt.events?.[0]?.title || "Venture Initiative",
+      "Build your own path...",
+      "2030+",
+      "Venture",
+      "https://images.unsplash.com/photo-1497215728101-856f4ea42174?auto=format&fit=crop&w=800&q=85",
+      primaryAlt.events?.[0]?.description || "Bootstrapping an initiative into an independent powerhouse.",
+      primaryAlt.location,
+      ["Original Timeline", primaryAlt.name || "Divergent Vector", "Venture Initiative"],
+      primaryAlt.events?.[0]?.skills || ["High leverage", "Ownership"]
+    );
+
+    data.google = makeBranch(
+      "google",
+      rootReality.id,
+      rootReality.events?.[0]?.title || "Enterprise Architecture",
+      "Join top-tier organization",
+      "2030+",
+      "Career",
+      "https://images.unsplash.com/photo-1573164713988-8665fc963095?auto=format&fit=crop&w=800&q=85",
+      rootReality.events?.[0]?.description || "Contributing to foundational systems at world-class scale.",
+      rootReality.location,
+      ["Original Timeline", "Enterprise Architecture"],
+      rootReality.events?.[0]?.skills || ["Planetary scale", "Deep engineering"]
+    );
+
+    data.japan = makeBranch(
+      "japan",
+      secondaryAlt.id,
+      secondaryAlt.events?.[0]?.title || "Cultural Immersion",
+      "Tokyo & Kyoto expedition",
+      "2028",
+      "Lifestyle",
+      "https://images.unsplash.com/photo-1493976040374-85c8e12f0c0e?auto=format&fit=crop&w=800&q=85",
+      secondaryAlt.events?.[0]?.description || "Submerging into tranquil sanctuaries and hypermodern streets.",
+      secondaryAlt.location,
+      ["Original Timeline", secondaryAlt.name || "Exploration Branch", "Cultural Immersion"],
+      secondaryAlt.events?.[0]?.skills || ["Cultural fluency", "Visual documentation"]
+    );
+
+    data.switzerland = makeBranch(
+      "switzerland",
+      secondaryAlt.id,
+      secondaryAlt.events?.[1]?.title || "Alpine Summit",
+      "Mountain mindfulness",
+      "2028",
+      "Lifestyle",
+      "https://images.unsplash.com/photo-1530122037265-a5f1f91d3b99?auto=format&fit=crop&w=800&q=85",
+      secondaryAlt.events?.[1]?.description || "Capturing snow-capped peaks and embracing stillness.",
+      secondaryAlt.location,
+      ["Original Timeline", secondaryAlt.name || "Exploration Branch", "Alpine Summit"],
+      secondaryAlt.events?.[1]?.skills || ["Mindfulness", "Wilderness resilience"]
+    );
+
+    if (rootReality.id) data[rootReality.id] = data.original;
+    if (primaryAlt.id) data[primaryAlt.id] = data.career;
+    if (secondaryAlt.id && secondaryAlt.id !== primaryAlt.id) data[secondaryAlt.id] = data.travel;
+
+    return data;
   };
 
-  const activeBranch = branchData[selectedBranchId] || branchData.travel;
+  const branchData = buildBranchData();
+  const rootId = originalReality?.id || "original";
+
+  // Default active branch is first alternative reality, or root
+  const [selectedBranchId, setSelectedBranchId] = useState(
+    altRealities[0]?.id || rootId
+  );
+
+  const activeBranch = branchData[selectedBranchId] || branchData[rootId] || {
+    id: "original",
+    title: "Original Timeline",
+    subtitle: "Your baseline reality",
+    date: "Now",
+    category: "Career",
+    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=85",
+    description: "The baseline reality from which all parallel vectors diverge.",
+    meta: [
+      { icon: Calendar, label: "Present" },
+      { icon: Compass, label: "Origin" },
+      { icon: Tag, label: "Anchor Reality" },
+    ],
+    path: ["Original Timeline"],
+    details: ["Baseline trajectory", "Full memory retention", "Known outcomes"],
+    realityId: originalReality?.id || "real-software-dev",
+  };
   const timeOptions = ["All Time", "2026 - 2030", "Past 5 Years", "Milestones Only"];
 
   return (
@@ -338,10 +383,10 @@ export function BranchView({
                   />
                 </div>
                 <h4 className="text-xs font-bold text-ink truncate leading-tight">
-                  Original Timeline
+                  {branchData.original.title}
                 </h4>
                 <p className="text-[11px] text-muted truncate mt-0.5">
-                  Your current reality
+                  {branchData.original.subtitle}
                 </p>
                 <div className="mt-2">
                   <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent/20 text-accent border border-accent/40">
@@ -369,16 +414,16 @@ export function BranchView({
                 <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-paper">
                   <img
                     src={branchData.career.image}
-                    alt="Career"
+                    alt={branchData.career.title}
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center justify-between text-[10px] text-muted mb-0.5">
-                    <span className="font-semibold text-ink truncate">Career Focus</span>
+                    <span className="font-semibold text-ink truncate">{branchData.career.title}</span>
                   </div>
-                  <p className="text-[10px] text-muted truncate">Mar 2026</p>
-                  <p className="text-[10px] text-muted/70 truncate">Tech journey continues...</p>
+                  <p className="text-[10px] text-muted truncate">{branchData.career.date}</p>
+                  <p className="text-[10px] text-muted/70 truncate">{branchData.career.subtitle}</p>
                 </div>
               </button>
 
@@ -395,17 +440,17 @@ export function BranchView({
                 <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-paper">
                   <img
                     src={branchData.travel.image}
-                    alt="Travel"
+                    alt={branchData.travel.title}
                     className="w-full h-full object-cover"
                   />
                 </div>
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1">
-                    <span className="text-[11px] font-bold text-accent truncate">Travel Branch</span>
+                    <span className="text-[11px] font-bold text-accent truncate">{branchData.travel.title}</span>
                     <span className="w-1 h-1 rounded-full bg-accent shrink-0" />
                   </div>
-                  <p className="text-[10px] text-accent/80 font-medium truncate">Jul 2027</p>
-                  <p className="text-[10px] text-muted truncate">Explore the world</p>
+                  <p className="text-[10px] text-accent/80 font-medium truncate">{branchData.travel.date}</p>
+                  <p className="text-[10px] text-muted truncate">{branchData.travel.subtitle}</p>
                 </div>
               </button>
 
@@ -672,18 +717,45 @@ export function BranchView({
               </div>
             </div>
 
-            {/* Bottom Action Button */}
-            <div className="pt-4 border-t border-rule/60 mt-4">
+            {/* Bottom Action Buttons */}
+            <div className="pt-4 border-t border-rule/60 mt-4 space-y-2">
               <button
                 type="button"
                 onClick={() => {
-                  navigate(`/explore?branch=${activeBranch.id}`);
+                  navigate(
+                    `/universe/${universe?.id || "uni-computer-eng-01"}/reality/${activeBranch.realityId || activeBranch.id}`
+                  );
                 }}
                 className="w-full py-2.5 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
               >
                 <span>Explore this branch</span>
                 <ArrowRight size={13} className="text-accent" aria-hidden="true" />
               </button>
+
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate(
+                      `/simulate/${universe?.id || "uni-computer-eng-01"}/${activeBranch.realityId || activeBranch.id}`
+                    );
+                  }}
+                  className="py-2 px-3 rounded-xl border border-rule hover:border-accent/40 bg-surface text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer text-center"
+                >
+                  Simulate Day
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    navigate(
+                      `/compare?universe=${universe?.id || "uni-computer-eng-01"}&a=${rootId}&b=${activeBranch.realityId || activeBranch.id}`
+                    );
+                  }}
+                  className="py-2 px-3 rounded-xl border border-rule hover:border-accent/40 bg-surface text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer text-center"
+                >
+                  Compare
+                </button>
+              </div>
             </div>
           </motion.div>
         </AnimatePresence>

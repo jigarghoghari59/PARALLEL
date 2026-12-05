@@ -36,10 +36,12 @@ const PAGE_HIDDEN =
 const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
 
-export const ParallelLoader = ({ onTransitionStart }) => {
+export const ParallelLoader = ({ onTransitionStart, onLoadingComplete }) => {
   const rootRef = useRef(null);
   const startRef = useRef(onTransitionStart);
   startRef.current = onTransitionStart;
+  const completeRef = useRef(onLoadingComplete);
+  completeRef.current = onLoadingComplete;
   const [done, setDone] = useState(false);
 
   // Static star positions (normalised) — generated once.
@@ -258,12 +260,18 @@ export const ParallelLoader = ({ onTransitionStart }) => {
       unlock();
       root.setAttribute("aria-busy", "false");
       setDone(true);
+      completeRef.current?.();
+      window.dispatchEvent(new CustomEvent("parallel:loading-complete"));
     };
 
     const finishReduced = () => {
       const tl = gsap.timeline({ onComplete: end });
       tl.to(root, { autoAlpha: 0, duration: 0.5, ease: "power1.out" }, 0.1);
-      tl.call(() => startRef.current?.(), null, 0.1);
+      tl.call(() => {
+        startRef.current?.();
+        completeRef.current?.();
+        window.dispatchEvent(new CustomEvent("parallel:loading-complete"));
+      }, null, 0.1);
     };
 
     const finish = () => {
@@ -313,6 +321,10 @@ export const ParallelLoader = ({ onTransitionStart }) => {
 
       const P = X + 0.35;
       tl.call(() => startRef.current?.(), null, P);
+      tl.call(() => {
+        completeRef.current?.();
+        window.dispatchEvent(new CustomEvent("parallel:loading-complete"));
+      }, null, P + 0.35);
       tl.to(dotA, { autoAlpha: 0, duration: 0.45, ease: "power2.in" }, P - 0.05);
       tl.to(dotB, { autoAlpha: 0, duration: 0.45, ease: "power2.in" }, P - 0.05);
       tl.to(m, { hole: 1, duration: 0.45, ease: "power2.out", onUpdate: render }, P);

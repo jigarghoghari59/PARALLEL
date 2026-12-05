@@ -9,47 +9,63 @@ export const UniverseProvider = ({ children }) => {
   const [universes, setUniverses] = useState([]);
   const [toast, setToast] = useState(null);
 
-  useEffect(() => {
-    setUniverses(universeService.getAll());
-  }, []);
-
-  const sync = () => setUniverses(universeService.getAll());
-
   const showToast = useCallback((message, type = "success") => {
     setToast({ id: Date.now(), message, type });
   }, []);
 
+  useEffect(() => {
+    const unsubscribe = universeService.onError?.((message) => {
+      showToast(message, "error");
+    });
+    setUniverses(universeService.getAll());
+    return () => {
+      if (typeof unsubscribe === "function") unsubscribe();
+    };
+  }, [showToast]);
+
+  const sync = () => setUniverses(universeService.getAll());
+
   const create = (payload) => {
     const saved = universeService.save(payload);
     sync();
-    showToast("Universe created and auto-saved to quantum memory");
+    if (!universeService.hasWriteError?.()) {
+      showToast("Universe created and auto-saved to quantum memory");
+    }
     return saved;
   };
   const update = (id, patch) => {
     universeService.update(id, patch);
     sync();
-    showToast("Universe changes auto-saved");
+    if (!universeService.hasWriteError?.()) {
+      showToast("Universe changes auto-saved");
+    }
   };
   const addReality = (universeId, reality) => {
     const updated = universeService.addReality(universeId, reality);
     sync();
-    showToast("Alternate branch auto-saved to universe");
+    if (!universeService.hasWriteError?.()) {
+      showToast("Alternate branch auto-saved to universe");
+    }
     return updated;
   };
   const remove = (id) => {
     universeService.remove(id);
     sync();
-    showToast("Universe removed from quantum library", "info");
+    if (!universeService.hasWriteError?.()) {
+      showToast("Universe removed from quantum library", "info");
+    }
   };
   const toggleBookmark = (id) => {
     const updated = universeService.toggleBookmark(id);
     sync();
-    const isBookmarked = updated?.bookmarked;
-    showToast(
-      isBookmarked
-        ? "Universe bookmarked to Archive"
-        : "Universe removed from Bookmarks"
-    );
+    if (!universeService.hasWriteError?.()) {
+      const isBookmarked = updated?.bookmarked;
+      showToast(
+        isBookmarked
+          ? "Universe bookmarked to Archive"
+          : "Universe removed from Bookmarks"
+      );
+    }
   };
 
   const getComparison = (universeId, realityIds) => {
@@ -65,7 +81,9 @@ export const UniverseProvider = ({ children }) => {
   const addSimulation = (universeId, realityId, simulation) => {
     const updated = universeService.addSimulation(universeId, realityId, simulation);
     sync();
-    showToast("Day simulation saved to quantum memory");
+    if (!universeService.hasWriteError?.()) {
+      showToast("Day simulation saved to quantum memory");
+    }
     return updated;
   };
 
@@ -78,6 +96,8 @@ export const UniverseProvider = ({ children }) => {
     ),
     totalDecisions: universes.length, // each universe = 1 decision
   };
+
+  const activities = universeService.deriveActivities(universes);
 
   return (
     <UniverseContext.Provider
@@ -92,6 +112,7 @@ export const UniverseProvider = ({ children }) => {
         saveComparison,
         addSimulation,
         stats,
+        activities,
         refresh: sync,
         showToast,
       }}

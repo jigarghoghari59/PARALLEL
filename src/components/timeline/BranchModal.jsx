@@ -23,10 +23,12 @@ export const BranchModal = ({
   universeId,
   onSuccess,
 }) => {
-  const { branchReality } = useUniverse();
+  const { universes, addReality } = useUniverse();
   const isModalOpen = Boolean(open ?? isOpen);
 
-  const realities = universe?.realities || [];
+  const activeUniverse = universe || universes?.find((u) => u.id === universeId) || null;
+  const targetUniverseId = activeUniverse?.id || universeId;
+  const realities = activeUniverse?.realities || [];
 
   const defaultRealityId =
     initialReality?.id ||
@@ -43,6 +45,11 @@ export const BranchModal = ({
   const [error, setError] = useState(null);
 
   useEffect(() => {
+    if (!isModalOpen) {
+      setError(null);
+      setLoading(false);
+      return;
+    }
     if (initialReality?.id) {
       setSelectedRealityId(initialReality.id);
     } else if (parentNodeData?.reality?.id) {
@@ -50,7 +57,11 @@ export const BranchModal = ({
     } else if (realities.length > 0 && !selectedRealityId) {
       setSelectedRealityId(realities[0].id);
     }
-  }, [initialReality, parentNodeData, realities, selectedRealityId]);
+
+    if (initialEvent?.id) {
+      setSelectedEventId(initialEvent.id);
+    }
+  }, [isModalOpen, initialReality, initialEvent, parentNodeData]);
 
   const activeReality =
     realities.find((r) => r.id === selectedRealityId) || realities[0] || null;
@@ -58,14 +69,16 @@ export const BranchModal = ({
   const activeEvents = activeReality?.events || [];
 
   useEffect(() => {
-    if (initialEvent?.id) {
-      setSelectedEventId(initialEvent.id);
-    } else if (activeEvents.length > 0) {
-      setSelectedEventId(activeEvents[0].id);
+    if (!isModalOpen) return;
+    if (activeEvents.length > 0) {
+      const exists = activeEvents.some((e) => e.id === selectedEventId);
+      if (!exists) {
+        setSelectedEventId(activeEvents[0].id);
+      }
     } else {
       setSelectedEventId("");
     }
-  }, [selectedRealityId, initialEvent, activeEvents]);
+  }, [isModalOpen, selectedRealityId, activeEvents, selectedEventId]);
 
   const activeEvent =
     activeEvents.find((e) => e.id === selectedEventId) || activeEvents[0] || null;
@@ -90,9 +103,16 @@ export const BranchModal = ({
   };
 
   const handleSubmit = async (e) => {
-    e.preventDefault();
-    if (!question.trim() || question.trim().length < 5) {
+    if (e && e.preventDefault) e.preventDefault();
+    const trimmedQuestion = question.trim();
+
+    if (!trimmedQuestion || trimmedQuestion.length < 5) {
       setError("Please enter a turning question of at least 5 characters.");
+      return;
+    }
+
+    if (trimmedQuestion.length > 500) {
+      setError("Branch question cannot exceed 500 characters.");
       return;
     }
 
@@ -107,42 +127,51 @@ export const BranchModal = ({
 
     try {
       const payload = {
-        universeId: universe?.id || universeId,
+        originalDecision: (activeUniverse?.originalDecision || "").slice(0, 500),
         parentRealityId: activeReality.id,
         parentEventId: activeEvent.id,
-        branchQuestion: question.trim(),
-        durationYears: Number(durationYears) || 10,
+        selectedReality: {
+          name: activeReality.name || "Parent Reality",
+          summary: activeReality.summary || "",
+          career: activeReality.career || "",
+        },
+        selectedEvent: {
+          id: activeEvent.id,
+          year: Number(activeEvent.year),
+          ...(activeEvent.age !== undefined && activeEvent.age !== null ? { age: Number(activeEvent.age) } : {}),
+          title: activeEvent.title || "",
+          description: activeEvent.description || "",
+        },
+        existingTimeline: (activeReality.events || []).map((evt) => ({
+          year: Number(evt.year),
+          title: evt.title || "",
+        })),
+        question: trimmedQuestion,
+        durationYears: Number(durationYears) || 5,
       };
 
-      const response = await api.branchReality(payload);
+      const response = await api.branchUniverse(payload);
 
-      let childReality = response?.reality || response;
-      if (!childReality || !childReality.id) {
-        childReality = {
-          id: `real-branch-${Date.now()}`,
-          name: `Branch: ${question.trim().slice(0, 32)}`,
-          type: "branch",
-          parentRealityId: activeReality.id,
-          parentEventId: activeEvent.id,
-          career: activeReality.career || "Alternate Career",
-          summary: `Branched from "${activeEvent.title}" (${activeEvent.year}): ${question.trim()}`,
-          skills: activeReality.skills || ["Adaptability", "Innovation"],
-          opportunities: ["Divergent Path Opportunities", "New Milestone Trajectory"],
-          challenges: ["Uncertain Path Dynamics"],
-          outcome: `Alternative outcome shaped by: ${question.trim()}`,
-          events: [
-            {
-              id: `evt-${Date.now()}-1`,
-              year: (activeEvent.year || new Date().getFullYear()) + 1,
-              title: "Branch Milestone",
-              description: `Initial trajectory shift following: ${question.trim()}`,
-              category: "Career",
-            },
-          ],
-        };
+      // Handle crisis intervention response
+      if (response?.crisis) {
+        setError(response.message || "Crisis support information displayed.");
+        setLoading(false);
+        return;
       }
 
-      branchReality(universe?.id || universeId, childReality);
+      const childReality = response?.reality;
+      if (!childReality) {
+        throw new Error("Invalid response received from multiverse engine.");
+      }
+
+      // Ensure parent-child lineage and universeId
+      childReality.parentRealityId = childReality.parentRealityId || activeReality.id;
+      childReality.parentEventId = childReality.parentEventId || activeEvent.id;
+      if (targetUniverseId) {
+        childReality.universeId = targetUniverseId;
+      }
+
+      addReality(targetUniverseId, childReality);
 
       setLoading(false);
       setQuestion("");
@@ -349,7 +378,7 @@ export const BranchModal = ({
 
           <button
             type="button"
-            disabled={loading || question.trim().length < 5}
+            disabled={loading}
             onClick={handleSubmit}
             className="px-5 py-2 rounded-lg bg-accent hover:bg-accent-muted text-accent-ink font-semibold text-xs flex items-center gap-2 transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-focus"
           >

@@ -11,7 +11,7 @@ const res = await ai.models.generateContent({
 });
 const data = JSON.parse(res.text);
 ```
-Check current model names in the Google AI Studio docs and set `GEMINI_MODEL` accordingly. Keep the model name in env, never hardcode.
+Check current model names in the Google AI Studio docs and set `GEMINI_MODEL` accordingly (default: `gemini-3.5-flash-lite` or `gemini-3.8-flash`). Keep the model name in env, never hardcode.
 
 ## Reliability Pipeline
 1. Build prompt on the server from validated input

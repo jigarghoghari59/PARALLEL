@@ -29,8 +29,41 @@ function cleanJsonText(rawText) {
   return cleaned.trim();
 }
 
+function extractCleanErrorMessage(err) {
+  if (!err) return "Unknown error";
+  const rawMsg = err.message || String(err);
+  try {
+    const jsonMatch = rawMsg.match(/\{[\s\S]*\}/);
+    if (jsonMatch) {
+      const parsed = JSON.parse(jsonMatch[0]);
+      if (parsed?.error?.message) {
+        return parsed.error.message;
+      }
+    }
+  } catch {
+    // fallback to raw message
+  }
+  return rawMsg;
+}
+
+function isCapacityOrAvailabilityError(err) {
+  const msg = (err?.message || "").toLowerCase();
+  return (
+    err?.statusCode === 503 ||
+    err?.code === 503 ||
+    err?.status === 503 ||
+    msg.includes("503") ||
+    msg.includes("high demand") ||
+    msg.includes("unavailable") ||
+    msg.includes("resource_exhausted") ||
+    msg.includes("429") ||
+    msg.includes("quota") ||
+    msg.includes("rate limit")
+  );
+}
+
 /**
- * Calls Gemini with automatic 1x retry on malformed JSON or validation failure.
+ * Calls Gemini with automatic multi-model fallback and 1x retry on malformed JSON or validation failure.
  *
  * @param {string} prompt
  * @param {string} systemInstruction
@@ -39,11 +72,20 @@ function cleanJsonText(rawText) {
  */
 export async function generateJson(prompt, systemInstruction = "", schema = null) {
   const apiKey = process.env.GEMINI_API_KEY;
-  const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";
+  const preferredModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
 
   // Check API key availability
-  if (!apiKey || apiKey === "mock" || process.env.MOCK_AI === "true") {
-    // If mock mode is explicitly requested or no key provided, handle mock generator
+  if (process.env.MOCK_AI === "true") {
+    return generateMockResponse(prompt, schema);
+  }
+  if (!apiKey || apiKey === "mock") {
+    if (process.env.NODE_ENV === "production") {
+      throw new AiError(
+        "AI_UNAVAILABLE",
+        "AI service is not configured. Please contact the administrator.",
+        503
+      );
+    }
     return generateMockResponse(prompt, schema);
   }
 
@@ -51,40 +93,101 @@ export async function generateJson(prompt, systemInstruction = "", schema = null
   try {
     ai = new GoogleGenAI({ apiKey });
   } catch (err) {
+    if (process.env.NODE_ENV !== "production") {
+      console.warn(`[GeminiService] Failed to init client (${err.message}), using fallback.`);
+      return generateMockResponse(prompt, schema);
+    }
     throw new AiError("AI_UNAVAILABLE", `Failed to initialize Gemini client: ${err.message}`, 503);
   }
 
-  // Attempt 1
-  try {
-    const rawResult = await callGeminiModel(ai, model, prompt, systemInstruction);
-    const parsed = parseAndValidate(rawResult, schema);
-    return parsed;
-  } catch (err1) {
-    console.warn(`[GeminiService] Attempt 1 failed (${err1.code || err1.message}). Retrying once...`);
+  // Model fallback chain: try configured model, then resilient active models
+  const candidateModels = Array.from(
+    new Set([
+      preferredModel,
+      "gemini-3.5-flash-lite",
+      "gemini-3.8-flash",
+    ].filter(Boolean))
+  );
 
-    // Retry once with an explicit reminder prompt
+  let lastError = null;
+
+  for (let i = 0; i < candidateModels.length; i++) {
+    const currentModel = candidateModels[i];
+
+    // Attempt 1 with currentModel
     try {
-      const retryPrompt = `${prompt}\n\nIMPORTANT: Your previous response failed validation. Return ONLY a single raw valid JSON object adhering strictly to the required schema. Do NOT include markdown code blocks or any extraneous text.`;
-      const retryResult = await callGeminiModel(ai, model, retryPrompt, systemInstruction);
-      const parsedRetry = parseAndValidate(retryResult, schema);
-      return parsedRetry;
-    } catch (err2) {
-      console.error(`[GeminiService] Attempt 2 failed: ${err2.message}`);
-      if (err2 instanceof AiError) {
-        throw err2;
+      const rawResult = await callGeminiModel(ai, currentModel, prompt, systemInstruction);
+      const parsed = parseAndValidate(rawResult, schema);
+      return parsed;
+    } catch (err1) {
+      lastError = err1;
+
+      // If high demand / unavailable / rate limited, try next model in fallback list
+      if (isCapacityOrAvailabilityError(err1) && i < candidateModels.length - 1) {
+        console.warn(
+          `[GeminiService] Model ${currentModel} unavailable/high-demand (${err1.message}). Falling back to ${candidateModels[i + 1]}...`
+        );
+        await new Promise((res) => setTimeout(res, 800));
+        continue;
       }
-      throw new AiError(
-        "AI_INVALID_JSON",
-        `AI generated invalid JSON structure after retry: ${err2.message}`,
-        502
-      );
+
+      // If error is schema validation or malformed JSON, retry once with explicit schema reminder
+      if (!isCapacityOrAvailabilityError(err1)) {
+        console.warn(
+          `[GeminiService] Attempt 1 failed on ${currentModel} (${err1.code || err1.message}). Retrying once with explicit JSON prompt...`
+        );
+        try {
+          const retryPrompt = `${prompt}\n\nIMPORTANT: Your previous response failed validation. Return ONLY a single raw valid JSON object adhering strictly to the required schema. Do NOT include markdown code blocks or any extraneous text.`;
+          const retryResult = await callGeminiModel(ai, currentModel, retryPrompt, systemInstruction);
+          const parsedRetry = parseAndValidate(retryResult, schema);
+          return parsedRetry;
+        } catch (err2) {
+          lastError = err2;
+          if (isCapacityOrAvailabilityError(err2) && i < candidateModels.length - 1) {
+            console.warn(
+              `[GeminiService] Model ${currentModel} unavailable on retry. Trying fallback model ${candidateModels[i + 1]}...`
+            );
+            await new Promise((res) => setTimeout(res, 800));
+            continue;
+          }
+        }
+      }
     }
   }
+
+  console.warn(`[GeminiService] All model attempts failed (${lastError?.message}).`);
+  if (process.env.NODE_ENV !== "production") {
+    console.warn("[GeminiService] Falling back to deterministic simulation engine in development.");
+    return generateMockResponse(prompt, schema);
+  }
+
+  if (isCapacityOrAvailabilityError(lastError)) {
+    throw new AiError(
+      "AI_UNAVAILABLE",
+      "Gemini is currently experiencing high demand. Please try again in a few moments, or check your GEMINI_MODEL in .env.",
+      503
+    );
+  }
+  if (lastError instanceof AiError) {
+    throw lastError;
+  }
+  throw new AiError(
+    "AI_INVALID_JSON",
+    `AI generation failed after retries: ${lastError?.message || "Unknown error"}`,
+    502
+  );
 }
 
 async function callGeminiModel(ai, model, contents, systemInstruction) {
+  const TIMEOUT_MS = 30_000;
+  const timeoutPromise = new Promise((_, reject) =>
+    setTimeout(
+      () => reject(new AiError("AI_UNAVAILABLE", "Gemini request timed out after 30 seconds", 504)),
+      TIMEOUT_MS
+    )
+  );
   try {
-    const response = await ai.models.generateContent({
+    const responsePromise = ai.models.generateContent({
       model,
       contents,
       config: {
@@ -94,6 +197,7 @@ async function callGeminiModel(ai, model, contents, systemInstruction) {
       },
     });
 
+    const response = await Promise.race([responsePromise, timeoutPromise]);
     const text = response.text;
     if (!text) {
       throw new AiError("AI_UNAVAILABLE", "Gemini returned an empty response", 502);
@@ -101,7 +205,8 @@ async function callGeminiModel(ai, model, contents, systemInstruction) {
     return text;
   } catch (err) {
     if (err instanceof AiError) throw err;
-    throw new AiError("AI_UNAVAILABLE", `Gemini API request failed: ${err.message}`, 503);
+    const cleanMsg = extractCleanErrorMessage(err);
+    throw new AiError("AI_UNAVAILABLE", cleanMsg, 503);
   }
 }
 
@@ -249,6 +354,9 @@ function generateMockResponse(prompt, schema) {
 
   if (prompt.includes("New Turning Point Question:")) {
     // Branch mock
+    const branchYearMatch = prompt.match(/Branching Point Event \((\d+)\):/);
+    const startYear = branchYearMatch ? parseInt(branchYearMatch[1], 10) : year;
+
     const mockBranch = {
       name: "Bio-Hybrid Robotics Explorer",
       type: "alternative",
@@ -263,7 +371,7 @@ function generateMockResponse(prompt, schema) {
       events: [
         {
           order: 1,
-          year: year + 2,
+          year: startYear + 1,
           title: "Bio-Interface Prototype",
           description: "Synthesized synthetic tissue actuators with micro-controllers.",
           category: "Innovation",
@@ -274,7 +382,7 @@ function generateMockResponse(prompt, schema) {
         },
         {
           order: 2,
-          year: year + 4,
+          year: startYear + 3,
           title: "Neural Prosthetics Clinic",
           description: "Established experimental clinic for paralyzed patients.",
           category: "Career",

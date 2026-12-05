@@ -14,10 +14,12 @@ import Compare from './pages/Compare';
 import Simulate from './pages/Simulate';
 import Saved from './pages/Saved';
 import Settings from './pages/Settings';
+import Legal from './pages/Legal';
 import NotFound from './pages/NotFound';
 
 const App = () => {
   const appContentRef = useRef(null);
+  const [isLoaded, setIsLoaded] = useState(false);
 
   // The landing page settles into place while the loader's portals open.
   // Transform-only (no blur on a WebGL page), origin pinned near the hero, and
@@ -40,25 +42,36 @@ const App = () => {
     );
   };
 
+  const handleLoadingComplete = () => {
+    setIsLoaded(true);
+  };
+
   return (
     <ErrorBoundary>
-      <ParallelLoader onTransitionStart={handleTransitionStart} />
+      <ParallelLoader
+        onTransitionStart={handleTransitionStart}
+        onLoadingComplete={handleLoadingComplete}
+      />
       <div ref={appContentRef} className="w-full min-h-dvh">
         <Router>
           <UniverseProvider>
             <AppLayout>
               <Routes>
-                <Route path="/" element={<LandingPage />} />
+                <Route path="/" element={<LandingPage isLoaded={isLoaded} />} />
                 <Route path="/dashboard" element={<Dashboard />} />
                 <Route path="/create" element={<CreateUniverse />} />
                 <Route path="/explore" element={<Explorer />} />
                 <Route path="/explore/:universeId" element={<Explorer />} />
+                <Route path="/universe/:universeId" element={<Explorer />} />
                 <Route path="/universe/:universeId/reality/:realityId" element={<TimelineDetails />} />
                 <Route path="/compare" element={<Compare />} />
+                <Route path="/simulate" element={<Simulate />} />
+                <Route path="/simulate/:universeId" element={<Simulate />} />
                 <Route path="/simulate/:universeId/:realityId" element={<Simulate />} />
                 <Route path="/saved" element={<Saved />} />
                 <Route path="/archive" element={<Saved />} />
                 <Route path="/settings" element={<Settings />} />
+                <Route path="/legal" element={<Legal />} />
 
                 <Route path="*" element={<NotFound />} />
               </Routes>

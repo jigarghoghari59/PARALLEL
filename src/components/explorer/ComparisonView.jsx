@@ -32,48 +32,65 @@ export function ComparisonView({
   const [timeDropdownOpen, setTimeDropdownOpen] = useState(false);
   const [activeMenu, setActiveMenu] = useState(null); // 'A' | 'B' | null
 
-  // Data for Reality A
-  const defaultRealityA = {
-    badge: "Reality A",
-    badgeColor: "cyan",
-    title: "Software Developer",
-    subtitle: "Senior Software Developer • San Francisco, CA",
-    image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=85",
-    meta: [
-      { icon: Calendar, label: "2026 - Present" },
-      { icon: MapPin, label: "San Francisco, CA" },
-      { icon: Briefcase, label: "Career" },
-    ],
-    keyEvents: [
-      { title: "Started at Google", date: "Jul 2026", active: true },
-      { title: "Got promoted to Senior Dev", date: "Jan 2027", active: true },
-      { title: "Working on Gemini AI", date: "Present", active: true },
-    ],
-    realityId: universe?.realities?.[0]?.id || "real-software-dev",
+  // Derive Reality A and Reality B dynamically from universe.realities
+  const rawRealityA = universe?.realities?.[0] || null;
+  const rawRealityB = universe?.realities?.[1] || universe?.realities?.[0] || null;
+
+  const mapRealityToCard = (reality, label, color) => {
+    if (!reality) {
+      return {
+        badge: label,
+        badgeColor: color,
+        title: "Baseline Reality",
+        subtitle: "Original Timeline • Baseline",
+        image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=85",
+        meta: [
+          { icon: Calendar, label: "2026 - Present" },
+          { icon: MapPin, label: "Origin" },
+          { icon: Briefcase, label: "Career" },
+        ],
+        keyEvents: [{ title: "Decision point initiated", date: "Present", active: true }],
+        realityId: "default",
+        career: "Baseline Path",
+        location: "Origin",
+        skills: ["Fundamental Core"],
+      };
+    }
+    const keyEvts = (reality.events || []).slice(0, 3).map((e) => ({
+      title: e.title,
+      date: e.year ? String(e.year) : "Present",
+      active: true,
+    }));
+    if (keyEvts.length === 0) {
+      keyEvts.push({ title: reality.name || "Trajectory Initialized", date: "Present", active: true });
+    }
+
+    return {
+      badge: label,
+      badgeColor: color,
+      title: reality.name || reality.title || "Reality",
+      subtitle: `${reality.career || reality.industry || "Explorer"} • ${reality.location || "Remote"}`,
+      image: reality.image || (color === "cyan"
+        ? "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=85"
+        : "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=85"),
+      meta: [
+        { icon: Calendar, label: reality.events?.[0]?.year ? `${reality.events[0].year} - Present` : "2026 - Present" },
+        { icon: MapPin, label: reality.location || "Earth" },
+        { icon: Briefcase, label: reality.industry || reality.category || "Trajectory" },
+      ],
+      keyEvents: keyEvts,
+      realityId: reality.id,
+      career: reality.career || reality.name,
+      location: reality.location || "Earth",
+      skills: reality.skills || [],
+    };
   };
 
-  // Data for Reality B
-  const defaultRealityB = {
-    badge: "Reality B",
-    badgeColor: "purple",
-    title: "Travel Photographer",
-    subtitle: "Freelancer • Remote",
-    image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85",
-    meta: [
-      { icon: Calendar, label: "2026 - Present" },
-      { icon: Globe, label: "Worldwide" },
-      { icon: Briefcase, label: "Lifestyle" },
-    ],
-    keyEvents: [
-      { title: "Started travel blogging", date: "Jun 2026", active: true },
-      { title: "Published 100+ photos", date: "Dec 2026", active: true },
-      { title: "Exploring Iceland", date: "Present", active: true },
-    ],
-    realityId: universe?.realities?.[1]?.id || "real-mechanical-eng",
-  };
+  const realityAData = mapRealityToCard(rawRealityA, "Reality A", "cyan");
+  const realityBData = mapRealityToCard(rawRealityB, "Reality B", "purple");
 
-  const leftData = isSwapped ? defaultRealityB : defaultRealityA;
-  const rightData = isSwapped ? defaultRealityA : defaultRealityB;
+  const leftData = isSwapped ? realityBData : realityAData;
+  const rightData = isSwapped ? realityAData : realityBData;
 
   const handleSwap = () => {
     setIsSwapped((prev) => !prev);
@@ -422,15 +439,15 @@ export function ComparisonView({
               <div className="space-y-2 text-xs">
                 <div className="flex items-center gap-2.5 text-muted">
                   <Briefcase size={12} className="text-muted shrink-0" aria-hidden="true" />
-                  <span>Career vs Lifestyle</span>
+                  <span className="truncate">{leftData.career} vs {rightData.career}</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-muted">
                   <MapPin size={12} className="text-muted shrink-0" aria-hidden="true" />
-                  <span>Location: San Francisco vs Worldwide</span>
+                  <span className="truncate">Location: {leftData.location || "Origin"} vs {rightData.location || "Branch"}</span>
                 </div>
                 <div className="flex items-center gap-2.5 text-muted">
                   <Star size={12} className="text-muted shrink-0" aria-hidden="true" />
-                  <span>Goals: Growth vs Freedom</span>
+                  <span className="truncate">Focus: {leftData.skills?.[0] || "Core"} vs {rightData.skills?.[0] || "Exploration"}</span>
                 </div>
               </div>
             </div>
@@ -456,22 +473,22 @@ export function ComparisonView({
               <div className="space-y-2 text-xs">
                 <div className="flex items-center gap-2 text-muted">
                   <Check size={12} className="text-accent shrink-0" aria-hidden="true" />
-                  <span>Interest in Technology</span>
+                  <span className="truncate">Origin: {universe?.originalDecision || "Shared Origin"}</span>
                 </div>
                 <div className="flex items-center gap-2 text-muted">
                   <Check size={12} className="text-accent shrink-0" aria-hidden="true" />
-                  <span>Love for Learning</span>
+                  <span className="truncate">Sector: {universe?.category || "Multi-Branch Path"}</span>
                 </div>
                 <div className="flex items-center gap-2 text-muted">
                   <Check size={12} className="text-accent shrink-0" aria-hidden="true" />
-                  <span>Ambitious Mindset</span>
+                  <span>Speculative Fiction Projection</span>
                 </div>
               </div>
             </div>
           </div>
 
-          {/* Bottom Button: Swap Realities */}
-          <div className="pt-4 border-t border-rule/60 mt-4">
+          {/* Bottom Buttons: Swap Realities & Detailed Compare */}
+          <div className="pt-4 border-t border-rule/60 mt-4 space-y-2">
             <button
               type="button"
               onClick={handleSwap}
@@ -479,6 +496,18 @@ export function ComparisonView({
             >
               <ArrowLeftRight size={13} className="text-accent" aria-hidden="true" />
               <span>Swap Realities</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                navigate(
+                  `/compare?universe=${universe?.id || "uni-computer-eng-01"}&a=${leftData.realityId}&b=${rightData.realityId}`
+                );
+              }}
+              className="w-full py-2 px-4 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-xs font-semibold text-accent flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm active:scale-[0.98]"
+            >
+              <ExternalLink size={13} className="text-accent" aria-hidden="true" />
+              <span>Compare in Studio</span>
             </button>
           </div>
         </div>

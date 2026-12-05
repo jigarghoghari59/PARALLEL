@@ -80,6 +80,7 @@ const DEFAULT_COLUMNS = [
   {
     title: "Exploration",
     links: [
+      { label: "Dashboard", href: "/dashboard" },
       { label: "Explore Universes", href: "/explore" },
       { label: "Create Reality", href: "/create" },
       { label: "Branch Compare", href: "/compare" },
@@ -89,9 +90,9 @@ const DEFAULT_COLUMNS = [
   {
     title: "Signals & Community",
     links: [
-      { label: "GitHub Repository", href: "https://github.com", external: true },
-      { label: "Discord Guild", href: "https://discord.com", external: true },
-      { label: "X / Twitter", href: "https://x.com", external: true },
+      { label: "GitHub", href: "https://github.com/jigarghoghari59", external: true },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/jigar-ghoghari-b4227a352?utm_source=share_via&utm_content=profile&utm_medium=member_android", external: true },
+      { label: "Discord", href: "https://discord.gg/ngcxtrhuF2", external: true },
       { label: "System Settings", href: "/settings" },
     ],
   },
@@ -523,7 +524,7 @@ export default function HalftoneWordmarkFooter({
                     <a
                       href={l.href || "#"}
                       target="_blank"
-                      rel="noreferrer"
+                      rel="noopener noreferrer"
                       className="focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent active:opacity-70"
                     >
                       {l.label} ↗
@@ -546,7 +547,16 @@ export default function HalftoneWordmarkFooter({
 
       {/* Bottom Hairline Rule with Back to Top */}
       <div className="hwf-rule">
-        <span>Parallel Multiverse Generative Engine // v2.6.0</span>
+        <div className="flex items-center gap-3 flex-wrap">
+          <span>Parallel Multiverse Generative Engine // v2.6.0</span>
+          <span className="opacity-40" aria-hidden="true">·</span>
+          <Link
+            to="/legal"
+            className="hover:text-ink transition-colors underline-offset-2 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+          >
+            Disclaimer &amp; Privacy
+          </Link>
+        </div>
         {backToTop ? (
           <button
             type="button"

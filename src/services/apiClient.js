@@ -1,6 +1,9 @@
 // src/services/apiClient.js
 
-const API_BASE = import.meta.env.VITE_API_URL || 'http://localhost:5000';
+const rawApiUrl = import.meta.env.VITE_API_URL;
+const API_BASE = rawApiUrl
+  ? rawApiUrl.replace(/\/+$/, '')
+  : (import.meta.env.DEV ? 'http://localhost:5000' : '');
 
 export class ApiError extends Error {
   constructor(message, code = 'UNKNOWN_ERROR', status = 500, data = null) {
@@ -24,6 +27,12 @@ function getFriendlyErrorMessage(errorPayload, status) {
   }
   if (code === 'AI_INVALID_JSON') {
     return 'The AI returned an invalid structure. Please try generating again.';
+  }
+  if (code === 'AI_CAPACITY') {
+    return 'The multiverse engine has reached its daily capacity. Please try again tomorrow.';
+  }
+  if (code === 'NETWORK_ERROR') {
+    return 'Unable to complete request. Please verify your connection.';
   }
   if (code === 'AI_UNAVAILABLE') {
     return rawMessage || 'The multiverse engine is temporarily unavailable. Please try again.';
@@ -65,7 +74,7 @@ export async function apiRequest(endpoint, options = {}) {
     }
     // Network or offline errors
     throw new ApiError(
-      'Unable to connect to the PARALLEL server. Make sure the backend is running.',
+      getFriendlyErrorMessage({ code: 'NETWORK_ERROR' }, 0),
       'NETWORK_ERROR',
       0
     );

@@ -7,20 +7,21 @@ export const LandingFooter = () => {
     {
       title: "Exploration",
       links: [
+        { label: "Dashboard", href: "/dashboard" },
         { label: "Explore Universes", href: "/explore" },
         { label: "Create Reality", href: "/create" },
         { label: "Branch Comparison", href: "/compare" },
         { label: "Saved Timelines", href: "/saved" },
-        { label: "Temporal Archive", href: "/archive" },
       ],
     },
     {
       title: "Community & Signals",
       links: [
-        { label: "GitHub Community", href: "https://github.com", external: true },
-        { label: "Discord Server", href: "https://discord.com", external: true },
-        { label: "X / Twitter", href: "https://x.com", external: true },
+        { label: "GitHub", href: "https://github.com/jigarghoghari59", external: true },
+        { label: "LinkedIn", href: "https://www.linkedin.com/in/jigar-ghoghari-b4227a352?utm_source=share_via&utm_content=profile&utm_medium=member_android", external: true },
+        { label: "Discord", href: "https://discord.gg/ngcxtrhuF2", external: true },
         { label: "System Settings", href: "/settings" },
+        { label: "Disclaimer & Privacy", href: "/legal" },
       ],
     },
   ];

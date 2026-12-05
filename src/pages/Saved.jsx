@@ -362,7 +362,16 @@ export default function Saved() {
                     {/* Right: Compare, Bookmark, Delete Icons */}
                     <div className="flex items-center gap-1.5">
                       <button
-                        onClick={() => navigate("/compare")}
+                        onClick={() => {
+                          const relA = uni.realities?.[0]?.id;
+                          const relB = uni.realities?.[1]?.id;
+                          const targetUrl = relA && relB
+                            ? `/compare?universe=${uni.id}&a=${relA}&b=${relB}`
+                            : relA
+                            ? `/compare?universe=${uni.id}&a=${relA}`
+                            : `/compare?universe=${uni.id}`;
+                          navigate(targetUrl);
+                        }}
                         aria-label="Compare realities"
                         className="w-7 h-7 rounded-full bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                       >

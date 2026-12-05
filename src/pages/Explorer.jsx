@@ -1,6 +1,6 @@
 // src/pages/Explorer.jsx
 import React, { useState, useMemo, useEffect, useCallback, useRef } from "react";
-import { useParams, useNavigate, useSearchParams, Link } from "react-router-dom";
+import { useParams, useNavigate, useSearchParams, useLocation, Link } from "react-router-dom";
 import { ReactFlowProvider, useNodesState, useEdgesState } from "@xyflow/react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -38,8 +38,19 @@ const CATEGORIES = ["All", "Career", "Education", "Relationships", "Location", "
 function ExplorerInner() {
   const { universeId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
+  const location = useLocation();
   const navigate = useNavigate();
   const { universes, stats } = useUniverse();
+
+  // 1. Resolve active universe first
+  const universe = useMemo(() => {
+    if (!universes || universes.length === 0) return null;
+    if (universeId) {
+      const found = universes.find((u) => u.id === universeId);
+      if (found) return found;
+    }
+    return universes[0];
+  }, [universes, universeId]);
 
   // Active view: read from query param or default to "comparison" as shown in picture 1
   const initialView = searchParams.get("view") || "comparison";
@@ -50,6 +61,34 @@ function ExplorerInner() {
   const [selectedRealityId, setSelectedRealityId] = useState(null);
   const [universeDropdownOpen, setUniverseDropdownOpen] = useState(false);
   const dropdownRef = useRef(null);
+
+  // Sync activeView when searchParam changes
+  useEffect(() => {
+    const v = searchParams.get("view");
+    if (v && v !== activeView) {
+      setActiveView(v);
+    }
+  }, [searchParams, activeView]);
+
+  // Sync focused reality from navigation state (e.g. after branching in TimelineDetails)
+  useEffect(() => {
+    const focusedId = location.state?.focusedRealityId;
+    if (focusedId && universe?.realities?.some((r) => r.id === focusedId)) {
+      setSelectedRealityId(focusedId);
+    }
+  }, [location.state, universe]);
+
+  // Set default selected reality if not currently matching this universe
+  useEffect(() => {
+    if (universe && universe.realities?.length > 0) {
+      const exists = universe.realities.some((r) => r.id === selectedRealityId);
+      if (!exists) {
+        setSelectedRealityId(universe.realities[0].id);
+      }
+    } else {
+      setSelectedRealityId(null);
+    }
+  }, [universe, selectedRealityId]);
 
   // Sync activeView with searchParam
   const handleViewChange = (viewId) => {
@@ -69,26 +108,6 @@ function ExplorerInner() {
     document.addEventListener("mousedown", handleClickOutside);
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
-
-  const universe = useMemo(() => {
-    if (!universes || universes.length === 0) return null;
-    if (universeId) {
-      const found = universes.find((u) => u.id === universeId);
-      if (found) return found;
-    }
-    return universes[0];
-  }, [universes, universeId]);
-
-  useEffect(() => {
-    if (universe && universe.realities?.length > 0) {
-      const exists = universe.realities.some((r) => r.id === selectedRealityId);
-      if (!exists) {
-        setSelectedRealityId(universe.realities[0].id);
-      }
-    } else {
-      setSelectedRealityId(null);
-    }
-  }, [universe, selectedRealityId]);
 
   // Compute Tree Elements for Tree View
   const onNodeClick = useCallback((realityIdOrData) => {
@@ -142,6 +161,23 @@ function ExplorerInner() {
     setUniverseDropdownOpen(false);
     navigate(`/explore/${targetUniverseId}?view=${activeView}`);
   };
+
+  if (!universe) {
+    return (
+      <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-8">
+        <h2 className="text-xl font-bold text-ink mb-2">No Universe Found</h2>
+        <p className="text-sm text-muted max-w-md mb-6">
+          The requested universe could not be located in your quantum memory.
+        </p>
+        <button
+          onClick={() => navigate("/create")}
+          className="px-6 py-2.5 rounded-full bg-accent text-accent-ink font-semibold text-xs transition-colors hover:bg-accent-muted cursor-pointer"
+        >
+          Create a Universe
+        </button>
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-10 py-5 select-none">
@@ -274,7 +310,7 @@ function ExplorerInner() {
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Globe size={13} className="text-accent shrink-0" aria-hidden="true" />
-                <span className="truncate">{universe?.title || "My Actual Timeline"}</span>
+                <span className="truncate">{universe?.name || universe?.title || universe?.originalDecision || "My Actual Timeline"}</span>
               </div>
               <ChevronDown size={12} className="text-muted shrink-0" aria-hidden="true" />
             </button>
@@ -284,7 +320,7 @@ function ExplorerInner() {
                 <div className="px-2 py-1 text-[11px] font-semibold text-muted border-b border-rule">
                   Switch Multiverse Timeline
                 </div>
-                {universes.map((u) => (
+                {(universes || []).map((u) => (
                   <button
                     key={u.id}
                     type="button"
@@ -295,7 +331,7 @@ function ExplorerInner() {
                         : "text-ink hover:bg-surface"
                     }`}
                   >
-                    <span className="truncate">{u.title}</span>
+                    <span className="truncate">{u.name || u.title || u.originalDecision || "Timeline"}</span>
                     {u.id === universe?.id && <Check size={12} className="text-accent" />}
                   </button>
                 ))}

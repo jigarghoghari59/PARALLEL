@@ -268,8 +268,8 @@ export const RealityDetailPanel = ({
           </button>
         )}
 
-        <p className="text-xs text-center text-muted pt-1">
-          Speculative fiction narrative, non-predictive
+        <p className="text-[11px] text-center text-muted/70 pt-1 leading-relaxed">
+          All universes, timelines, and outcomes are AI-generated speculative fiction and do not guarantee future predictions.
         </p>
       </div>
     </div>

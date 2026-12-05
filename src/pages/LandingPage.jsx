@@ -2,14 +2,14 @@
 import React, { useRef } from "react";
 import { useUniverse } from "../context/UniverseContext";
 
-import { HeroSection } from "../components/landing/HeroSection";
+import { Hero } from "../components/landing/Hero";
 import { StatsStrip } from "../components/landing/StatsStrip";
 import { ConceptSection } from "../components/landing/ConceptSection";
 import { HowItWorksSection } from "../components/landing/HowItWorksSection";
 import { UniverseCarousel } from "../components/landing/UniverseCarousel";
 import { CtaSection } from "../components/landing/CtaSection";
 
-export default function LandingPage() {
+export default function LandingPage({ isLoaded = false }) {
   const { universes, stats } = useUniverse();
   const conceptSectionRef = useRef(null);
 
@@ -22,8 +22,8 @@ export default function LandingPage() {
 
   return (
     <div className="relative w-full -mt-20 sm:-mt-24 select-none">
-      {/* 1. Large Cinematic Hero Section */}
-      <HeroSection onLearnMoreClick={handleLearnMore} />
+      {/* 1. Large Cinematic Hero Section with Multilingual Word Ticker Reel */}
+      <Hero isLoaded={isLoaded} onLearnMoreClick={handleLearnMore} />
 
       {/* 2. Statistics Floating Glass Strip */}
       <StatsStrip stats={stats} />

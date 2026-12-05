@@ -62,6 +62,50 @@ html, body, #root {
   font-family: "Space Grotesk", "Syne", system-ui, sans-serif;
 }
 
+/* Hero headline word styles */
+
+/* Plain words: "One", ",", "Possibilities" — light sans-serif, off-white */
+.hero-word-plain {
+  font-family: "Inter", "Manrope", system-ui, sans-serif;
+  font-weight: 300;
+  color: rgba(242, 243, 240, 0.95);
+  letter-spacing: -0.02em;
+}
+
+/* Accent words: "Life", "Infinite" — same italic serif, brand sage green, full opacity */
+.hero-word-accent {
+  font-family: "Playfair Display", "Instrument Serif", Georgia, serif;
+  font-style: italic;
+  font-weight: 400;
+  color: #C8E9A9;
+  opacity: 1;
+  letter-spacing: -0.01em;
+}
+
+/* Legacy reel classes (kept for any other references) */
+.font-reel-life {
+  font-family: "Playfair Display", "Instrument Serif", "Noto Serif", Georgia, serif;
+  font-style: italic;
+  color: #C8E9A9;
+}
+
+.font-reel-infinite {
+  font-family: "Space Grotesk", "Syne", "Plus Jakarta Sans", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: 0.045em;
+  background: linear-gradient(110deg, #C8E9A9 0%, #D8F2BC 38%, #BFA7EC 72%, #A78BFA 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+.font-headline-sans {
+  font-family: "Inter", "Manrope", system-ui, sans-serif;
+  font-weight: 300;
+  color: rgba(242, 243, 240, 0.95);
+}
+
 .laser-sheen-text {
   background: linear-gradient(
     110deg,

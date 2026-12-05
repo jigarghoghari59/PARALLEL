@@ -55,12 +55,22 @@ export const EarthAndMoon = ({
     }
 
     // Tell the page loader when the hero scene's textures have actually arrived.
-    const loadingManager = new THREE.LoadingManager(() => {
-      window.__parallelHeroReady = true;
-      window.dispatchEvent(new Event("parallel:hero-ready"));
-    });
+    // onError is called per-texture; onLoad fires when all items resolve or error.
+    const loadingManager = new THREE.LoadingManager(
+      // onLoad — all items finished (success or already-errored)
+      () => {
+        window.__parallelHeroReady = true;
+        window.dispatchEvent(new Event("parallel:hero-ready"));
+      },
+      // onProgress — no-op, keeps signature for onError position
+      undefined,
+      // onError — a texture failed; LoadingManager still fires onLoad when all settle,
+      // but log a warning so it's visible in devtools.
+      (url) => {
+        console.warn("[EarthAndMoon] Texture failed to load:", url);
+      }
+    );
     const textureLoader = new THREE.TextureLoader(loadingManager);
-    textureLoader.crossOrigin = "anonymous";
 
     // Earth size: scaled so the visible curved dome covers the bottom ~55-60% of the screen
     const visibleHeight = 2 * cameraDistance * Math.tan((cameraFov * Math.PI) / 360);
@@ -130,15 +140,10 @@ export const EarthAndMoon = ({
     // Earth Sphere Mesh
     const earthGeo = new THREE.SphereGeometry(earthRadius, 64, 64);
     const earthMat = new THREE.MeshPhongMaterial({
-      map: textureLoader.load(
-        "https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_atmos_2048.jpg"
-      ),
-      specularMap: textureLoader.load(
-        "https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_specular_2048.jpg"
-      ),
-      normalMap: textureLoader.load(
-        "https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_normal_2048.jpg"
-      ),
+      map: textureLoader.load("/planets/core_planet.jpg"),
+      normalMap: textureLoader.load("/planets/core_normal.jpg"),
+      // No specularMap — no local equivalent of earth_specular_2048.jpg;
+      // specular colour is kept so the ocean sheen is preserved via shininess.
       specular: new THREE.Color(0x222222),
       shininess: 12,
     });
@@ -150,9 +155,7 @@ export const EarthAndMoon = ({
     // Cloud Layer Mesh
     const cloudGeo = new THREE.SphereGeometry(earthRadius + 0.012, 64, 64);
     const cloudMat = new THREE.MeshPhongMaterial({
-      map: textureLoader.load(
-        "https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/earth_clouds_1024.png"
-      ),
+      map: textureLoader.load("/planets/core_clouds.png"),
       transparent: true,
       opacity: cloudOpacity,
       blending: THREE.AdditiveBlending,
@@ -177,9 +180,7 @@ export const EarthAndMoon = ({
     // 3. Moon (Orbiting around the Earth in 3D)
     const moonGeo = new THREE.SphereGeometry(moonRadius, 32, 32);
     const moonMat = new THREE.MeshPhongMaterial({
-      map: textureLoader.load(
-        "https://raw.githubusercontent.com/mrdoob/three.js/master/examples/textures/planets/moon_1024.jpg"
-      ),
+      map: textureLoader.load("/planets/moon.jpg"),
       shininess: 3,
     });
     const moonMesh = new THREE.Mesh(moonGeo, moonMat);

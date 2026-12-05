@@ -37,6 +37,9 @@
   --font-display: "Inter", "Manrope", system-ui, sans-serif;
   --font-body: "Inter", "Manrope", system-ui, sans-serif;
   --font-sans: "Inter", "Manrope", system-ui, sans-serif;
+  --font-serif-italic: "Playfair Display", "Instrument Serif", "Noto Serif", Georgia, "Noto Sans Devanagari", "Noto Sans Gujarati", "Noto Sans JP", "Noto Sans KR", "Noto Sans Arabic", serif;
+  --font-futuristic: "Space Grotesk", "Syne", "Plus Jakarta Sans", "Noto Sans Devanagari", "Noto Sans Gujarati", "Noto Sans JP", "Noto Sans KR", "Noto Sans Arabic", sans-serif;
+  --font-hero-sans: "Inter", "Manrope", system-ui, "Noto Sans Devanagari", "Noto Sans Gujarati", "Noto Sans JP", "Noto Sans KR", "Noto Sans Arabic", sans-serif;
   --font-outlier: var(--font-body);
   --radius-card: 12px;
   --radius-pill: 9999px;

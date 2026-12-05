@@ -1,5 +1,5 @@
 // src/components/explorer/TreeView.jsx
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   ReactFlow,
   Background,
@@ -156,6 +156,23 @@ export function TreeView({
 
   const timeOptions = ["All Time", "2026 - 2030", "Past 5 Years", "Milestones Only"];
 
+  const enhancedNodes = useMemo(() => {
+    return (nodes || []).map((node) => {
+      if (node.type === "addBranch") {
+        return {
+          ...node,
+          data: {
+            ...node.data,
+            onClick: () => {
+              setBranchModalNode({ reality: selectedReality });
+            },
+          },
+        };
+      }
+      return node;
+    });
+  }, [nodes, selectedReality]);
+
   return (
     <div className="w-full flex flex-col gap-6 select-none">
       {/* Top Header */}
@@ -229,7 +246,7 @@ export function TreeView({
       <div className="relative w-full h-[580px] rounded-2xl border border-rule bg-card/80 backdrop-blur-sm flex overflow-hidden shadow-lg">
         <div className="relative flex-1 w-full h-full">
           <ReactFlow
-            nodes={nodes}
+            nodes={enhancedNodes}
             edges={edges}
             onNodesChange={onNodesChange}
             onEdgesChange={onEdgesChange}

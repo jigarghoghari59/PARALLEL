@@ -24,47 +24,51 @@ export function PerspectiveView({
   const [timeDropdownOpen, setTimeDropdownOpen] = useState(false);
   const [activePerspectiveIndex, setActivePerspectiveIndex] = useState(0);
 
-  const perspectives = [
-    {
-      id: "p1",
-      badge: "Vantage A",
-      title: "Software Architect",
-      trajectory: "San Francisco, CA • Distributed Core",
-      image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=85",
-      coherence: "96%",
-      velocity: "+18% / yr",
-      category: "Career",
-      tags: ["Distributed Systems", "Cloud Scale", "Zero-Latency"],
-      summary: "High algorithmic velocity in planetary computing networks.",
-      realityId: "real-software-dev",
-    },
-    {
-      id: "p2",
-      badge: "Vantage B",
-      title: "Travel Photographer",
-      trajectory: "Worldwide • Autonomous Nomadic",
-      image: "https://images.unsplash.com/photo-1506744038136-46273834b3fb?auto=format&fit=crop&w=1000&q=85",
-      coherence: "91%",
-      velocity: "Nomadic Flow",
-      category: "Lifestyle",
-      tags: ["Wilderness", "Cultural Immersion", "Expedition"],
-      summary: "Panoramic documentation across six continents.",
-      realityId: "real-mechanical-eng",
-    },
-    {
-      id: "p3",
-      badge: "Vantage C",
-      title: "Venture Founder",
-      trajectory: "Silicon Valley • Deep Intelligence",
-      image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=85",
-      coherence: "88%",
-      velocity: "High Leverage",
-      category: "Career",
-      tags: ["Equity Value", "Venture Seed", "Team Lead"],
-      summary: "Foundational builder shaping sovereign artificial intelligence platforms.",
-      realityId: "real-product-manager",
-    },
-  ];
+  const buildPerspectives = () => {
+    if (!universe?.realities?.length) {
+      return [
+        {
+          id: "p1",
+          badge: "Vantage A",
+          title: "Baseline Reality",
+          trajectory: "Origin Timeline • Active Path",
+          image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=85",
+          coherence: "96%",
+          velocity: "+18% / yr",
+          category: "Career",
+          tags: ["Core Trajectory", "Known Outcomes", "Multiverse Origin"],
+          summary: "Baseline trajectory across planetary computing networks.",
+          realityId: "default",
+        },
+      ];
+    }
+
+    return universe.realities.map((reality, idx) => {
+      const isOriginal = reality.type === "original" || idx === 0;
+      const letter = String.fromCharCode(65 + idx);
+      const tags = (reality.skills && reality.skills.length)
+        ? reality.skills.slice(0, 3)
+        : [reality.industry || "Focus", reality.location || "Global", "Multiverse"];
+
+      return {
+        id: `p-${reality.id}`,
+        badge: `Vantage ${letter}`,
+        title: reality.name || `Reality ${letter}`,
+        trajectory: `${reality.location || "Global"} • ${reality.career || reality.industry || "Trajectory"}`,
+        image: reality.image || (isOriginal
+          ? "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=1000&q=85"
+          : "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=85"),
+        coherence: isOriginal ? "96%" : `${92 - idx * 2}%`,
+        velocity: isOriginal ? "+18% / yr" : "Divergent Vector",
+        category: reality.category || universe?.category || "Career",
+        tags,
+        summary: reality.summary || reality.outcome || "A parallel perspective across the multiverse.",
+        realityId: reality.id,
+      };
+    });
+  };
+
+  const perspectives = buildPerspectives();
 
   const filteredPerspectives = perspectives.filter((p) => {
     if (!selectedCategory || selectedCategory === "All") return true;

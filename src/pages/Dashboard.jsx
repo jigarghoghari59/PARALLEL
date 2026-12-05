@@ -16,7 +16,7 @@ import { settingsService } from "../services/settingsService";
 
 export default function Dashboard() {
   const navigate = useNavigate();
-  const { universes, stats } = useUniverse();
+  const { universes, stats, activities = [] } = useUniverse();
 
   const [searchQuery, setSearchQuery] = useState("");
   const searchInputRef = useRef(null);
@@ -30,9 +30,21 @@ export default function Dashboard() {
     return () => window.removeEventListener("parallel:profile-updated", handleProfileUpdate);
   }, []);
 
-  const universesCount = stats?.totalUniverses > 12 ? `${stats.totalUniverses}+` : "12+";
-  const timelinesCount = stats?.totalTimelines > 48 ? `${stats.totalTimelines}+` : "48+";
-  const decisionsCount = stats?.totalDecisions > 120 ? `${stats.totalDecisions}+` : "120+";
+  const universesCount = String(stats?.totalUniverses ?? 0);
+  const timelinesCount = String(stats?.totalTimelines ?? 0);
+  const decisionsCount = String(stats?.totalDecisions ?? 0);
+
+  function formatRelativeTime(ts) {
+    if (!ts) return "Recently";
+    const diff = Math.floor((Date.now() - ts) / 1000);
+    if (diff < 60) return "Just now";
+    if (diff < 3600) return `${Math.floor(diff / 60)}m ago`;
+    if (diff < 86400) return `${Math.floor(diff / 3600)}h ago`;
+    return `${Math.floor(diff / 86400)}d ago`;
+  }
+
+  const firstUni = universes?.[0];
+  const secondUni = universes?.[1];
 
   return (
     <div className="relative w-full max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-12 py-8 select-none">
@@ -280,7 +292,7 @@ export default function Dashboard() {
       <section className="relative z-10 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 pt-2 pb-1 w-full">
         {/* Card 1: Your Realities */}
         <div
-          onClick={() => navigate("/explore")}
+          onClick={() => navigate(firstUni ? `/explore/${firstUni.id}` : "/create")}
           className="rounded-card bg-card hover:bg-surface border border-rule hover:border-accent/40 p-4 flex flex-col justify-between h-[190px] cursor-pointer group transition-colors relative overflow-hidden"
         >
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
@@ -293,14 +305,14 @@ export default function Dashboard() {
               </span>
             </div>
             <span className="text-xs text-muted">
-              2 universes
+              {stats?.totalUniverses ?? 0} {stats?.totalUniverses === 1 ? "universe" : "universes"}
             </span>
           </div>
 
           <div className="w-full h-[84px] rounded-md overflow-hidden bg-paper relative border border-rule my-1">
             <img
-              src="https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=85"
-              alt="Computer engineering workspace"
+              src={firstUni?.image || "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=85"}
+              alt={firstUni?.title || "Universe"}
               className="w-full h-full object-cover brightness-90"
               onError={(e) => {
                 e.currentTarget.src = "/images/card-city.png";
@@ -309,15 +321,15 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center justify-between mt-auto">
-            <div>
-              <p className="text-xs font-semibold text-ink leading-tight">
-                Computer engineer
+            <div className="overflow-hidden pr-2">
+              <p className="text-xs font-semibold text-ink leading-tight truncate">
+                {firstUni?.title || "Create a reality"}
               </p>
-              <p className="text-xs text-muted leading-tight mt-0.5">
-                Original reality
+              <p className="text-xs text-muted leading-tight mt-0.5 truncate">
+                {firstUni?.pathText || "Start your quantum journey"}
               </p>
             </div>
-            <div className="w-7 h-7 rounded-full bg-surface border border-rule group-hover:bg-accent group-hover:text-accent-ink group-hover:border-accent flex items-center justify-center text-muted transition-colors">
+            <div className="w-7 h-7 rounded-full bg-surface border border-rule group-hover:bg-accent group-hover:text-accent-ink group-hover:border-accent flex items-center justify-center text-muted transition-colors shrink-0">
               <ArrowRight size={12} aria-hidden="true" />
             </div>
           </div>
@@ -325,7 +337,7 @@ export default function Dashboard() {
 
         {/* Card 2: Recent Exploration */}
         <div
-          onClick={() => navigate("/explore")}
+          onClick={() => navigate(secondUni ? `/explore/${secondUni.id}` : (firstUni ? `/explore/${firstUni.id}` : "/create"))}
           className="rounded-card bg-card hover:bg-surface border border-rule hover:border-accent/40 p-4 flex flex-col justify-between h-[190px] cursor-pointer group transition-colors relative overflow-hidden"
         >
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
@@ -338,14 +350,14 @@ export default function Dashboard() {
               </span>
             </div>
             <span className="text-xs text-muted">
-              2h ago
+              {secondUni ? formatRelativeTime(secondUni.createdAt) : "Ready"}
             </span>
           </div>
 
           <div className="w-full h-[84px] rounded-md overflow-hidden bg-paper relative border border-rule my-1">
             <img
-              src="https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=85"
-              alt="Autonomous robotics engineering"
+              src={secondUni?.image || firstUni?.image || "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=85"}
+              alt={secondUni?.title || "Alternate Universe"}
               className="w-full h-full object-cover brightness-90"
               onError={(e) => {
                 e.currentTarget.src = "/images/card-station.png";
@@ -354,15 +366,15 @@ export default function Dashboard() {
           </div>
 
           <div className="flex items-center justify-between mt-auto">
-            <div>
-              <p className="text-xs font-semibold text-ink leading-tight">
-                Mechanical engineer
+            <div className="overflow-hidden pr-2">
+              <p className="text-xs font-semibold text-ink leading-tight truncate">
+                {secondUni?.title || firstUni?.title || "Explore timelines"}
               </p>
-              <p className="text-xs text-muted leading-tight mt-0.5">
-                Alternative reality
+              <p className="text-xs text-muted leading-tight mt-0.5 truncate">
+                {secondUni?.pathText || "Alternate reality path"}
               </p>
             </div>
-            <div className="w-7 h-7 rounded-full bg-surface border border-rule group-hover:bg-accent group-hover:text-accent-ink group-hover:border-accent flex items-center justify-center text-muted transition-colors">
+            <div className="w-7 h-7 rounded-full bg-surface border border-rule group-hover:bg-accent group-hover:text-accent-ink group-hover:border-accent flex items-center justify-center text-muted transition-colors shrink-0">
               <ArrowRight size={12} aria-hidden="true" />
             </div>
           </div>
@@ -385,41 +397,25 @@ export default function Dashboard() {
           </div>
 
           <div className="flex flex-col gap-2.5 my-auto pl-1">
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2.5">
-                <span className="w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
-                <span className="text-ink text-xs font-medium">
-                  Explored a new branch
-                </span>
+            {activities.length > 0 ? (
+              activities.map((act) => (
+                <div key={act.id} className="flex items-center justify-between text-xs gap-2">
+                  <div className="flex items-center gap-2 truncate">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" aria-hidden="true" />
+                    <span className="text-ink text-xs font-medium truncate">
+                      {act.title}
+                    </span>
+                  </div>
+                  <span className="text-xs text-muted shrink-0">
+                    {formatRelativeTime(act.timestamp)}
+                  </span>
+                </div>
+              ))
+            ) : (
+              <div className="text-xs text-muted py-2">
+                No recent timeline activity. Start exploring to see updates here.
               </div>
-              <span className="text-xs text-muted">
-                2h ago
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2.5">
-                <span className="w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
-                <span className="text-ink text-xs font-medium">
-                  Created a universe
-                </span>
-              </div>
-              <span className="text-xs text-muted">
-                1d ago
-              </span>
-            </div>
-
-            <div className="flex items-center justify-between text-xs">
-              <div className="flex items-center gap-2.5">
-                <span className="w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
-                <span className="text-ink text-xs font-medium">
-                  Compared realities
-                </span>
-              </div>
-              <span className="text-xs text-muted">
-                2d ago
-              </span>
-            </div>
+            )}
           </div>
 
           <div className="h-0.5" />

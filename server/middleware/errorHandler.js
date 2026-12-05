@@ -48,10 +48,13 @@ export function errorHandler(err, req, res, next) {
 
   // 4. Fallback Generic Error
   const statusCode = err.status || err.statusCode || 500;
+  const isProduction = process.env.NODE_ENV === "production";
   return res.status(statusCode).json({
     error: {
-      code: err.code || "INTERNAL_ERROR",
-      message: err.message || "An unexpected server error occurred",
+      code: "INTERNAL_ERROR",
+      message: isProduction
+        ? "An unexpected server error occurred. Please try again later."
+        : err.message || "An unexpected server error occurred",
     },
   });
 }

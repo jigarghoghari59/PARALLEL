@@ -104,10 +104,11 @@ export const LandingNav = () => {
 
   const navLinks = [
     { to: "/", label: "Home", number: "01" },
-    { to: "/explore", label: "Explore", number: "02" },
-    { to: "/create", label: "Create reality", number: "03" },
-    { to: "/saved", label: "Saved", number: "04" },
-    { to: "/archive", label: "Archive", number: "05" },
+    { to: "/dashboard", label: "Dashboard", number: "02" },
+    { to: "/explore", label: "Explore", number: "03" },
+    { to: "/create", label: "Create reality", number: "04" },
+    { to: "/compare", label: "Compare", number: "05" },
+    { to: "/saved", label: "Saved", number: "06" },
   ];
 
   return (

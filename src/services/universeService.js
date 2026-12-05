@@ -1,6 +1,7 @@
 // src/services/universeService.js
 
 const STORAGE_KEY = "parallel.universes";
+const BACKUP_KEY = "parallel.universes.backup";
 const INITIALIZED_KEY = "parallel.initialized_v5";
 
 export const SAMPLE_UNIVERSES = [
@@ -295,130 +296,58 @@ export const SAMPLE_UNIVERSES = [
     ]
   },
   {
-    id: "uni-mech-eng-02",
-    title: "Mechanical Engineer",
-    originalDecision: "Specialize in Autonomous Systems & Robotics",
-    pathText: "Mechanical Engineering → Robotics Engineer",
-    category: "Career",
-    status: "alternative",
-    badgeColor: "purple",
-    durationYears: 10,
-    createdAt: 1761393600000, // Oct 25, 2025
-    bookmarked: false,
-    image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=1000&q=85",
-    realities: [
-      {
-        id: "real-mech-core",
-        universeId: "uni-mech-eng-02",
-        name: "Robotics Engineer",
-        type: "alternative",
-        parentRealityId: null,
-        parentEventId: null,
-        summary: "Focused on precision kinematics and industrial automation solutions.",
-        career: "Robotics Engineer",
-        industry: "Automation",
-        location: "Bangalore, India",
-        skills: ["Kinematics", "ROS 2", "Mechanical Design"],
-        opportunities: ["Commercial robotics lead"],
-        challenges: ["High technical demands"],
-        outcome: "Pioneered industrial arm automation.",
-        events: [
-          { id: "e-m1", order: 1, year: 2026, title: "Robotics Initiation", description: "Began automation prototyping.", category: "Milestone" },
-          { id: "e-m2", order: 2, year: 2029, title: "Industrial Deployment", description: "Deployed 20+ automated workcells.", category: "Career" }
-        ]
-      },
-      {
-        id: "real-mech-lead",
-        universeId: "uni-mech-eng-02",
-        name: "Autonomous Systems Lead",
-        type: "alternative",
-        parentRealityId: "real-mech-core",
-        parentEventId: "e-m1",
-        summary: "Led bipedal and mobile robotics initiatives.",
-        career: "Autonomous Systems Lead",
-        industry: "Automation",
-        location: "Tokyo, Japan",
-        skills: ["Embedded C++", "Sensor Fusion"],
-        opportunities: ["Global AI robotics consortium"],
-        challenges: ["Real-time synchronization"],
-        outcome: "Key patent author in autonomous navigation.",
-        events: [
-          { id: "e-m3", order: 1, year: 2028, title: "Sensor Fusion Milestone", description: "Achieved zero-latency obstacle avoidance.", category: "Achievement" }
-        ]
-      }
-    ]
-  },
-  {
-    id: "uni-auto-path-03",
-    title: "Automotive Path",
-    originalDecision: "Join High-Performance EV Automotive Studio",
-    pathText: "Mechanical Engineering → Automotive Design",
-    category: "Career",
-    status: "alternative",
-    badgeColor: "sage",
-    durationYears: 8,
-    createdAt: 1761393600000, // Oct 25, 2025
-    bookmarked: true,
-    image: "https://images.unsplash.com/photo-1617654112368-307921291f42?auto=format&fit=crop&w=1000&q=85",
-    realities: [
-      {
-        id: "real-auto-aero",
-        universeId: "uni-auto-path-03",
-        name: "Automotive Design Specialist",
-        type: "alternative",
-        parentRealityId: null,
-        parentEventId: null,
-        summary: "Sculpted aerodynamic silhouettes for electric hypercars.",
-        career: "EV Aerodynamicist",
-        industry: "Automotive",
-        location: "Stuttgart, Germany",
-        skills: ["CFD Aerodynamics", "Industrial Clay Modeling", "Carbon Fiber Composite Design"],
-        opportunities: ["Le Mans prototype team"],
-        challenges: ["Extreme drag vs cooling trade-offs"],
-        outcome: "Designed record-breaking aerodynamic chassis.",
-        events: [
-          { id: "e-a1", order: 1, year: 2026, title: "Wind Tunnel Lead", description: "Optimized downforce coefficient by 18%.", category: "Milestone" }
-        ]
-      },
-      {
-        id: "real-auto-motorsport",
-        universeId: "uni-auto-path-03",
-        name: "Motorsport Technical Lead",
-        type: "alternative",
-        parentRealityId: "real-auto-aero",
-        parentEventId: "e-a1",
-        summary: "Trackside engineering for electric formula racing.",
-        career: "Race Team Technical Director",
-        industry: "Motorsport",
-        location: "Monaco",
-        skills: ["Telemetry Analytics", "Chassis Dynamics"],
-        opportunities: ["World Championship podium"],
-        challenges: ["Split-second decisions under high pressure"],
-        outcome: "Led team to first international championship title.",
-        events: [
-          { id: "e-a2", order: 1, year: 2029, title: "Championship Victory", description: "Clinched title at season finale.", category: "Achievement" }
-        ]
-      }
-    ]
-  },
-  {
-    id: "uni-tech-ent-04",
-    title: "Tech Entrepreneur",
+    id: "uni-tech-ent-02",
+    title: "Entrepreneur's Path",
     originalDecision: "Drop out of Corporate Tech to Build an AI Startup",
     pathText: "Computer Engineering → Startup Founder",
     category: "Career",
     status: "alternative",
-    badgeColor: "blue",
+    badgeColor: "purple",
     durationYears: 10,
-    createdAt: 1760961600000, // Oct 20, 2025
+    createdAt: 1761393600000,
     bookmarked: false,
     image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=85",
+    comparisons: {
+      "real-seed-founder:real-venture-partner": {
+        realities: [
+          {
+            id: "real-seed-founder",
+            scores: {
+              careerGrowth: 9.8,
+              incomePotential: 9.6,
+              workLifeBalance: 6.5,
+              innovationImpact: 9.9,
+            },
+            summary: "High-velocity venture building with complete autonomy and rapid product innovation.",
+          },
+          {
+            id: "real-venture-partner",
+            scores: {
+              careerGrowth: 9.0,
+              incomePotential: 9.4,
+              workLifeBalance: 8.0,
+              innovationImpact: 9.2,
+            },
+            summary: "Strategic capital allocation, mentorship, and high-leverage ecosystem influence.",
+          },
+        ],
+        takeaways: [
+          "Building directly maximizes creative control, while venture investing scales broader industry impact.",
+          "Early-stage entrepreneurship demands extreme resilience, transitioning naturally into investment leadership.",
+        ],
+        finalSummary:
+          "Both entrepreneurial paths unlock substantial market impact and long-term financial freedom.",
+        quickInsights:
+          "Founder offers hypergrowth and direct product creation; Venture Partner provides strategic leverage and portfolio diversification.",
+        cachedAt: 1761393600000,
+      },
+    },
     realities: [
       {
         id: "real-seed-founder",
-        universeId: "uni-tech-ent-04",
+        universeId: "uni-tech-ent-02",
         name: "Startup Founder & CEO",
-        type: "alternative",
+        type: "original",
         parentRealityId: null,
         parentEventId: null,
         summary: "Bootstrapped from a bedroom into an international developer platform.",
@@ -429,173 +358,144 @@ export const SAMPLE_UNIVERSES = [
         opportunities: ["Y Combinator batch lead", "Tier-1 VC funding"],
         challenges: ["Cash runway volatility", "Rapid hiring scaling pains"],
         outcome: "Built an enduring tech infrastructure company with 100k+ developers.",
+        image: "https://images.unsplash.com/photo-1519389950473-47ba0277781c?auto=format&fit=crop&w=1000&q=85",
         events: [
-          { id: "e-t1", order: 1, year: 2026, title: "YC Demo Day", description: "Closed $3M seed round within 48 hours.", category: "Milestone" },
-          { id: "e-t2", order: 2, year: 2028, title: "Series A Expansion", description: "Expanded to 45 distributed engineers.", category: "Growth" }
+          {
+            id: "evt-t1",
+            order: 1,
+            year: 2026,
+            age: 24,
+            title: "YC Demo Day",
+            description: "Closed $3M seed round within 48 hours of presentation.",
+            category: "Milestone",
+            skills: ["Pitching", "Seed Fundraising"],
+            opportunities: ["Tier-1 angel syndicate backing"],
+            challenges: ["Overnight scaling demands"],
+            consequences: "Validated core developer infrastructure thesis."
+          },
+          {
+            id: "evt-t2",
+            order: 2,
+            year: 2028,
+            age: 26,
+            title: "Series A Expansion",
+            description: "Expanded to 45 distributed engineers across three continents.",
+            category: "Growth",
+            skills: ["Executive Leadership", "GTM Execution"],
+            opportunities: ["Enterprise Fortune 500 contracts"],
+            challenges: ["Organizational culture friction"],
+            consequences: "Crossed $10M ARR milestone."
+          }
+        ],
+        simulations: [
+          {
+            id: "sim-founder-day-01",
+            dayLabel: "Day 1",
+            overview: {
+              career: "Startup Founder & CEO",
+              location: "San Francisco, CA",
+              lifestyle: "Intense & Purposeful",
+              happiness: "89%",
+              quote: "The best way to predict the future is to invent it.",
+              highlights: [
+                "Keynote address at tech conference",
+                "Productive board alignment session",
+                "Late evening architectural breakthroughs"
+              ]
+            },
+            entries: [
+              {
+                time: "06:30 AM",
+                iconType: "sun",
+                title: "Early Horizon Scan",
+                description: "Reviewing European customer deployment metrics over espresso.",
+                experience: "Quiet focus before team syncs.",
+                important: false,
+              },
+              {
+                time: "11:00 AM",
+                iconType: "briefcase",
+                title: "Series B Partner Meeting",
+                description: "Pitching tier-1 Silicon Valley investment committee.",
+                experience: "High-stakes clarity under intense questioning.",
+                important: true,
+              },
+              {
+                time: "06:00 PM",
+                iconType: "code",
+                title: "Engineering All-Hands",
+                description: "Celebrating the v2.0 protocol release with the global team.",
+                experience: "Deep shared camaraderie and mission pride.",
+                important: false,
+              }
+            ],
+            generatedAt: 1761393600000
+          }
         ]
       },
       {
         id: "real-venture-partner",
-        universeId: "uni-tech-ent-04",
+        universeId: "uni-tech-ent-02",
         name: "Venture Partner",
         type: "alternative",
         parentRealityId: "real-seed-founder",
-        parentEventId: "e-t2",
-        summary: "Transitioned from operator to early-stage deep-tech investor.",
+        parentEventId: "evt-t2",
+        summary: "Transitioned from operator to early-stage deep-tech investor, backing next-gen builders.",
         career: "Venture Capital Partner",
         industry: "Venture Capital",
         location: "Palo Alto, CA",
-        skills: ["Market Diligence", "Board Advisory"],
-        opportunities: ["Backing the next generation of founders"],
-        challenges: ["Portfolio risk management"],
-        outcome: "Recognized as a Forbes Midas List emerging investor.",
+        skills: ["Market Diligence", "Board Governance", "Capital Allocation"],
+        opportunities: ["Leading deep-tech investment practice", "Global founder network"],
+        challenges: ["Portfolio risk distribution", "Pacing market cycles"],
+        outcome: "Recognized as a leading emerging manager in enterprise AI.",
+        image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=1000&q=85",
         events: [
-          { id: "e-t3", order: 1, year: 2031, title: "Fund Inauguration", description: "Launched $80M inaugural developer tools fund.", category: "Achievement" }
-        ]
-      },
-      {
-        id: "real-angel-investor",
-        universeId: "uni-tech-ent-04",
-        name: "Angel Syndicate Lead",
-        type: "alternative",
-        parentRealityId: "real-seed-founder",
-        parentEventId: "e-t1",
-        summary: "Supported 30+ early stage technical founders.",
-        career: "Angel Investor",
-        industry: "Angel Investing",
-        location: "Austin, TX",
-        skills: ["Deal Sourcing", "Mentorship"],
-        opportunities: ["High-impact advisory"],
-        challenges: ["Early failure rates"],
-        outcome: "Portfolio returned 12x net capital.",
-        events: []
-      },
-      {
-        id: "real-growth-ceo",
-        universeId: "uni-tech-ent-04",
-        name: "Enterprise Cloud CEO",
-        type: "alternative",
-        parentRealityId: "real-seed-founder",
-        parentEventId: "e-t2",
-        summary: "Scaled enterprise revenue past $50M ARR.",
-        career: "Enterprise CEO",
-        industry: "Enterprise SaaS",
-        location: "New York, NY",
-        skills: ["Enterprise Sales", "Executive Leadership"],
-        opportunities: ["Global customer expansion"],
-        challenges: ["Macro tech contraction"],
-        outcome: "Prepared company for Nasdaq public listing.",
-        events: []
-      }
-    ]
-  },
-  {
-    id: "uni-peaceful-05",
-    title: "Peaceful Life",
-    originalDecision: "Leave Corporate Grind for Alpine Living",
-    pathText: "Career Change → Travel Blogger",
-    category: "Lifestyle",
-    status: "alternative",
-    badgeColor: "sage",
-    durationYears: 6,
-    createdAt: 1760788800000, // Oct 18, 2025
-    bookmarked: true,
-    image: "https://images.unsplash.com/photo-1510798831971-661eb04b3739?auto=format&fit=crop&w=1000&q=85",
-    realities: [
-      {
-        id: "real-alpine-writer",
-        universeId: "uni-peaceful-05",
-        name: "Travel & Wilderness Chronicler",
-        type: "alternative",
-        parentRealityId: null,
-        parentEventId: null,
-        summary: "Swapped screen glare for mountain air, writing essays and capturing remote landscapes.",
-        career: "Travel Blogger & Nature Writer",
-        industry: "Creative Publishing",
-        location: "Interlaken, Switzerland",
-        skills: ["Landscape Photography", "Long-form Prose", "Slow Living"],
-        opportunities: ["National Geographic feature contributor"],
-        challenges: ["Seasonal connectivity and isolation"],
-        outcome: "Cultivated a loyal global readership of 400k mindful explorers.",
-        events: [
-          { id: "e-p1", order: 1, year: 2026, title: "First Alpine Cabin", description: "Set up sustainable solar-powered writing studio.", category: "Milestone" },
-          { id: "e-p2", order: 2, year: 2028, title: "Book Publication", description: "Bestselling memoir on intentional deceleration.", category: "Legacy" }
-        ]
-      }
-    ]
-  },
-  {
-    id: "uni-space-06",
-    title: "Space Researcher",
-    originalDecision: "Pursue Deep Space Exploration Fellowship",
-    pathText: "Aerospace Engineering → Space Scientist",
-    category: "Education",
-    status: "alternative",
-    badgeColor: "purple",
-    durationYears: 12,
-    createdAt: 1760529600000, // Oct 15, 2025
-    bookmarked: false,
-    image: "https://images.unsplash.com/photo-1454789548928-9efd52dc4031?auto=format&fit=crop&w=1000&q=85",
-    realities: [
-      {
-        id: "real-orbital-mechanics",
-        universeId: "uni-space-06",
-        name: "Space Scientist",
-        type: "alternative",
-        parentRealityId: null,
-        parentEventId: null,
-        summary: "Calculating gravitational slingshots and orbital insertion vectors for outer-solar exploration.",
-        career: "Space Scientist",
-        industry: "Aerospace Research",
-        location: "Pasadena, CA",
-        skills: ["Astrodynamics", "Radio Astronomy", "Orbital Kinematics"],
-        opportunities: ["Lead trajectory designer on Europa mission"],
-        challenges: ["Extreme precision tolerances with decade-long flight times"],
-        outcome: "Pioneered novel low-energy lunar transfer trajectories.",
-        events: [
-          { id: "e-s1", order: 1, year: 2026, title: "JPL Fellowship", description: "Joined Outer Planets mission trajectory group.", category: "Milestone" },
-          { id: "e-s2", order: 2, year: 2030, title: "Europa Trajectory Lock", description: "Finalized flight path with zero orbital margin of error.", category: "Achievement" }
-        ]
-      },
-      {
-        id: "real-planetary-geo",
-        universeId: "uni-space-06",
-        name: "Planetary Geologist",
-        type: "alternative",
-        parentRealityId: "real-orbital-mechanics",
-        parentEventId: "e-s1",
-        summary: "Analyzing subsurface ice radar scans from Martian probes.",
-        career: "Planetary Geologist",
-        industry: "Space Science",
-        location: "Boulder, CO",
-        skills: ["Spectroscopy", "Remote Sensing"],
-        opportunities: ["First author on astrobiology paper"],
-        challenges: ["Incomplete spectral sensor data"],
-        outcome: "Identified high-probability subsurface aquifer candidate.",
-        events: []
-      },
-      {
-        id: "real-deep-space-lead",
-        universeId: "uni-space-06",
-        name: "Deep Space Mission Director",
-        type: "alternative",
-        parentRealityId: "real-orbital-mechanics",
-        parentEventId: "e-s2",
-        summary: "Directing deep space probe operations at the flight control desk.",
-        career: "Mission Director",
-        industry: "Space Operations",
-        location: "Houston, TX",
-        skills: ["Crisis Management", "Spacecraft Telemetry"],
-        opportunities: ["Directing historical probe flybys"],
-        challenges: ["45-minute light-speed communication delays"],
-        outcome: "Delivered probe into Jovian orbit without anomalies.",
-        events: []
+          {
+            id: "evt-vp1",
+            order: 1,
+            year: 2029,
+            age: 27,
+            title: "Transition to Venture",
+            description: "Joined $150M early-stage fund as Venture Partner.",
+            category: "Milestone",
+            skills: ["Deal Sourcing", "Due Diligence"],
+            opportunities: ["Leading frontier AI investments"],
+            challenges: ["Shifting mindset from daily execution to portfolio guidance"],
+            consequences: "Led three seed investments that reached Series B in 18 months."
+          },
+          {
+            id: "evt-vp2",
+            order: 2,
+            year: 2033,
+            age: 31,
+            title: "Founding Partner Role",
+            description: "Inaugurated dedicated developer infrastructure seed fund.",
+            category: "Achievement",
+            skills: ["Fund Management", "Ecosystem Leadership"],
+            opportunities: ["Global LP syndicate expansion"],
+            challenges: ["Macroeconomic market corrections"],
+            consequences: "Generated top-decile benchmark returns across vintage fund."
+          }
+        ],
+        simulations: []
       }
     ]
   }
 ];
 
 let memoryStore = null;
+let errorListener = null;
+let lastWriteError = false;
+
+function notifyError(message) {
+  if (typeof errorListener === "function") {
+    try {
+      errorListener(message);
+    } catch (err) {
+      console.error("[universeService] Error in errorListener:", err);
+    }
+  }
+}
 
 function getRaw() {
   if (typeof window === "undefined" || !window.localStorage) {
@@ -605,37 +505,81 @@ function getRaw() {
     return memoryStore;
   }
   
-  const raw = localStorage.getItem(STORAGE_KEY);
-  if (!raw) {
+  if (lastWriteError && memoryStore) {
+    return memoryStore;
+  }
+
+  let raw = null;
+  try {
+    raw = window.localStorage.getItem(STORAGE_KEY);
+  } catch (err) {
+    console.error("[universeService] Failed to read from localStorage:", err);
+    notifyError("Local storage is blocked or inaccessible.");
+    if (!memoryStore) {
+      memoryStore = JSON.parse(JSON.stringify(SAMPLE_UNIVERSES));
+    }
+    return memoryStore;
+  }
+
+  // Seed SAMPLE_UNIVERSES only when no 'parallel.universes' entry exists at all (first visit)
+  if (raw === null) {
     setRaw(SAMPLE_UNIVERSES);
-    localStorage.setItem(INITIALIZED_KEY, "true");
+    try {
+      window.localStorage.setItem(INITIALIZED_KEY, "true");
+    } catch {}
     return JSON.parse(JSON.stringify(SAMPLE_UNIVERSES));
   }
   
   try {
     const parsed = JSON.parse(raw);
-    const hasInitializedV4 = localStorage.getItem(INITIALIZED_KEY);
-    if (!hasInitializedV4) {
-      // Reset to updated 6 rich universes matching the reference UI
-      setRaw(SAMPLE_UNIVERSES);
-      localStorage.setItem(INITIALIZED_KEY, "true");
-      return JSON.parse(JSON.stringify(SAMPLE_UNIVERSES));
+    const result = Array.isArray(parsed) ? parsed : [];
+    memoryStore = result;
+    return result;
+  } catch (err) {
+    console.error("[universeService] Corrupt JSON in localStorage, copying to backup:", err);
+    // If stored JSON is corrupt, do not delete it: copy it to 'parallel.universes.backup' before falling back to an empty list
+    try {
+      window.localStorage.setItem(BACKUP_KEY, raw);
+    } catch (backupErr) {
+      console.error("[universeService] Failed to copy corrupt data to backup:", backupErr);
     }
-    return parsed;
-  } catch {
-    localStorage.removeItem(STORAGE_KEY);
+    memoryStore = [];
     return [];
   }
 }
 
 function setRaw(arr) {
   memoryStore = arr;
+  lastWriteError = false;
   if (typeof window !== "undefined" && window.localStorage) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+    try {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(arr));
+      return true;
+    } catch (err) {
+      lastWriteError = true;
+      console.error("[universeService] Failed to write to localStorage:", err);
+      notifyError("Local storage is full or blocked. Unable to persist your changes.");
+      return false;
+    }
   }
+  return true;
 }
 
 export const universeService = {
+  onError(listener) {
+    errorListener = listener;
+    return () => {
+      if (errorListener === listener) {
+        errorListener = null;
+      }
+    };
+  },
+  setOnError(listener) {
+    errorListener = listener;
+  },
+  hasWriteError() {
+    return lastWriteError;
+  },
   getAll() {
     return getRaw();
   },
@@ -728,5 +672,53 @@ export const universeService = {
   resetToSample() {
     setRaw(SAMPLE_UNIVERSES);
     return SAMPLE_UNIVERSES;
+  },
+  deriveActivities(universes = []) {
+    const activities = [];
+    const uniList = Array.isArray(universes) ? universes : [];
+
+    uniList.forEach((u) => {
+      if (!u) return;
+      // 1. Universe creation
+      activities.push({
+        id: `act-create-${u.id}`,
+        type: "create",
+        title: `Created universe: "${u.title || u.originalDecision}"`,
+        timestamp: u.createdAt || Date.now(),
+        universeId: u.id,
+      });
+
+      // 2. Realities & branches
+      (u.realities || []).forEach((r) => {
+        if (!r) return;
+        if (r.parentRealityId && r.parentEventId) {
+          activities.push({
+            id: `act-branch-${r.id}`,
+            type: "branch",
+            title: `Branched reality: "${r.name}"`,
+            timestamp: r.createdAt || u.createdAt || Date.now(),
+            universeId: u.id,
+            realityId: r.id,
+          });
+        }
+
+        // 3. Simulations
+        (r.simulations || []).forEach((s) => {
+          if (!s) return;
+          activities.push({
+            id: `act-sim-${s.id}`,
+            type: "simulate",
+            title: `Simulated a day in "${r.name}"`,
+            timestamp: s.generatedAt || Date.now(),
+            universeId: u.id,
+            realityId: r.id,
+          });
+        });
+      });
+    });
+
+    return activities
+      .sort((a, b) => b.timestamp - a.timestamp)
+      .slice(0, 3);
   }
 };
