@@ -74,12 +74,7 @@ export default function Simulate() {
       const found = universe.realities.find((r) => r.id === realityId);
       if (found) return found;
     }
-    return (
-      universe.realities.find((r) => r.id === "real-mechanical-eng") ||
-      universe.realities[1] ||
-      universe.realities[0] ||
-      null
-    );
+    return universe.realities[1] || universe.realities[0] || null;
   }, [universe, realityId]);
 
   const simulations = useMemo(() => {
@@ -129,15 +124,9 @@ export default function Simulate() {
           career: generated.overview.career || reality.career,
           location: generated.overview.location || reality.location,
           lifestyle: generated.overview.lifestyle || "Balanced & Active",
-          happiness: generated.overview.happiness || "92%",
-          quote: "Sometimes, a different choice leads to a happier you.",
-          highlights: generated.overview.highlights?.length
-            ? generated.overview.highlights
-            : [
-                "Led a successful robotics project",
-                "Traveled to Japan for research",
-                "Maintained a healthy lifestyle",
-              ],
+          happiness: generated.overview.happiness || "",
+          quote: "",
+          highlights: generated.overview.highlights || [],
         },
         entries: (generated.entries || []).map((entry, idx) => {
           let fallbackImg = DEFAULT_TIMELINE_IMAGES.work;
@@ -193,16 +182,12 @@ export default function Simulate() {
 
   // Active overview metrics
   const overview = currentSimulation?.overview || {
-    career: reality.career || "Robotics Engineer",
-    location: reality.location || "Bangalore, India",
-    lifestyle: "Balanced & Active",
-    happiness: "92%",
-    quote: "Sometimes, a different choice leads to a happier you.",
-    highlights: [
-      "Led a successful robotics project",
-      "Traveled to Japan for research",
-      "Maintained a healthy lifestyle",
-    ],
+    career: reality.career || "",
+    location: reality.location || "",
+    lifestyle: "Generate a day to see lifestyle",
+    happiness: "",
+    quote: "",
+    highlights: [],
   };
 
   const timelineEntries = currentSimulation?.entries || [];
@@ -282,7 +267,7 @@ export default function Simulate() {
               {/* Badge */}
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple/10 border border-purple/30 text-purple text-xs font-medium mb-2">
                 <span className="w-1.5 h-1.5 rounded-full bg-purple" />
-                Reality B
+                Reality {["A","B","C","D","E","F"][universe.realities.findIndex((r) => r.id === reality.id)] || ""}
               </div>
 
               {/* Reality Title & Subtitle */}
@@ -533,11 +518,7 @@ export default function Simulate() {
                   <div
                     className="bg-accent h-full rounded-full"
                     style={{
-                      width:
-                        typeof overview.happiness === "string" &&
-                        overview.happiness.includes("%")
-                          ? overview.happiness
-                          : "92%",
+                      width: `${Math.min(100, Math.max(0, (parseFloat(String(overview.happiness).match(/[\d.]+/)?.[0]) || 0) * 10))}%`,
                     }}
                   />
                 </div>
@@ -575,7 +556,7 @@ export default function Simulate() {
           {/* Card 3: Quote Inset */}
           <div className="bg-surface/50 border border-rule rounded-card p-4 overflow-hidden">
             <p className="text-xs text-muted italic leading-relaxed">
-              &ldquo;{overview.quote || "Sometimes, a different choice leads to a happier you."}&rdquo;
+              {overview.quote ? <>&ldquo;{overview.quote}&rdquo;</> : "Fictional narrative generated for this reality."}
             </p>
           </div>
 

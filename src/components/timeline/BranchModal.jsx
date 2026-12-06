@@ -23,7 +23,7 @@ export const BranchModal = ({
   universeId,
   onSuccess,
 }) => {
-  const { branchReality } = useUniverse();
+  const { addReality } = useUniverse();
   const isModalOpen = Boolean(open ?? isOpen);
 
   const realities = universe?.realities || [];
@@ -108,41 +108,39 @@ export const BranchModal = ({
     try {
       const payload = {
         universeId: universe?.id || universeId,
+        originalDecision: universe?.originalDecision || "",
         parentRealityId: activeReality.id,
         parentEventId: activeEvent.id,
-        branchQuestion: question.trim(),
-        durationYears: Number(durationYears) || 10,
+        selectedReality: {
+          name: activeReality.name,
+          summary: activeReality.summary || "",
+          career: activeReality.career || "",
+        },
+        selectedEvent: {
+          id: activeEvent.id,
+          year: activeEvent.year,
+          age: activeEvent.age,
+          title: activeEvent.title,
+          description: activeEvent.description || "",
+        },
+        existingTimeline: activeEvents.map((e) => ({ year: e.year, title: e.title })),
+        question: question.trim(),
+        durationYears: Number(durationYears) || 5,
       };
 
-      const response = await api.branchReality(payload);
-
-      let childReality = response?.reality || response;
-      if (!childReality || !childReality.id) {
-        childReality = {
-          id: `real-branch-${Date.now()}`,
-          name: `Branch: ${question.trim().slice(0, 32)}`,
-          type: "branch",
-          parentRealityId: activeReality.id,
-          parentEventId: activeEvent.id,
-          career: activeReality.career || "Alternate Career",
-          summary: `Branched from "${activeEvent.title}" (${activeEvent.year}): ${question.trim()}`,
-          skills: activeReality.skills || ["Adaptability", "Innovation"],
-          opportunities: ["Divergent Path Opportunities", "New Milestone Trajectory"],
-          challenges: ["Uncertain Path Dynamics"],
-          outcome: `Alternative outcome shaped by: ${question.trim()}`,
-          events: [
-            {
-              id: `evt-${Date.now()}-1`,
-              year: (activeEvent.year || new Date().getFullYear()) + 1,
-              title: "Branch Milestone",
-              description: `Initial trajectory shift following: ${question.trim()}`,
-              category: "Career",
-            },
-          ],
-        };
+      const response = await api.branchUniverse(payload);
+      if (response?.crisis) {
+        setError(response.message);
+        setLoading(false);
+        return;
       }
+      const childReality = response?.reality;
+      if (!childReality || !childReality.id) {
+        throw new Error("The engine returned an invalid branch. Please try again.");
+      }
+      childReality.universeId = universe?.id || universeId;
 
-      branchReality(universe?.id || universeId, childReality);
+      addReality(universe?.id || universeId, childReality);
 
       setLoading(false);
       setQuestion("");

@@ -1,7 +1,7 @@
 {
   "name": "parallel",
   "version": "1.0.0",
-  "description": "<<<<<<< HEAD\r # Parallel Project",
+  "description": "PARALLEL: explore alternate versions of your life with AI-generated speculative timelines.",
   "main": "index.js",
   "directories": {
     "doc": "docs"
@@ -11,7 +11,9 @@
     "dev:client": "vite",
     "dev:server": "nodemon server/index.js",
     "build": "vite build",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "start": "node server/index.js",
+    "preview": "vite preview"
   },
   "repository": {
     "type": "git",

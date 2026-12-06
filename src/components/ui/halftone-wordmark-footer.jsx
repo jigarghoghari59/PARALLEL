@@ -89,9 +89,8 @@ const DEFAULT_COLUMNS = [
   {
     title: "Signals & Community",
     links: [
-      { label: "GitHub Repository", href: "https://github.com", external: true },
-      { label: "Discord Guild", href: "https://discord.com", external: true },
-      { label: "X / Twitter", href: "https://x.com", external: true },
+      { label: "GitHub", href: "https://github.com/jigarghoghari59", external: true },
+      { label: "LinkedIn", href: "https://www.linkedin.com/in/jigar-ghoghari", external: true },
       { label: "System Settings", href: "/settings" },
     ],
   },

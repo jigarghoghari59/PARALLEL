@@ -30,38 +30,25 @@ import { useUniverse } from "../context/UniverseContext";
 import { api } from "../services/apiClient";
 import { Modal } from "../components/common/Modal";
 
-// Preset comparison items
-const DEFAULT_PRESETS = [
-  {
-    id: "preset-1",
-    universeId: "uni-computer-eng-01",
-    realityIds: ["real-software-dev", "real-mechanical-eng"],
-    title: "Computer Eng. vs Mechanical Eng.",
-    subtitle: "2 Realities",
-    image: "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=85",
-  },
-  {
-    id: "preset-2",
-    universeId: "uni-auto-path-03",
-    realityIds: ["real-auto-aero", "real-auto-motorsport"],
-    title: "Stay in India vs Move Abroad",
-    subtitle: "2 Realities",
-    image: "https://images.unsplash.com/photo-1540959733332-eab4deabeeaf?auto=format&fit=crop&w=800&q=85",
-  },
-  {
-    id: "preset-3",
-    universeId: "uni-tech-ent-04",
-    realityIds: ["real-seed-founder", "real-venture-partner"],
-    title: "Tech vs Business",
-    subtitle: "2 Realities",
-    image: "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?auto=format&fit=crop&w=800&q=85",
-  },
-];
-
 export default function Compare() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
   const { universes, getComparison, saveComparison } = useUniverse();
+
+  const presets = useMemo(
+    () =>
+      universes
+        .filter((u) => (u.realities?.length || 0) >= 2)
+        .map((u) => ({
+          id: `preset-${u.id}`,
+          universeId: u.id,
+          realityIds: [u.realities[0].id, u.realities[1].id],
+          title: u.title || u.originalDecision,
+          subtitle: `${u.realities.length} realities`,
+          image: u.image || u.realities[0].image || "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=800&q=80",
+        })),
+    [universes]
+  );
 
   // Modal for new comparison
   const [newComparisonModalOpen, setNewComparisonModalOpen] = useState(false);
@@ -80,11 +67,7 @@ export default function Compare() {
       const found = universes.find((u) => u.id === queryUniverseId);
       if (found) return found;
     }
-    return (
-      universes.find((u) => u.id === "uni-computer-eng-01") ||
-      universes[0] ||
-      null
-    );
+    return universes[0] || null;
   }, [universes, queryUniverseId]);
 
   // Determine realities to compare
@@ -148,9 +131,7 @@ export default function Compare() {
         realities: res.realities || [],
         takeaways: res.takeaways || [],
         finalSummary: res.finalSummary || "",
-        quickInsights:
-          res.quickInsights ||
-          "Both paths lead to distinct careers with unique compounding advantages.",
+        quickInsights: res.quickInsights || "",
       };
 
       saveComparison(currentUniverse.id, comparedIds, dataToSave);
@@ -158,27 +139,8 @@ export default function Compare() {
       setLoading(false);
     } catch (err) {
       console.error("[Compare] API error:", err);
-      // Fallback illustrative scores
-      const fallbackScores = {
-        realities: comparedRealities.map((r, idx) => ({
-          id: r.id,
-          scores: {
-            careerGrowth: idx === 0 ? 9.5 : 9.0,
-            incomePotential: idx === 0 ? 9.2 : 8.8,
-            workLifeBalance: idx === 0 ? 7.8 : 8.5,
-            innovationImpact: idx === 0 ? 9.0 : 9.5,
-          },
-          summary: r.summary || "",
-        })),
-        takeaways: [
-          "Choose what excites you more, software architectures or physical engineering systems.",
-        ],
-        finalSummary:
-          "Both realities present viable trajectories. The optimal path depends on your target domain and preferred pace.",
-        quickInsights:
-          "Both paths lead to distinct careers with unique compounding advantages.",
-      };
-      setComparisonData(fallbackScores);
+      setComparisonData(null);
+      setError(err?.message || "Comparison could not be generated. Please try again.");
       setLoading(false);
     }
   }, [currentUniverse, comparedRealities, comparedIds, getComparison, saveComparison]);
@@ -229,30 +191,11 @@ export default function Compare() {
     const rB = comparedRealities[1];
     const rC = comparedRealities[2] || null;
 
-    const scoresA =
-      comparisonData?.realities?.find((r) => r.id === rA?.id)?.scores || {
-        careerGrowth: 9.5,
-        incomePotential: 9.2,
-        workLifeBalance: 7.8,
-        innovationImpact: 9.0,
-      };
-
-    const scoresB =
-      comparisonData?.realities?.find((r) => r.id === rB?.id)?.scores || {
-        careerGrowth: 9.0,
-        incomePotential: 8.8,
-        workLifeBalance: 8.5,
-        innovationImpact: 9.5,
-      };
-
-    const scoresC = rC
-      ? comparisonData?.realities?.find((r) => r.id === rC.id)?.scores || {
-          careerGrowth: 8.5,
-          incomePotential: 9.0,
-          workLifeBalance: 8.0,
-          innovationImpact: 8.8,
-        }
-      : null;
+    if (!comparisonData?.realities?.length) return [];
+    const scoresA = comparisonData.realities.find((r) => r.id === rA?.id)?.scores;
+    const scoresB = comparisonData.realities.find((r) => r.id === rB?.id)?.scores;
+    const scoresC = rC ? comparisonData.realities.find((r) => r.id === rC.id)?.scores : null;
+    if (!scoresA || !scoresB) return [];
 
     const categories = [
       { key: "careerGrowth", label: "Career Growth" },
@@ -262,8 +205,8 @@ export default function Compare() {
     ];
 
     return categories.map((cat) => {
-      const valA = Math.round(Number(scoresA[cat.key] || 8) * 10);
-      const valB = Math.round(Number(scoresB[cat.key] || 8) * 10);
+      const valA = Math.round(Number(scoresA[cat.key] || 0) * 10);
+      const valB = Math.round(Number(scoresB[cat.key] || 0) * 10);
       const item = {
         category: cat.label,
         realityA: valA,
@@ -272,7 +215,7 @@ export default function Compare() {
         realityBLabel: `${valB}%`,
       };
       if (rC && scoresC) {
-        const valC = Math.round(Number(scoresC[cat.key] || 8) * 10);
+        const valC = Math.round(Number(scoresC[cat.key] || 0) * 10);
         item.realityC = valC;
         item.realityCLabel = `${valC}%`;
       }
@@ -284,17 +227,11 @@ export default function Compare() {
   const realityA = comparedRealities[0];
   const realityB = comparedRealities[1];
 
-  const quickInsightsText =
-    comparisonData?.quickInsights ||
-    "Both paths lead to distinct careers with unique compounding advantages.";
+  const quickInsightsText = comparisonData?.quickInsights || "Illustrative AI-generated ratings, not predictions.";
 
-  const keyTakeawayText =
-    comparisonData?.takeaways?.[0] ||
-    "Choose what excites you more, software architectures or physical engineering systems.";
+  const keyTakeawayText = comparisonData?.takeaways?.[0] || "No takeaway generated yet.";
 
-  const finalVerdictText =
-    comparisonData?.finalSummary ||
-    "Both realities present viable trajectories. The optimal path depends on your target domain and preferred pace.";
+  const finalVerdictText = comparisonData?.finalSummary || "No summary generated yet.";
 
   const isPresetActive = (preset) => {
     if (!currentUniverse) return false;
@@ -332,7 +269,7 @@ export default function Compare() {
 
             {/* Presets List */}
             <div className="space-y-2 pt-1">
-              {DEFAULT_PRESETS.map((preset) => {
+              {presets.map((preset) => {
                 const active = isPresetActive(preset);
 
                 return (
@@ -620,49 +557,23 @@ export default function Compare() {
                     {quickInsightsText}
                   </p>
 
-                  {/* Metric Progress Bars */}
                   <div className="space-y-3 mt-4">
-                    {/* Career Growth */}
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-medium mb-1">
-                        <span className="text-ink">Career Growth</span>
-                        <span className="text-muted tabular-nums">92%</span>
+                    {chartData.length === 0 && (
+                      <p className="text-xs text-muted">
+                        {loading ? "Generating scores…" : error || "Scores will appear once the comparison is generated."}
+                      </p>
+                    )}
+                    {chartData.map((row) => (
+                      <div key={row.category}>
+                        <div className="flex items-center justify-between text-xs font-medium mb-1">
+                          <span className="text-ink">{row.category}</span>
+                          <span className="text-muted tabular-nums">{row.realityALabel} vs {row.realityBLabel}</span>
+                        </div>
+                        <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
+                          <div className="bg-accent h-full rounded-full" style={{ width: `${row.realityA}%` }} />
+                        </div>
                       </div>
-                      <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-accent h-full rounded-full"
-                          style={{ width: "92%" }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Work-Life Balance */}
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-medium mb-1">
-                        <span className="text-ink">Work-Life Balance</span>
-                        <span className="text-muted tabular-nums">78%</span>
-                      </div>
-                      <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-accent h-full rounded-full"
-                          style={{ width: "78%" }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Innovation Impact */}
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-medium mb-1">
-                        <span className="text-ink">Innovation Impact</span>
-                        <span className="text-muted tabular-nums">95%</span>
-                      </div>
-                      <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-accent h-full rounded-full"
-                          style={{ width: "95%" }}
-                        />
-                      </div>
-                    </div>
+                    ))}
                   </div>
                 </div>
 
@@ -795,7 +706,7 @@ export default function Compare() {
 
                   {/* Main Verdict Heading */}
                   <h3 className="text-base font-bold text-ink tracking-tight leading-snug">
-                    Both realities are viable paths.
+                    Final summary
                   </h3>
 
                   {/* Verdict Description */}

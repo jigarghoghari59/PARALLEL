@@ -19,6 +19,7 @@ import {
 
 import { useUniverse } from "../context/UniverseContext";
 import { generateTreeElements } from "../utils/layoutTree";
+import { categoryCounts as categoryCountsFor } from "../utils/realityUtils";
 import { ComparisonView } from "../components/explorer/ComparisonView";
 import { BranchView } from "../components/explorer/BranchView";
 import { TimelineView } from "../components/explorer/TimelineView";
@@ -39,10 +40,10 @@ function ExplorerInner() {
   const { universeId } = useParams();
   const [searchParams, setSearchParams] = useSearchParams();
   const navigate = useNavigate();
-  const { universes, stats } = useUniverse();
+  const { universes } = useUniverse();
 
   // Active view: read from query param or default to "comparison" as shown in picture 1
-  const initialView = searchParams.get("view") || "comparison";
+  const initialView = VIEWS.some((v) => v.id === searchParams.get("view")) ? searchParams.get("view") : "tree";
   const [activeView, setActiveView] = useState(initialView);
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [timeFilter, setTimeFilter] = useState("All Time");
@@ -122,19 +123,9 @@ function ExplorerInner() {
     return universe.realities.find((r) => r.id === selectedRealityId) || universe.realities[0] || null;
   }, [universe, selectedRealityId]);
 
-  // Category counts matching the UI in screenshots
   const categoryCounts = useMemo(() => {
-    const counts = {
-      All: 6,
-      Career: 1,
-      Education: 1,
-      Relationships: 1,
-      Location: 1,
-      Lifestyle: 1,
-    };
-    if (universe?.realities) {
-      counts.All = Math.max(universe.realities.length, 6);
-    }
+    const counts = categoryCountsFor(universe, CATEGORIES.filter((c) => c !== "All"));
+    counts.All = universe?.realities?.length || 0;
     return counts;
   }, [universe]);
 
@@ -142,6 +133,18 @@ function ExplorerInner() {
     setUniverseDropdownOpen(false);
     navigate(`/explore/${targetUniverseId}?view=${activeView}`);
   };
+
+  if (!universe) {
+    return (
+      <div className="w-full max-w-lg mx-auto py-20 px-4 text-center space-y-4">
+        <h2 className="text-xl font-bold text-ink">No universes yet</h2>
+        <p className="text-xs text-muted">Create your first universe to explore its realities.</p>
+        <Link to="/create" className="inline-flex px-5 py-2.5 rounded-full bg-accent text-accent-ink text-xs font-semibold">
+          Create a universe
+        </Link>
+      </div>
+    );
+  }
 
   return (
     <div className="relative w-full max-w-[1520px] mx-auto px-3 sm:px-6 lg:px-10 py-5 select-none">
@@ -274,7 +277,7 @@ function ExplorerInner() {
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Globe size={13} className="text-accent shrink-0" aria-hidden="true" />
-                <span className="truncate">{universe?.title || "My Actual Timeline"}</span>
+                <span className="truncate">{universe?.title || "No universe"}</span>
               </div>
               <ChevronDown size={12} className="text-muted shrink-0" aria-hidden="true" />
             </button>
@@ -313,6 +316,11 @@ function ExplorerInner() {
 
         {/* RIGHT MAIN VIEW CONTAINER with Smooth Motion Animated Switching */}
         <main className="flex-1 w-full min-w-0">
+          {universe.source === "mock" && (
+            <p className="mb-4 rounded-card border border-rule bg-card px-4 py-2 text-xs text-muted">
+              Sample data: no Gemini API key was configured on the server, so this universe is a built-in example, not generated from your decision.
+            </p>
+          )}
           <AnimatePresence mode="wait">
             <motion.div
               key={activeView}

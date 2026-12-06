@@ -17,7 +17,7 @@ import {
   buildSimulateDayPrompt,
   buildComparePrompt,
 } from "../services/promptBuilder.js";
-import { generateJson } from "../services/geminiService.js";
+import { generateJson, isMockMode, AiError } from "../services/geminiService.js";
 
 function makeId(prefix = "id") {
   return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
@@ -86,6 +86,7 @@ export async function generateUniverse(req, res, next) {
       durationYears: validatedInput.durationYears,
       createdAt: now,
       bookmarked: false,
+      source: isMockMode() ? "mock" : "ai",
       realities: normalizedRealities,
     };
 
@@ -127,6 +128,7 @@ export async function branchUniverse(req, res, next) {
 
     const childReality = {
       id: realityId,
+      universeId: validatedInput.universeId,
       name: aiOutput.name,
       type: "alternative",
       parentRealityId: validatedInput.parentRealityId,
@@ -188,8 +190,17 @@ export async function compareRealities(req, res, next) {
     const prompt = buildComparePrompt(validatedInput);
     const aiOutput = await generateJson(prompt, SYSTEM_INSTRUCTION, compareAiOutputSchema);
 
+    const aiById = new Map(aiOutput.realities.map((r) => [r.id, r]));
+    const realities = validatedInput.realities.map((input, idx) => {
+      const match = aiById.get(input.id) || aiOutput.realities[idx];
+      return match ? { ...match, id: input.id } : null;
+    });
+    if (realities.some((r) => !r)) {
+      throw new AiError("AI_INVALID_JSON", "Comparison did not cover every selected reality", 502);
+    }
+
     return res.status(200).json({
-      realities: aiOutput.realities,
+      realities,
       takeaways: aiOutput.takeaways,
       finalSummary: aiOutput.finalSummary,
       disclaimer: "Speculative fiction ratings — illustrative AI-generated scores for creative exploration only.",

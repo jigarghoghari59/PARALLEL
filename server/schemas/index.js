@@ -34,6 +34,7 @@ export const generateRequestSchema = z.object({
 });
 
 export const branchRequestSchema = z.object({
+  universeId: z.string().optional(),
   originalDecision: z.string().max(500).optional().default(""),
   parentRealityId: z.string().min(1, "parentRealityId is required"),
   parentEventId: z.string().min(1, "parentEventId is required"),

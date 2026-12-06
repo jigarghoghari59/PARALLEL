@@ -183,21 +183,25 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
       return DEFAULT_CARDS;
     }
     // Map custom universes into card format
-    const formattedCustom = customUniverses.slice(0, 5).map((u, i) => ({
-      id: u.id || `custom-${i}`,
-      sector: `CUSTOM SECTOR // 0${i + 1}`,
-      title: u.name || u.title || "Custom Reality",
-      subtitle: u.description?.slice(0, 40) || "Branching pathway",
-      tag: u.category || "Reality",
-      image: u.coverImage || DEFAULT_CARDS[i % DEFAULT_CARDS.length].image,
-      fallbackImage: DEFAULT_CARDS[i % DEFAULT_CARDS.length].fallbackImage,
-      description: u.description || "An alternate trajectory simulated in the PARALLEL engine.",
-      branchPoint: u.rootChoice || "Divergence Genesis",
-      divergence: `${70 + (i * 7) % 25}% Divergent`,
-      nodes: u.realitiesCount || 8,
-      stability: "Active",
-      log: u.notes || "Speculative timeline node initialized with branching probability trees.",
-    }));
+    const formattedCustom = customUniverses.slice(0, 5).map((u, i) => {
+      const first = u.realities?.[0];
+      return {
+        id: u.id || `custom-${i}`,
+        sector: `YOUR UNIVERSE // 0${i + 1}`,
+        title: u.title || u.originalDecision || "Custom universe",
+        subtitle: u.category || "Reality",
+        tag: u.category || "Reality",
+        image: u.image || first?.image || DEFAULT_CARDS[i % DEFAULT_CARDS.length].image,
+        fallbackImage: DEFAULT_CARDS[i % DEFAULT_CARDS.length].fallbackImage,
+        description: first?.summary || "An alternate trajectory simulated by PARALLEL.",
+        branchPoint: u.originalDecision || "Original decision",
+        divergence: `${u.realities?.length || 0} realities`,
+        nodes: u.realities?.length || 0,
+        stability: "Saved",
+        log: first?.outcome || first?.summary || "Speculative timeline.",
+        isCustom: true,
+      };
+    });
     return formattedCustom.length > 0 ? formattedCustom : DEFAULT_CARDS;
   }, [customUniverses]);
 
@@ -662,7 +666,7 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                navigate(`/explore?search=${encodeURIComponent(card.title)}`);
+                                navigate(card.isCustom ? `/explore/${card.id}` : "/create");
                               }}
                               className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-accent-ink font-semibold text-xs hover:bg-accent/90 active:scale-[0.98] transition-colors shadow-sm group cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                             >
@@ -674,7 +678,7 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                navigate(`/simulate?name=${encodeURIComponent(card.title)}`);
+                                navigate(card.isCustom ? `/explore/${card.id}` : "/create");
                               }}
                               title="Simulate Divergence"
                               className="w-10 h-10 rounded-btn bg-surface hover:bg-surface/80 border border-rule flex items-center justify-center text-muted hover:text-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"

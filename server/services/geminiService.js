@@ -37,6 +37,11 @@ function cleanJsonText(rawText) {
  * @param {import("zod").ZodType} schema - Zod schema to validate parsed output
  * @returns {Promise<any>}
  */
+export function isMockMode() {
+  const key = process.env.GEMINI_API_KEY;
+  return !key || key === "mock" || process.env.MOCK_AI === "true";
+}
+
 export async function generateJson(prompt, systemInstruction = "", schema = null) {
   const apiKey = process.env.GEMINI_API_KEY;
   const model = process.env.GEMINI_MODEL || "gemini-3.8-flash";

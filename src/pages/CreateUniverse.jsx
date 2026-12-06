@@ -135,37 +135,20 @@ export default function CreateUniverse() {
         return;
       }
 
-      let realities = response?.realities || response?.universes || [];
-      const hasOriginal = realities.some((r) => r.type === "original");
-
-      if (!hasOriginal) {
-        const rootReality = {
-          id: `real-orig-${Date.now()}`,
-          universeId: response?.universeId || `univ-${Date.now()}`,
-          name: "Original Timeline",
-          type: "original",
-          status: "Baseline reality",
-          description: `Baseline path proceeding with decision: ${trimmedDecision}`,
-          events: [
-            {
-              id: `evt-${Date.now()}-1`,
-              year: new Date().getFullYear(),
-              title: "Divergence Point",
-              description: `Initial turning point: ${trimmedDecision}`,
-              impact: "neutral",
-            },
-          ],
-        };
-        realities = [rootReality, ...realities];
+      const realities = response?.realities || [];
+      if (!response?.id || realities.length === 0) {
+        throw new Error("The engine returned no realities. Please try again.");
       }
 
       const newUniverse = {
-        id: response?.universeId || `univ-${Date.now()}`,
-        name: response?.universeName || trimmedDecision.slice(0, 48),
+        id: response.id,
+        title: trimmedDecision.slice(0, 60),
         originalDecision: trimmedDecision,
         category,
-        durationYears: Number(durationYears) || 10,
-        createdAt: new Date().toISOString(),
+        durationYears: response.durationYears || Number(durationYears) || 10,
+        createdAt: response.createdAt || Date.now(),
+        bookmarked: false,
+        source: response.source || "ai",
         realities,
       };
 
@@ -174,7 +157,7 @@ export default function CreateUniverse() {
     } catch (err) {
       setIsLoading(false);
       setErrorMessage(
-        err instanceof ApiError
+        err instanceof ApiError || err?.message
           ? err.message
           : "An unexpected error occurred while generating the multiverse. Please try again."
       );

@@ -83,7 +83,7 @@ export default function TimelineDetails() {
       const found = universe.realities.find((r) => r.id === realityId);
       if (found) return found;
     }
-    return universe.realities[1] || universe.realities[0] || null;
+    return universe.realities[0] || null;
   }, [universe, realityId]);
 
   const realityIndex = useMemo(() => {
@@ -151,23 +151,22 @@ export default function TimelineDetails() {
   const skillsList =
     Array.isArray(reality.skills) && reality.skills.length > 0
       ? reality.skills.join(", ")
-      : "Robotics, AI, Engineering";
+      : "—";
 
   const opportunitiesList =
     Array.isArray(reality.opportunities) && reality.opportunities.length > 0
       ? reality.opportunities.join(", ")
-      : "Research, Startups, Innovation";
+      : "—";
 
   const challengesList =
     Array.isArray(reality.challenges) && reality.challenges.length > 0
       ? reality.challenges.join(", ")
-      : "High Technical Demands";
+      : "—";
 
-  const outcomeText = reality.outcome || "A Pioneer in Robotics Field";
+  const outcomeText = reality.outcome || "—";
 
   const uniqueInsightText =
-    reality.summary ||
-    "You are not just a developer, you are a pioneer in building intelligent machines.";
+    reality.summary || "";
 
   return (
     <div className="relative min-h-[calc(100dvh-65px)] bg-paper text-ink overflow-x-clip select-none pb-12">
@@ -249,10 +248,10 @@ export default function TimelineDetails() {
               </div>
 
               <h2 className="text-xl sm:text-2xl font-bold text-ink tracking-tight leading-snug">
-                {reality.name || "Mechanical Engineering"}
+                {reality.name}
               </h2>
               <p className="text-xs text-muted mt-1 leading-relaxed line-clamp-2">
-                {reality.summary || "A different path, a different you."}
+                {reality.summary}
               </p>
 
               {/* Attributes List */}
@@ -266,7 +265,7 @@ export default function TimelineDetails() {
                       Career path
                     </div>
                     <div className="text-xs font-semibold text-ink mt-0.5">
-                      {reality.career || "Robotics Engineer"}
+                      {reality.career || "—"}
                     </div>
                   </div>
                 </div>
@@ -282,7 +281,7 @@ export default function TimelineDetails() {
                     <div className="text-xs font-semibold text-ink mt-0.5">
                       {Array.isArray(reality.skills)
                         ? reality.skills.slice(0, 3).join(", ")
-                        : "Mechanical Design, AI"}
+                        : "—"}
                     </div>
                   </div>
                 </div>
@@ -296,7 +295,7 @@ export default function TimelineDetails() {
                       Industry
                     </div>
                     <div className="text-xs font-semibold text-ink mt-0.5">
-                      {reality.industry || "Automation"}
+                      {reality.industry || "—"}
                     </div>
                   </div>
                 </div>

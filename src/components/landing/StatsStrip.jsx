@@ -6,14 +6,14 @@ import { motion } from "framer-motion";
 export const StatsStrip = ({ stats }) => {
   const navigate = useNavigate();
 
-  const universesCount = stats?.totalUniverses > 10000 ? `${(stats.totalUniverses / 1000).toFixed(1)}K+` : "10K+";
-  const timelinesCount = stats?.totalTimelines > 50000 ? `${(stats.totalTimelines / 1000).toFixed(1)}K+` : "50K+";
-  const decisionsCount = stats?.totalDecisions > 1000000 ? `${(stats.totalDecisions / 1000000).toFixed(1)}M+` : "1M+";
+  const universesCount = String(stats?.totalUniverses ?? 0);
+  const timelinesCount = String(stats?.totalTimelines ?? 0);
+  const decisionsCount = String(stats?.totalDecisions ?? 0);
 
   const statItems = [
     {
       value: universesCount,
-      label: "Universes created",
+      label: "Universes saved",
       path: "/saved",
       icon: (
         <svg viewBox="0 0 32 32" className="w-7 h-7 text-accent" fill="none" aria-hidden="true">
@@ -42,7 +42,7 @@ export const StatsStrip = ({ stats }) => {
     },
     {
       value: timelinesCount,
-      label: "Timelines explored",
+      label: "Realities generated",
       path: "/explore",
       icon: (
         <svg viewBox="0 0 32 32" className="w-7 h-7 text-accent" fill="none" aria-hidden="true">

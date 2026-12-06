@@ -2,10 +2,9 @@
 import dotenv from "dotenv";
 dotenv.config();
 
-console.log(
-  "Gemini API Key Loaded:",
-  !!process.env.GEMINI_API_KEY
-);
+if (!process.env.GEMINI_API_KEY) {
+  console.warn("[PARALLEL] GEMINI_API_KEY not set: AI endpoints return mock data (flagged source: \"mock\").");
+}
 
 import express from "express";
 import cors from "cors";
@@ -15,12 +14,24 @@ import { errorHandler } from "./middleware/errorHandler.js";
 
 const app = express();
 const PORT = process.env.PORT || 5000;
-const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "*";
+const IS_PROD = process.env.NODE_ENV === "production";
+const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || (IS_PROD ? "" : "*");
+if (IS_PROD && !CLIENT_ORIGIN) {
+  console.warn("[PARALLEL] CLIENT_ORIGIN is not set; cross-origin requests will be rejected.");
+}
+
+app.disable("x-powered-by");
+app.use((req, res, next) => {
+  res.setHeader("X-Content-Type-Options", "nosniff");
+  res.setHeader("X-Frame-Options", "DENY");
+  res.setHeader("Referrer-Policy", "no-referrer");
+  next();
+});
 
 // Middleware
 app.use(
   cors({
-    origin: CLIENT_ORIGIN,
+    origin: CLIENT_ORIGIN || false,
     methods: ["GET", "POST", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization"],
   })
@@ -49,12 +60,17 @@ app.get("/api/health", (req, res) => {
   res.json({
     status: "ok",
     model: process.env.GEMINI_MODEL || "gemini-3.8-flash",
+    mock: !process.env.GEMINI_API_KEY || process.env.MOCK_AI === "true",
     timestamp: new Date().toISOString(),
   });
 });
 
 // AI Universe Routes
 app.use("/api/universe", universeRoutes);
+
+app.use("/api", (req, res) => {
+  res.status(404).json({ error: { code: "NOT_FOUND", message: "Unknown API endpoint" } });
+});
 
 // Centralized error handler
 app.use(errorHandler);
