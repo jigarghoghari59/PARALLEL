@@ -19,6 +19,7 @@ import {
 } from "lucide-react";
 import { api, ApiError } from "../services/apiClient";
 import { useUniverse } from "../context/UniverseContext";
+import MultiverseLoader from "../components/loaders/MultiverseLoader";
 
 const CATEGORIES = [
   "Career",
@@ -33,15 +34,6 @@ const DURATIONS = [
   { label: "5 Years", value: 5 },
   { label: "10 Years", value: 10 },
   { label: "20 Years", value: 20 },
-];
-
-const COSMIC_MESSAGES = [
-  "Opening timeline gateway…",
-  "Collapsing probability waves across dimensions…",
-  "Simulating divergent milestones and career vectors…",
-  "Weaving chronological turning point events…",
-  "Synthesizing speculative realities with Gemini AI…",
-  "Finalizing multiverse branches and possibilities…",
 ];
 
 export default function CreateUniverse() {
@@ -62,8 +54,7 @@ export default function CreateUniverse() {
   const [showCustomDurationInput, setShowCustomDurationInput] = useState(false);
 
   // Submission & Error State
-  const [isLoading, setIsLoading] = useState(false);
-  const [loadingMsgIdx, setLoadingMsgIdx] = useState(0);
+  const [isGenerating, setIsGenerating] = useState(false);
   const [errorMessage, setErrorMessage] = useState(null);
   const [crisisData, setCrisisData] = useState(null);
 
@@ -86,15 +77,6 @@ export default function CreateUniverse() {
     }
   }, [location]);
 
-  // Rotate loading messages
-  useEffect(() => {
-    if (!isLoading) return;
-    const interval = setInterval(() => {
-      setLoadingMsgIdx((prev) => (prev + 1) % COSMIC_MESSAGES.length);
-    }, 3200);
-    return () => clearInterval(interval);
-  }, [isLoading]);
-
   // Close dropdowns on outside click
   useEffect(() => {
     const handleClickOutside = () => {
@@ -112,12 +94,11 @@ export default function CreateUniverse() {
 
   const handleGenerate = async (e) => {
     if (e) e.preventDefault();
-    if (!isDecisionValid || isLoading) return;
+    if (!isDecisionValid || isGenerating) return;
 
-    setIsLoading(true);
+    setIsGenerating(true);
     setErrorMessage(null);
     setCrisisData(null);
-    setLoadingMsgIdx(0);
 
     const payload = {
       originalDecision: trimmedDecision,
@@ -130,7 +111,6 @@ export default function CreateUniverse() {
       const response = await api.generateUniverse(payload);
 
       if (response?.crisis) {
-        setIsLoading(false);
         setCrisisData(response.message);
         return;
       }
@@ -195,12 +175,13 @@ export default function CreateUniverse() {
       saveUniverseToContext(newUniverse);
       navigate(`/explore/${newUniverse.id}`, { state: { universe: newUniverse } });
     } catch (err) {
-      setIsLoading(false);
       setErrorMessage(
         err instanceof ApiError
           ? err.message
           : "An unexpected error occurred while generating the multiverse. Please try again."
       );
+    } finally {
+      setIsGenerating(false);
     }
   };
 
@@ -478,9 +459,9 @@ export default function CreateUniverse() {
             <button
               type="button"
               onClick={handleGenerate}
-              disabled={!isDecisionValid || isLoading}
+              disabled={!isDecisionValid || isGenerating}
               className={`flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
-                isDecisionValid && !isLoading
+                isDecisionValid && !isGenerating
                   ? "bg-accent text-accent-ink hover:bg-accent-muted active:scale-95 cursor-pointer"
                   : "bg-surface text-muted/50 border border-rule cursor-not-allowed"
               }`}
@@ -526,44 +507,7 @@ export default function CreateUniverse() {
       </div>
 
       {/* FULL-SCREEN LOADING OVERLAY */}
-      <AnimatePresence>
-        {isLoading && (
-          <motion.div
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            className="fixed inset-0 z-50 bg-paper/95 flex flex-col items-center justify-center p-6 text-center"
-          >
-            <div className="relative w-28 h-28 mb-8 flex items-center justify-center">
-              <div className="absolute inset-0 rounded-full border-2 border-accent/20 border-t-accent motion-safe:animate-spin" />
-              <div className="w-12 h-12 rounded-full bg-surface border border-rule flex items-center justify-center text-accent">
-                <GitFork size={20} aria-hidden="true" />
-              </div>
-            </div>
-
-            <h2 className="text-xl sm:text-2xl font-bold text-ink mb-2">
-              Weaving multiverse
-            </h2>
-
-            <AnimatePresence mode="wait">
-              <motion.p
-                key={loadingMsgIdx}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0, y: -8 }}
-                transition={{ duration: 0.3 }}
-                className="text-sm text-accent max-w-md h-8"
-              >
-                {COSMIC_MESSAGES[loadingMsgIdx]}
-              </motion.p>
-            </AnimatePresence>
-
-            <p className="text-xs text-muted mt-6 max-w-xs">
-              Calculating divergent life pathways, milestones, and turning points. This typically takes 15 to 30 seconds.
-            </p>
-          </motion.div>
-        )}
-      </AnimatePresence>
+      <MultiverseLoader isLoading={isGenerating} branches={realitiesCount} />
 
       {/* CRISIS SUPPORT MODAL */}
       <AnimatePresence>
