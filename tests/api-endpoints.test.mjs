@@ -8,7 +8,7 @@ process.env.MOCK_AI = "true";
 process.env.NODE_ENV = "test";
 process.env.PORT = "0"; // Dynamic OS-assigned free port
 
-const { default: app } = await import("../server/index.js");
+const { default: app } = await import("../BackEnd/index.js");
 
 let server;
 let baseUrl;

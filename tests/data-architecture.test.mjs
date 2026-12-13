@@ -25,7 +25,7 @@ globalThis.window = {
   localStorage: new MockLocalStorage(),
 };
 
-const { universeService, SAMPLE_UNIVERSES } = await import("../src/services/universeService.js");
+const { universeService, SAMPLE_UNIVERSES } = await import("../FrontEnd/src/services/universeService.js");
 
 test("SAMPLE_UNIVERSES contains exactly two seed universes", () => {
   assert.equal(Array.isArray(SAMPLE_UNIVERSES), true);

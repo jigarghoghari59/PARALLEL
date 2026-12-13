@@ -2,7 +2,7 @@
   "name": "parallel",
   "version": "1.0.0",
   "description": "PARALLEL is an AI-powered platform that lets you explore alternate versions of your life.",
-  "main": "index.js",
+  "main": "BackEnd/index.js",
   "directories": {
     "doc": "docs"
   },
@@ -10,11 +10,11 @@
     "node": ">=20"
   },
   "scripts": {
-    "start": "node server/index.js",
+    "start": "node BackEnd/index.js",
     "dev": "concurrently \"npm run dev:client\" \"npm run dev:server\"",
-    "dev:client": "vite",
-    "dev:server": "nodemon server/index.js",
-    "build": "vite build",
+    "dev:client": "vite FrontEnd",
+    "dev:server": "nodemon BackEnd/index.js",
+    "build": "vite build FrontEnd",
     "test": "node --test tests/**/*.test.mjs"
   },
   "repository": {
