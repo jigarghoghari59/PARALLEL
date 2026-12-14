@@ -13,8 +13,8 @@ export const Badge = ({
     accent: "bg-accent/10 text-accent border-accent/30",
     purple: "bg-purple/10 text-purple border-purple/30",
     success: "bg-accent/15 text-accent border-accent/40",
-    warning: "bg-amber-500/10 text-amber-300 border-amber-500/30",
-    danger: "bg-rose-500/10 text-rose-300 border-rose-500/30",
+    warning: "bg-surface text-ink border-accent/30",
+    danger: "bg-error/10 text-error border-error/30",
   };
 
   return (

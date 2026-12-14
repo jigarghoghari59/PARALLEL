@@ -31,7 +31,7 @@ export const Button = ({
     ghost:
       "bg-transparent hover:bg-surface border border-transparent text-muted hover:text-ink",
     danger:
-      "bg-rose-950/40 border border-rose-500/30 text-rose-300 hover:text-white hover:bg-rose-900/60",
+      "bg-error/10 border border-error/30 text-error hover:text-white hover:bg-error/20",
     purple:
       "bg-purple/10 border border-purple/30 text-purple hover:text-white hover:bg-purple/20",
   };

@@ -22,13 +22,13 @@ export const Toast = ({ toast, onDismiss }) => {
 
         <span
           className={`w-2 h-2 rounded-full shrink-0 ${
-            isError ? "bg-rose-400" : "bg-accent"
+            isError ? "bg-error" : "bg-accent"
           }`}
           aria-hidden="true"
         />
 
         {isError ? (
-          <AlertCircle size={15} className="text-rose-400 shrink-0" aria-hidden="true" />
+          <AlertCircle size={15} className="text-error shrink-0" aria-hidden="true" />
         ) : (
           <CheckCircle2 size={15} className="text-accent shrink-0" aria-hidden="true" />
         )}

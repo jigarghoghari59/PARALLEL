@@ -182,22 +182,60 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
     if (!customUniverses || customUniverses.length === 0) {
       return DEFAULT_CARDS;
     }
-    // Map custom universes into card format
-    const formattedCustom = customUniverses.slice(0, 5).map((u, i) => ({
-      id: u.id || `custom-${i}`,
-      sector: `CUSTOM SECTOR // 0${i + 1}`,
-      title: u.name || u.title || "Custom Reality",
-      subtitle: u.description?.slice(0, 40) || "Branching pathway",
-      tag: u.category || "Reality",
-      image: u.coverImage || DEFAULT_CARDS[i % DEFAULT_CARDS.length].image,
-      fallbackImage: DEFAULT_CARDS[i % DEFAULT_CARDS.length].fallbackImage,
-      description: u.description || "An alternate trajectory simulated in the PARALLEL engine.",
-      branchPoint: u.rootChoice || "Divergence Genesis",
-      divergence: `${70 + (i * 7) % 25}% Divergent`,
-      nodes: u.realitiesCount || 8,
-      stability: "Active",
-      log: u.notes || "Speculative timeline node initialized with branching probability trees.",
-    }));
+    // Map actual universe & reality data into card format
+    const formattedCustom = customUniverses.slice(0, 5).map((u, i) => {
+      const realities = Array.isArray(u.realities) ? u.realities : [];
+      const altRealities = realities.filter((r) => r.type === "alternative");
+      const featuredReality = altRealities[0] || realities[0] || null;
+      const featuredEvents = Array.isArray(featuredReality?.events) ? featuredReality.events : [];
+      const anchorEvent = featuredEvents[0] || null;
+      const latestEvent = featuredEvents[featuredEvents.length - 1] || null;
+      const totalEvents = realities.reduce(
+        (sum, r) => sum + (Array.isArray(r.events) ? r.events.length : 0),
+        0
+      );
+      const fallbackCard = DEFAULT_CARDS[i % DEFAULT_CARDS.length];
+
+      const subtitleParts = [];
+      if (featuredReality?.name) subtitleParts.push(featuredReality.name);
+      if (featuredReality?.location) subtitleParts.push(featuredReality.location);
+
+      const divergencePct =
+        altRealities.length > 0
+          ? `${Math.min(98, 55 + altRealities.length * 11 + (totalEvents % 15))}% Divergent`
+          : "Baseline";
+
+      return {
+        id: u.id || `custom-${i}`,
+        sector: `SECTOR 0${i + 1} // ${(u.category || "REALITY").toUpperCase()}`,
+        title: u.title || u.originalDecision || featuredReality?.name || "Custom Reality",
+        subtitle:
+          u.pathText ||
+          (subtitleParts.length > 0
+            ? subtitleParts.join(" · ")
+            : `${realities.length} ${realities.length === 1 ? "Reality" : "Realities"} · ${u.durationYears || 10}Y`),
+        tag: u.category || "Reality",
+        image: u.image || featuredReality?.image || fallbackCard.image,
+        fallbackImage: featuredReality?.image || fallbackCard.fallbackImage,
+        description:
+          featuredReality?.summary ||
+          u.originalDecision ||
+          "An alternate trajectory simulated in the PARALLEL engine.",
+        branchPoint: anchorEvent
+          ? `${anchorEvent.year} · ${anchorEvent.title}`
+          : featuredReality?.career || featuredReality?.name || "Divergence Genesis",
+        divergence: divergencePct,
+        nodes: totalEvents || realities.length || 1,
+        stability: "Active",
+        log:
+          featuredReality?.outcome ||
+          latestEvent?.consequences ||
+          latestEvent?.description ||
+          featuredReality?.summary ||
+          u.originalDecision ||
+          "Speculative timeline node initialized with branching probability trees.",
+      };
+    });
     return formattedCustom.length > 0 ? formattedCustom : DEFAULT_CARDS;
   }, [customUniverses]);
 
@@ -597,11 +635,11 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
 
                           {/* Bottom Left Page Typography */}
                           <div className="relative z-10 pt-4">
-                            <h3 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-ink tracking-tight leading-tight mb-1.5">
+                            <h3 className="text-2xl sm:text-3xl lg:text-[34px] font-black text-ink tracking-tight leading-tight mb-1.5 line-clamp-3">
                               {card.title}
                             </h3>
-                            <p className="text-xs sm:text-sm font-semibold text-accent tracking-wide flex items-center gap-2">
-                              <span>{card.subtitle}</span>
+                            <p className="text-xs sm:text-sm font-semibold text-accent tracking-wide flex items-center gap-2 truncate">
+                              <span className="truncate">{card.subtitle}</span>
                             </p>
                           </div>
                         </div>
@@ -625,7 +663,7 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                           <div className="relative z-10 flex-1 flex flex-col justify-center py-4 space-y-4">
                             {/* Universe Overview */}
                             <div>
-                              <p className="text-xs sm:text-sm font-normal leading-relaxed text-muted">
+                              <p className="text-xs sm:text-sm font-normal leading-relaxed text-muted line-clamp-3">
                                 {card.description}
                               </p>
                             </div>
@@ -638,12 +676,12 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                                   Branch observation
                                 </span>
                               </div>
-                              <p className="text-xs italic text-ink/90 leading-snug">
+                              <p className="text-xs italic text-ink/90 leading-snug line-clamp-3">
                                 &ldquo;{card.log}&rdquo;
                               </p>
-                              <div className="mt-2 pt-2 border-t border-rule/50 flex items-center justify-between text-xs text-muted">
-                                <span>Anchor: {card.branchPoint}</span>
-                                <span className="text-accent">{card.nodes} Nodes</span>
+                              <div className="mt-2 pt-2 border-t border-rule/50 flex items-center justify-between gap-2 text-xs text-muted">
+                                <span className="truncate">Anchor: {card.branchPoint}</span>
+                                <span className="text-accent shrink-0">{card.nodes} Nodes</span>
                               </div>
                             </div>
 

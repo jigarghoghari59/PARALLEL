@@ -100,36 +100,39 @@ export const compareRequestSchema = z.object({
 /* 2. AI Output Validation Schemas                                    */
 /* ================================================================== */
 
+// Treat null from AI output as undefined so .optional().default(...) applies cleanly
+const nullToUndef = (schema) => z.preprocess((v) => (v === null ? undefined : v), schema);
+
 export const eventSchema = z.object({
-  id: z.string().optional(),
-  order: z.coerce.number().int().optional(),
+  id: nullToUndef(z.string().optional()),
+  order: nullToUndef(z.coerce.number().int().optional()),
   year: z.coerce.number().int(),
-  age: z.coerce.number().int().optional(),
+  age: nullToUndef(z.coerce.number().int().optional()),
   title: z.string().min(1),
   description: z.string().min(1),
-  category: z.string().optional().default("Milestone"),
-  skills: z.array(z.string()).optional().default([]),
-  opportunities: z.array(z.string()).optional().default([]),
-  challenges: z.array(z.string()).optional().default([]),
-  consequences: z.string().optional().default(""),
+  category: nullToUndef(z.string().optional().default("Milestone")),
+  skills: nullToUndef(z.array(z.string()).optional().default([])),
+  opportunities: nullToUndef(z.array(z.string()).optional().default([])),
+  challenges: nullToUndef(z.array(z.string()).optional().default([])),
+  consequences: nullToUndef(z.string().optional().default("")),
 });
 
 export const realitySchema = z.object({
-  id: z.string().optional(),
+  id: nullToUndef(z.string().optional()),
   name: z.string().min(1),
-  type: z.enum(["original", "alternative"]).optional().default("alternative"),
+  type: nullToUndef(z.enum(["original", "alternative"]).optional().default("alternative")),
   parentRealityId: z.string().nullable().optional().default(null),
   parentEventId: z.string().nullable().optional().default(null),
   summary: z.string().min(1),
   career: z.string().min(1),
-  industry: z.string().optional().default("Unspecified"),
-  location: z.string().optional().default("Earth"),
-  skills: z.array(z.string()).optional().default([]),
-  opportunities: z.array(z.string()).optional().default([]),
-  challenges: z.array(z.string()).optional().default([]),
-  outcome: z.string().optional().default(""),
-  imageQuery: z.string().optional().default(""),
-  image: z.string().optional(),
+  industry: nullToUndef(z.string().optional().default("Unspecified")),
+  location: nullToUndef(z.string().optional().default("Earth")),
+  skills: nullToUndef(z.array(z.string()).optional().default([])),
+  opportunities: nullToUndef(z.array(z.string()).optional().default([])),
+  challenges: nullToUndef(z.array(z.string()).optional().default([])),
+  outcome: nullToUndef(z.string().optional().default("")),
+  imageQuery: nullToUndef(z.string().optional().default("")),
+  image: nullToUndef(z.string().optional()),
   events: z.array(eventSchema).min(1, "Reality must contain at least 1 event"),
 });
 
@@ -160,13 +163,13 @@ export const branchAiOutputSchema = z.union([
 ]);
 
 export const simulateDayAiOutputSchema = z.object({
-  realityId: z.string().optional(),
+  realityId: nullToUndef(z.string().optional()),
   overview: z.object({
-    career: z.string().optional().default(""),
-    location: z.string().optional().default(""),
-    lifestyle: z.string().optional().default(""),
-    happiness: z.union([z.string(), z.number()]).optional().default("Fictional 8/10"),
-    highlights: z.array(z.string()).optional().default([]),
+    career: nullToUndef(z.string().optional().default("")),
+    location: nullToUndef(z.string().optional().default("")),
+    lifestyle: nullToUndef(z.string().optional().default("")),
+    happiness: nullToUndef(z.union([z.string(), z.number()]).optional().default("Fictional 8/10")),
+    highlights: nullToUndef(z.array(z.string()).optional().default([])),
   }),
   entries: z
     .array(
@@ -174,8 +177,8 @@ export const simulateDayAiOutputSchema = z.object({
         time: z.string(),
         title: z.string(),
         description: z.string(),
-        experience: z.string().optional().default(""),
-        important: z.boolean().optional().default(false),
+        experience: nullToUndef(z.string().optional().default("")),
+        important: nullToUndef(z.boolean().optional().default(false)),
       })
     )
     .min(3, "Simulation must contain at least 3 daily entries"),
@@ -192,10 +195,10 @@ export const compareAiOutputSchema = z.object({
           workLifeBalance: z.coerce.number().min(1).max(10),
           innovationImpact: z.coerce.number().min(1).max(10),
         }),
-        summary: z.string().optional().default(""),
+        summary: nullToUndef(z.string().optional().default("")),
       })
     )
     .min(2),
-  takeaways: z.array(z.string()).optional().default([]),
-  finalSummary: z.string().optional().default(""),
+  takeaways: nullToUndef(z.array(z.string()).optional().default([])),
+  finalSummary: nullToUndef(z.string().optional().default("")),
 });

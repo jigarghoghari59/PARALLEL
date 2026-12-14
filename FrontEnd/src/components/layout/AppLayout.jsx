@@ -1,7 +1,7 @@
 // src/components/layout/AppLayout.jsx
-import React, { useEffect } from "react";
+import React, { useEffect, useRef } from "react";
 import { useLocation } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion } from "framer-motion";
 import Lenis from "lenis";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -15,6 +15,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 export const AppLayout = ({ children }) => {
   const location = useLocation();
+  const lenisRef = useRef(null);
 
   useEffect(() => {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -29,6 +30,7 @@ export const AppLayout = ({ children }) => {
       wheelMultiplier: 1,
       touchMultiplier: 1.8,
     });
+    lenisRef.current = lenis;
 
     lenis.on("scroll", ScrollTrigger.update);
 
@@ -42,13 +44,18 @@ export const AppLayout = ({ children }) => {
     return () => {
       gsap.ticker.remove(tickerCallback);
       lenis.destroy();
+      lenisRef.current = null;
       ScrollTrigger.getAll().forEach((st) => st.kill());
     };
   }, []);
 
-  // Scroll to top on page navigation
+  // Scroll to top immediately on page navigation (syncing Lenis if active)
   useEffect(() => {
-    window.scrollTo(0, 0);
+    if (lenisRef.current) {
+      lenisRef.current.scrollTo(0, { immediate: true });
+    } else {
+      window.scrollTo(0, 0);
+    }
   }, [location.pathname]);
 
   return (
@@ -64,18 +71,15 @@ export const AppLayout = ({ children }) => {
 
       {/* 4. Main Page Content Container */}
       <main className="w-full flex-1 flex flex-col relative z-10 pt-20 sm:pt-24 min-h-[calc(100dvh-160px)]">
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={location.pathname}
-            initial={{ opacity: 0, y: 6 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-            className="w-full flex-1 flex flex-col"
-          >
-            {children}
-          </motion.div>
-        </AnimatePresence>
+        <motion.div
+          key={location.pathname}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+          className="w-full flex-1 flex flex-col"
+        >
+          {children}
+        </motion.div>
       </main>
 
       {/* 5. Global Professional Footer */}

@@ -291,7 +291,7 @@ export const BranchModal = ({
             <span
               className={`text-xs ${
                 question.length > 500
-                  ? "text-rose-400"
+                  ? "text-error"
                   : question.length >= 5
                   ? "text-accent"
                   : "text-muted"
@@ -367,8 +367,8 @@ export const BranchModal = ({
 
         {/* Error Message */}
         {error && (
-          <div className="p-3 rounded-card bg-rose-950/40 border border-rose-500/30 text-xs text-rose-200 flex items-start gap-2.5">
-            <AlertCircle size={15} className="text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+          <div className="p-3 rounded-card bg-error/10 border border-error/30 text-xs text-ink flex items-start gap-2.5">
+            <AlertCircle size={15} className="text-error shrink-0 mt-0.5" aria-hidden="true" />
             <div className="flex-1 leading-relaxed">{error}</div>
           </div>
         )}

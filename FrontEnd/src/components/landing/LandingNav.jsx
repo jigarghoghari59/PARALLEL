@@ -1,7 +1,7 @@
 // src/components/landing/LandingNav.jsx
 import React, { useState, useEffect, useRef } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, LayoutGroup } from "framer-motion";
 import {
   Search,
   Bell,
@@ -114,15 +114,15 @@ export const LandingNav = () => {
     <>
       <header
         data-page-nav=""
-        className={`fixed top-0 inset-x-0 z-50 transition-colors duration-200 ${
+        className={`fixed top-0 inset-x-0 z-50 transition-[padding,background-color,border-color,box-shadow] duration-200 ease-out ${
           isScrolled
             ? "py-3 bg-paper/95 border-b border-rule shadow-lg backdrop-blur-sm"
-            : "py-5 bg-transparent"
+            : "py-5 bg-transparent border-b border-transparent"
         } px-4 sm:px-6 lg:px-12`}
       >
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between gap-4">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
           {/* Left: Brand Logo */}
-          <Link to="/" data-page-logo="" className="flex items-center gap-2.5 group shrink-0">
+          <Link to="/" data-page-logo="" className="flex items-center gap-2.5 group shrink-0 justify-self-start">
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -152,47 +152,56 @@ export const LandingNav = () => {
           </Link>
 
           {/* Center: Desktop Navigation Bar */}
-          <nav className="hidden md:flex items-center gap-1 px-2.5 py-1.5 rounded-full bg-card border border-rule shadow-sm">
-            {navLinks.map((item) => {
-              const isActive =
-                item.to === "/" ? location.pathname === "/" : location.pathname.startsWith(item.to);
-              return (
-                <Link
-                  key={item.to}
-                  to={item.to}
-                  data-page-voce=""
-                  className={`relative px-4 py-1.5 rounded-full text-xs font-medium transition-colors duration-150 group ${
-                    isActive ? "text-accent-ink font-semibold" : "text-muted hover:text-ink"
-                  }`}
-                >
-                  {/* Active sliding pill */}
-                  {isActive && (
-                    <motion.div
-                      layoutId="activeNavIndicator"
-                      className="absolute inset-0 rounded-full bg-accent"
-                      transition={{ type: "spring", stiffness: 420, damping: 32 }}
+          <LayoutGroup id="landing-nav">
+            <nav className="hidden md:flex items-center gap-1 px-2 py-1.5 rounded-full bg-card border border-rule shadow-sm justify-self-center">
+              {navLinks.map((item) => {
+                const isActive =
+                  item.to === "/" ? location.pathname === "/" : location.pathname.startsWith(item.to);
+                return (
+                  <Link
+                    key={item.to}
+                    to={item.to}
+                    data-page-voce=""
+                    className={`relative px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap select-none transition-colors duration-200 ease-out group ${
+                      isActive ? "text-accent-ink" : "text-muted hover:text-ink"
+                    }`}
+                  >
+                    {/* Active sliding pill */}
+                    {isActive && (
+                      <motion.span
+                        layoutId="activeNavIndicator"
+                        className="absolute inset-0 rounded-full bg-accent pointer-events-none"
+                        transition={{ type: "spring", stiffness: 380, damping: 34, mass: 0.8 }}
+                      />
+                    )}
+
+                    {/* Subtle hover pill + underline for non-active links */}
+                    <span
+                      className={`absolute inset-0 rounded-full bg-white/[0.04] transition-opacity duration-150 pointer-events-none ${
+                        isActive ? "opacity-0" : "opacity-0 group-hover:opacity-100"
+                      }`}
                     />
-                  )}
+                    <span
+                      className={`absolute bottom-1 left-4 right-4 h-[1.5px] bg-accent/80 origin-left transition-transform duration-200 ease-out pointer-events-none ${
+                        isActive ? "scale-x-0 opacity-0" : "scale-x-0 group-hover:scale-x-100"
+                      }`}
+                    />
 
-                  {/* Hover animated bottom line for non-active links */}
-                  {!isActive && (
-                    <span className="absolute bottom-1 left-4 right-4 h-[1.5px] bg-accent scale-x-0 group-hover:scale-x-100 transition-transform duration-150 origin-left" />
-                  )}
-
-                  <span className="relative z-10">{item.label}</span>
-                </Link>
-              );
-            })}
-          </nav>
+                    <span className="relative z-10">{item.label}</span>
+                  </Link>
+                );
+              })}
+            </nav>
+          </LayoutGroup>
 
           {/* Right: Search + Notifications + Profile */}
-          <div data-page-nav-right="" className="flex items-center gap-2.5 shrink-0">
+          <div data-page-nav-right="" className="flex items-center gap-2.5 shrink-0 justify-self-end">
             {/* Search Pill: Fixed container prevents layout shifts, while form expands cleanly to the left */}
             <div className="hidden sm:block relative w-44 lg:w-48 h-8">
               <form
                 onSubmit={handleSearchSubmit}
                 onClick={() => searchInputRef.current?.focus()}
-                className={`absolute right-0 top-0 h-8 rounded-full bg-card border flex items-center gap-2 px-3 transition-all duration-200 ease-out cursor-text ${
+                className={`absolute right-0 top-0 h-8 rounded-full bg-card border flex items-center gap-2 px-3 transition-[width,border-color,box-shadow] duration-200 ease-out cursor-text ${
                   searchFocused
                     ? "w-64 lg:w-72 border-accent shadow-md shadow-accent/5 z-20"
                     : "w-44 lg:w-48 border-rule hover:border-white/20 z-10"

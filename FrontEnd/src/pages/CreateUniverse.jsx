@@ -217,16 +217,16 @@ export default function CreateUniverse() {
                 initial={{ opacity: 0, y: -8 }}
                 animate={{ opacity: 1, y: 0 }}
                 exit={{ opacity: 0, y: -8 }}
-                className="flex items-start gap-3 p-3.5 rounded-card bg-rose-950/40 border border-rose-800/50 text-rose-300 text-xs shadow-lg"
+                className="flex items-start gap-3 p-3.5 rounded-card bg-error/10 border border-error/30 text-ink text-xs shadow-lg"
               >
-                <AlertCircle size={16} className="text-rose-400 shrink-0 mt-0.5" aria-hidden="true" />
+                <AlertCircle size={16} className="text-error shrink-0 mt-0.5" aria-hidden="true" />
                 <div className="flex-1">
-                  <p className="font-semibold text-rose-200">Generation failed</p>
-                  <p className="text-rose-300/90 mt-0.5 leading-relaxed">{errorMessage}</p>
+                  <p className="font-semibold text-error">Generation failed</p>
+                  <p className="text-muted mt-0.5 leading-relaxed">{errorMessage}</p>
                 </div>
                 <button
                   onClick={() => handleGenerate()}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-rose-900/60 hover:bg-rose-800 text-rose-100 font-medium text-xs transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-focus"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface hover:bg-card border border-rule text-ink font-medium text-xs transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   <RotateCcw size={12} aria-hidden="true" />
                   <span>Retry</span>
@@ -256,7 +256,7 @@ export default function CreateUniverse() {
             />
 
             <div className="flex items-center justify-between pt-2 border-t border-rule mt-1 text-xs">
-              <span className={trimmedDecision.length > 0 && trimmedDecision.length < 10 ? "text-amber-400" : "text-transparent"}>
+              <span className={trimmedDecision.length > 0 && trimmedDecision.length < 10 ? "text-accent" : "text-transparent"}>
                 Minimum 10 characters required
               </span>
               <span className="text-muted font-mono">
@@ -524,7 +524,7 @@ export default function CreateUniverse() {
             >
               <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
               <div className="flex items-center justify-between pb-3 border-b border-rule mb-4">
-                <div className="flex items-center gap-2 text-rose-400">
+                <div className="flex items-center gap-2 text-error">
                   <HeartHandshake size={20} aria-hidden="true" />
                   <span className="font-semibold text-sm">
                     You are not alone

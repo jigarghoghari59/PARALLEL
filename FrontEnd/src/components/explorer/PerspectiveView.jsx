@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Layers,
-  Sparkles,
   ArrowRight,
   Clock,
   ChevronDown,
@@ -147,7 +146,7 @@ export function PerspectiveView({
               key={p.id}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               onClick={() => setActivePerspectiveIndex(idx)}
-              className={`rounded-2xl border p-5 bg-card/80 backdrop-blur-sm flex flex-col justify-between cursor-pointer transition-all shadow-md group ${
+              className={`rounded-2xl border p-5 bg-card/80 backdrop-blur-sm flex flex-col justify-between cursor-pointer transition-colors shadow-md group ${
                 isActive
                   ? "border-accent ring-1 ring-accent shadow-[0_0_24px_rgba(200,233,169,0.2)]"
                   : "border-rule hover:border-rule/80 hover:bg-card"

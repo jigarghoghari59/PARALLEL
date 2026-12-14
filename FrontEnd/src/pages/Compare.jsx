@@ -397,9 +397,9 @@ export default function Compare() {
                     <div className="bg-card border border-rule rounded-card p-5 flex flex-col justify-between overflow-hidden">
                       <div>
                         {/* Pill Badge */}
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-accent/10 border border-accent/30 text-accent text-xs font-medium mb-2">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-2/90 border border-rule text-[11px] font-medium tracking-[0.16em] uppercase text-ink/90 mb-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-accent" />
-                          Reality A
+                          Baseline Path
                         </div>
 
                         {/* Title & Career */}
@@ -504,9 +504,9 @@ export default function Compare() {
                     <div className="bg-card border border-rule rounded-card p-5 flex flex-col justify-between overflow-hidden">
                       <div>
                         {/* Pill Badge */}
-                        <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-purple/10 border border-purple/30 text-purple text-xs font-medium mb-2">
+                        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-2/90 border border-rule text-[11px] font-medium tracking-[0.16em] uppercase text-ink/90 mb-2">
                           <span className="w-1.5 h-1.5 rounded-full bg-purple" />
-                          Reality B
+                          Divergent Path
                         </div>
 
                         {/* Title & Career */}

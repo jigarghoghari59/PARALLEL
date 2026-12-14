@@ -1,11 +1,19 @@
 // server/index.js
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
-dotenv.config();
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const localEnvPath = path.join(__dirname, ".env");
+const rootEnvPath = path.resolve(__dirname, "..", ".env");
+const envPath = fs.existsSync(localEnvPath) ? localEnvPath : rootEnvPath;
+dotenv.config({ path: envPath });
 
 import express from "express";
 import cors from "cors";
 import helmet from "helmet";
-import rateLimit from "express-rate-limit";
+import { rateLimit } from "express-rate-limit";
 import universeRoutes from "./routes/universeRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 

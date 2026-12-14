@@ -50,9 +50,12 @@ function isCapacityOrAvailabilityError(err) {
   const msg = (err?.message || "").toLowerCase();
   return (
     err?.statusCode === 503 ||
+    err?.statusCode === 504 ||
     err?.code === 503 ||
     err?.status === 503 ||
     msg.includes("503") ||
+    msg.includes("timed out") ||
+    msg.includes("timeout") ||
     msg.includes("high demand") ||
     msg.includes("unavailable") ||
     msg.includes("resource_exhausted") ||
@@ -100,12 +103,12 @@ export async function generateJson(prompt, systemInstruction = "", schema = null
     throw new AiError("AI_UNAVAILABLE", `Failed to initialize Gemini client: ${err.message}`, 503);
   }
 
-  // Model fallback chain: try configured model, then resilient active models
+  // Model fallback chain: try configured model, then fast, verified active lite models
   const candidateModels = Array.from(
     new Set([
       preferredModel,
       "gemini-3.5-flash-lite",
-      "gemini-3.8-flash",
+      "gemini-3.1-flash-lite",
     ].filter(Boolean))
   );
 
@@ -122,12 +125,12 @@ export async function generateJson(prompt, systemInstruction = "", schema = null
     } catch (err1) {
       lastError = err1;
 
-      // If high demand / unavailable / rate limited, try next model in fallback list
+      // If high demand / unavailable / rate limited / timed out, try next model in fallback list
       if (isCapacityOrAvailabilityError(err1) && i < candidateModels.length - 1) {
         console.warn(
-          `[GeminiService] Model ${currentModel} unavailable/high-demand (${err1.message}). Falling back to ${candidateModels[i + 1]}...`
+          `[GeminiService] Model ${currentModel} unavailable/timed out (${err1.message}). Falling back to ${candidateModels[i + 1]}...`
         );
-        await new Promise((res) => setTimeout(res, 800));
+        await new Promise((res) => setTimeout(res, 300));
         continue;
       }
 
@@ -147,7 +150,7 @@ export async function generateJson(prompt, systemInstruction = "", schema = null
             console.warn(
               `[GeminiService] Model ${currentModel} unavailable on retry. Trying fallback model ${candidateModels[i + 1]}...`
             );
-            await new Promise((res) => setTimeout(res, 800));
+            await new Promise((res) => setTimeout(res, 300));
             continue;
           }
         }
@@ -155,16 +158,12 @@ export async function generateJson(prompt, systemInstruction = "", schema = null
     }
   }
 
-  console.warn(`[GeminiService] All model attempts failed (${lastError?.message}).`);
-  if (process.env.NODE_ENV !== "production") {
-    console.warn("[GeminiService] Falling back to deterministic simulation engine in development.");
-    return generateMockResponse(prompt, schema);
-  }
+  console.error(`[GeminiService] All model attempts failed (${lastError?.message}).`);
 
   if (isCapacityOrAvailabilityError(lastError)) {
     throw new AiError(
       "AI_UNAVAILABLE",
-      "Gemini is currently experiencing high demand. Please try again in a few moments, or check your GEMINI_MODEL in .env.",
+      "Gemini is currently experiencing high demand or timed out. Please try again in a moment.",
       503
     );
   }
@@ -179,10 +178,10 @@ export async function generateJson(prompt, systemInstruction = "", schema = null
 }
 
 async function callGeminiModel(ai, model, contents, systemInstruction) {
-  const TIMEOUT_MS = 30_000;
+  const TIMEOUT_MS = 20_000;
   const timeoutPromise = new Promise((_, reject) =>
     setTimeout(
-      () => reject(new AiError("AI_UNAVAILABLE", "Gemini request timed out after 30 seconds", 504)),
+      () => reject(new AiError("AI_UNAVAILABLE", "Gemini request timed out after 20 seconds", 504)),
       TIMEOUT_MS
     )
   );

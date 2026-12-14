@@ -214,7 +214,7 @@ function ExplorerInner() {
                   type="button"
                   onClick={() => handleViewChange(v.id)}
                   title={v.desc}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-all cursor-pointer relative group ${
+                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer relative group ${
                     isActive
                       ? "bg-surface/95 text-white font-semibold border border-accent/40 shadow-[0_0_18px_rgba(200,233,169,0.14)]"
                       : "text-muted hover:text-ink hover:bg-surface/50 border border-transparent"
@@ -270,7 +270,7 @@ function ExplorerInner() {
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs cursor-pointer transition-all text-left ${
+                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs cursor-pointer transition-colors text-left ${
                       isSelected
                         ? "bg-surface/80 text-ink font-semibold border border-rule/60"
                         : "text-muted hover:text-ink hover:bg-surface/40 font-normal border border-transparent"
@@ -279,7 +279,7 @@ function ExplorerInner() {
                     <div className="flex items-center gap-2.5">
                       {/* Radio dot with glowing accent */}
                       <div
-                        className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-all ${
+                        className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${
                           isSelected
                             ? "border-accent bg-accent/20 shadow-[0_0_8px_rgba(200,233,169,0.5)]"
                             : "border-rule/80"

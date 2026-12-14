@@ -64,10 +64,10 @@ html, body, #root {
 
 /* Hero headline word styles */
 
-/* Plain words: "One", ",", "Possibilities" — light sans-serif, off-white */
+/* Plain words: "One", ",", "Possibilities" — editorial serif, off-white */
 .hero-word-plain {
-  font-family: "Inter", "Manrope", system-ui, sans-serif;
-  font-weight: 300;
+  font-family: "Playfair Display", "Instrument Serif", Georgia, serif;
+  font-weight: 400;
   color: rgba(242, 243, 240, 0.95);
   letter-spacing: -0.02em;
 }

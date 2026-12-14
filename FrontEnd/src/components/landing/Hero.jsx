@@ -56,8 +56,7 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
   return (
     <section
       ref={heroRef}
-      className="relative min-h-dvh w-full flex flex-col items-center justify-start overflow-hidden select-none bg-[#050505]"
-      style={{ paddingTop: "clamp(6rem, 12vw, 9rem)", paddingBottom: "4rem" }}
+      className="relative min-h-dvh w-full flex flex-col items-center justify-center overflow-hidden select-none bg-[#050505] pt-20 pb-24"
     >
       {/* ── EARTH GLOBE ───────────────────────────────────────────────────── */}
       <motion.div
@@ -88,22 +87,11 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
         style={{ y: contentY, opacity: contentOpacity }}
         className="relative z-20 w-full flex flex-col items-center text-center px-4 sm:px-6"
       >
-        {/* Status pill */}
-        <motion.p
-          initial={{ opacity: 0, y: -10 }}
-          animate={contentVisible ? { opacity: 1, y: 0 } : {}}
-          transition={{ duration: 0.6, ease: [0.16, 1, 0.3, 1] }}
-          className="etichetta mb-5 sm:mb-7"
-        >
-          <span className="etichetta__quadro" />
-          PARALLEL ENGINE v2.0
-        </motion.p>
-
         {/* ── HEADLINE ──────────────────────────────────────────────────────
             Line 1: "One Life,"
             Line 2: "Infinite Possibilities"
-            "Life" and "Infinite" → sage green, italic serif, same style.
-            Everything else → off-white, light sans-serif.
+            "Life" and "Infinite" → sage green, italic serif.
+            "One", ",", "Possibilities" → off-white, editorial serif.
         ─────────────────────────────────────────────────────────────────── */}
         <motion.div
           initial={{ opacity: 0, y: 18 }}
@@ -145,13 +133,13 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
           initial={{ opacity: 0, y: 16 }}
           animate={contentVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-8 sm:mb-10 max-w-xl px-5 py-3 rounded-full bg-[#0B0D0E]/85 border border-[#292C2C] shadow-lg backdrop-blur-sm"
+          className="mb-8 sm:mb-10 max-w-xl px-7 py-4 rounded-full bg-[#0B0D0E]/75 border border-white/12 shadow-lg backdrop-blur-md"
         >
-          <p className="text-xs sm:text-sm font-normal text-[#A5A7A3] leading-relaxed">
+          <p className="text-xs sm:text-sm font-normal text-[#F2F3F0]/85 leading-relaxed">
             Explore counterfactual life trajectories and decisions across parallel digital realities.
           </p>
-          <p className="text-[10px] text-[#A5A7A3]/65 mt-0.5 tracking-wider uppercase font-mono">
-            * Speculative fiction model — counterfactual simulation
+          <p className="text-[10px] text-[#A5A7A3]/70 mt-1.5 tracking-[0.22em] uppercase">
+            — Reimagine · Explore · Compare · Simulate —
           </p>
         </motion.div>
 
@@ -167,7 +155,7 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            className="group relative flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#C8E9A9] text-[#050505] font-semibold text-sm tracking-tight cursor-pointer overflow-hidden btn-shimmer-sweep focus-visible:outline-2 focus-visible:outline-[#C8E9A9] focus-visible:outline-offset-2 shadow-[0_0_24px_rgba(200,233,169,0.25)]"
+            className="group relative flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#C8E9A9] text-[#050505] font-semibold text-sm tracking-tight cursor-pointer overflow-hidden btn-shimmer-sweep focus-visible:outline-2 focus-visible:outline-[#C8E9A9] focus-visible:outline-offset-2 shadow-[0_0_28px_rgba(200,233,169,0.35)]"
           >
             <svg
               className="w-4 h-4 shrink-0 stroke-[2] transition-transform duration-300 group-hover:rotate-45"
@@ -185,7 +173,7 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            className="group flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0B0D0E] hover:bg-[#101113] border border-[#292C2C] hover:border-[#C8E9A9]/50 text-[#A5A7A3] hover:text-[#F2F3F0] font-medium text-sm cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[#C8E9A9] focus-visible:outline-offset-2"
+            className="group flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0B0D0E]/80 hover:bg-[#101113] border border-white/15 hover:border-[#C8E9A9]/50 text-[#F2F3F0]/90 hover:text-[#F2F3F0] font-medium text-sm cursor-pointer backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-[#C8E9A9] focus-visible:outline-offset-2"
           >
             <Plus size={15} className="shrink-0 group-hover:text-[#C8E9A9] transition-colors" aria-hidden="true" />
             <span>Create Reality</span>

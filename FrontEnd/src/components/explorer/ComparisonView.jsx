@@ -6,7 +6,7 @@ import {
   MapPin,
   Briefcase,
   Globe,
-  Sparkles,
+  BarChart3,
   ArrowLeftRight,
   MoreVertical,
   Check,
@@ -85,8 +85,8 @@ export function ComparisonView({
     };
   };
 
-  const realityAData = mapRealityToCard(rawRealityA, "Reality A", "cyan");
-  const realityBData = mapRealityToCard(rawRealityB, "Reality B", "purple");
+  const realityAData = mapRealityToCard(rawRealityA, "Baseline Path", "sage");
+  const realityBData = mapRealityToCard(rawRealityB, "Divergent Path", "purple");
 
   const leftData = isSwapped ? realityBData : realityAData;
   const rightData = isSwapped ? realityAData : realityBData;
@@ -186,13 +186,12 @@ export function ComparisonView({
               <div>
                 {/* Top Header inside Card */}
                 <div className="flex items-center justify-between mb-2.5">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-0.8 rounded-full text-xs font-medium border ${
-                      leftData.badgeColor === "cyan"
-                        ? "bg-cyan-500/10 text-cyan-300 border-cyan-500/30"
-                        : "bg-purple/15 text-purple border-purple/30"
-                    }`}
-                  >
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-2/90 border border-rule text-[11px] font-medium tracking-[0.16em] uppercase text-ink/90">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        leftData.badgeColor === "sage" ? "bg-accent" : "bg-purple"
+                      }`}
+                    />
                     {leftData.badge}
                   </span>
 
@@ -273,7 +272,7 @@ export function ComparisonView({
                         <div className="flex items-center gap-2">
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              leftData.badgeColor === "cyan" ? "bg-cyan-400" : "bg-purple"
+                              leftData.badgeColor === "sage" ? "bg-accent" : "bg-purple"
                             }`}
                           />
                           <span className="text-ink/90 font-medium">{evt.title}</span>
@@ -300,13 +299,12 @@ export function ComparisonView({
               <div>
                 {/* Top Header inside Card */}
                 <div className="flex items-center justify-between mb-2.5">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-0.8 rounded-full text-xs font-medium border ${
-                      rightData.badgeColor === "cyan"
-                        ? "bg-cyan-500/10 text-cyan-300 border-cyan-500/30"
-                        : "bg-purple/15 text-purple border-purple/30"
-                    }`}
-                  >
+                  <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-2/90 border border-rule text-[11px] font-medium tracking-[0.16em] uppercase text-ink/90">
+                    <span
+                      className={`w-1.5 h-1.5 rounded-full ${
+                        rightData.badgeColor === "sage" ? "bg-accent" : "bg-purple"
+                      }`}
+                    />
                     {rightData.badge}
                   </span>
 
@@ -387,7 +385,7 @@ export function ComparisonView({
                         <div className="flex items-center gap-2">
                           <span
                             className={`w-1.5 h-1.5 rounded-full ${
-                              rightData.badgeColor === "cyan" ? "bg-cyan-400" : "bg-purple"
+                              rightData.badgeColor === "sage" ? "bg-accent" : "bg-purple"
                             }`}
                           />
                           <span className="text-ink/90 font-medium">{evt.title}</span>
@@ -405,10 +403,10 @@ export function ComparisonView({
         {/* Rightmost Column: Comparison Insights (4 Cols) */}
         <div className="lg:col-span-4 bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between shadow-lg">
           <div className="space-y-5">
-            {/* Header: Sparkles + Title */}
+            {/* Header: BarChart3 + Title */}
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-ink mb-3">
-                <Sparkles size={14} className="text-accent" aria-hidden="true" />
+                <BarChart3 size={14} className="text-accent" aria-hidden="true" />
                 <span>Comparison Insights</span>
               </div>
 
@@ -491,7 +489,7 @@ export function ComparisonView({
             <button
               type="button"
               onClick={handleSwap}
-              className="w-full py-2.5 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
+              className="w-full py-2.5 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
             >
               <ArrowLeftRight size={13} className="text-accent" aria-hidden="true" />
               <span>Swap Realities</span>
@@ -503,7 +501,7 @@ export function ComparisonView({
                   `/compare?universe=${universe?.id || "uni-computer-eng-01"}&a=${leftData.realityId}&b=${rightData.realityId}`
                 );
               }}
-              className="w-full py-2 px-4 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-xs font-semibold text-accent flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm active:scale-[0.98]"
+              className="w-full py-2 px-4 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-xs font-semibold text-accent flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98]"
             >
               <ExternalLink size={13} className="text-accent" aria-hidden="true" />
               <span>Compare in Studio</span>
@@ -520,16 +518,16 @@ export function ComparisonView({
         <div className="relative flex-1 h-1.5 bg-surface rounded-full flex items-center mx-2">
           {/* Progress fill */}
           <div
-            className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-cyan-400 to-purple rounded-full"
+            className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-accent to-purple rounded-full"
             style={{ width: `${activeScrubber}%` }}
           />
 
-          {/* Interactive node: Jul 2026 (cyan) */}
+          {/* Interactive node: Jul 2026 (sage) */}
           <button
             type="button"
             onClick={() => setActiveScrubber(30)}
             title="Jul 2026: Started at Google / Travel blogging"
-            className="absolute left-[30%] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-cyan-400 border-2 border-card shadow-sm cursor-pointer hover:scale-125 transition-transform"
+            className="absolute left-[30%] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-accent border-2 border-card shadow-sm cursor-pointer hover:scale-125 transition-transform"
           />
 
           {/* Interactive node: Dec 2026 (purple) */}

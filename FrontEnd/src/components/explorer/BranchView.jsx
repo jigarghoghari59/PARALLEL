@@ -11,7 +11,7 @@ import {
   ArrowRight,
   ChevronDown,
   Clock,
-  Sparkles,
+  ListChecks,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { getSubjectImage } from "../../utils/subjectImage";
@@ -370,7 +370,7 @@ export function BranchView({
               <button
                 type="button"
                 onClick={() => setSelectedBranchId("original")}
-                className={`w-full text-left p-3 rounded-xl border bg-surface/90 backdrop-blur-md transition-all cursor-pointer group shadow-md ${
+                className={`w-full text-left p-3 rounded-xl border bg-surface/90 backdrop-blur-md transition-colors cursor-pointer group shadow-md ${
                   selectedBranchId === "original"
                     ? "border-accent ring-1 ring-accent"
                     : "border-rule hover:border-rule/80"
@@ -390,7 +390,7 @@ export function BranchView({
                   {branchData.original.subtitle}
                 </p>
                 <div className="mt-2">
-                  <span className="inline-block px-2 py-0.5 rounded-full text-[10px] font-semibold bg-accent/20 text-accent border border-accent/40">
+                  <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-accent/20 text-accent border border-accent/40">
                     Now
                   </span>
                 </div>
@@ -406,7 +406,7 @@ export function BranchView({
               <button
                 type="button"
                 onClick={() => setSelectedBranchId("career")}
-                className={`w-full text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-all cursor-pointer flex items-center gap-2.5 ${
+                className={`w-full text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
                   selectedBranchId === "career"
                     ? "border-accent ring-1 ring-accent"
                     : "border-rule hover:border-rule/80"
@@ -420,11 +420,11 @@ export function BranchView({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <div className="flex items-center justify-between text-[10px] text-muted mb-0.5">
+                  <div className="flex items-center justify-between text-[11px] text-muted mb-0.5">
                     <span className="font-semibold text-ink truncate">{branchData.career.title}</span>
                   </div>
-                  <p className="text-[10px] text-muted truncate">{branchData.career.date}</p>
-                  <p className="text-[10px] text-muted/70 truncate">{branchData.career.subtitle}</p>
+                  <p className="text-[11px] text-muted truncate">{branchData.career.date}</p>
+                  <p className="text-[11px] text-muted/70 truncate">{branchData.career.subtitle}</p>
                 </div>
               </button>
 
@@ -432,7 +432,7 @@ export function BranchView({
               <button
                 type="button"
                 onClick={() => setSelectedBranchId("travel")}
-                className={`w-full text-left p-2.5 rounded-xl border bg-surface/95 backdrop-blur-sm transition-all cursor-pointer flex items-center gap-2.5 ${
+                className={`w-full text-left p-2.5 rounded-xl border bg-surface/95 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
                   selectedBranchId === "travel"
                     ? "border-accent ring-1 ring-accent shadow-[0_0_20px_rgba(200,233,169,0.25)]"
                     : "border-rule hover:border-rule/80"
@@ -450,8 +450,8 @@ export function BranchView({
                     <span className="text-[11px] font-bold text-accent truncate">{branchData.travel.title}</span>
                     <span className="w-1 h-1 rounded-full bg-accent shrink-0" />
                   </div>
-                  <p className="text-[10px] text-accent/80 font-medium truncate">{branchData.travel.date}</p>
-                  <p className="text-[10px] text-muted truncate">{branchData.travel.subtitle}</p>
+                  <p className="text-[11px] text-accent/80 font-medium truncate">{branchData.travel.date}</p>
+                  <p className="text-[11px] text-muted truncate">{branchData.travel.subtitle}</p>
                 </div>
               </button>
 
@@ -459,7 +459,7 @@ export function BranchView({
               <button
                 type="button"
                 onClick={() => setSelectedBranchId("education")}
-                className={`w-full text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-all cursor-pointer flex items-center gap-2.5 ${
+                className={`w-full text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
                   selectedBranchId === "education"
                     ? "border-accent ring-1 ring-accent"
                     : "border-rule hover:border-rule/80"
@@ -473,9 +473,9 @@ export function BranchView({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-semibold text-ink truncate">Education Path</p>
-                  <p className="text-[10px] text-muted truncate">Oct 2027</p>
-                  <p className="text-[10px] text-muted/70 truncate">Higher Studies Abroad</p>
+                  <p className="text-[11px] font-semibold text-ink truncate">Education Path</p>
+                  <p className="text-[11px] text-muted truncate">Oct 2027</p>
+                  <p className="text-[11px] text-muted/70 truncate">Higher Studies Abroad</p>
                 </div>
               </button>
 
@@ -483,7 +483,7 @@ export function BranchView({
               <button
                 type="button"
                 onClick={() => setSelectedBranchId("different")}
-                className={`w-full text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-all cursor-pointer flex items-center gap-2.5 ${
+                className={`w-full text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
                   selectedBranchId === "different"
                     ? "border-accent ring-1 ring-accent"
                     : "border-rule hover:border-rule/80"
@@ -497,9 +497,9 @@ export function BranchView({
                   />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="text-[10px] font-semibold text-ink truncate">Different Life</p>
-                  <p className="text-[10px] text-muted truncate">2026</p>
-                  <p className="text-[10px] text-muted/70 truncate">A peaceful life</p>
+                  <p className="text-[11px] font-semibold text-ink truncate">Different Life</p>
+                  <p className="text-[11px] text-muted truncate">2026</p>
+                  <p className="text-[11px] text-muted/70 truncate">A peaceful life</p>
                 </div>
               </button>
             </div>
@@ -511,7 +511,7 @@ export function BranchView({
                 <button
                   type="button"
                   onClick={() => setSelectedBranchId("startup")}
-                  className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-all ${
+                  className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
                     selectedBranchId === "startup"
                       ? "border-accent ring-1 ring-accent"
                       : "border-rule hover:border-rule/80"
@@ -526,17 +526,17 @@ export function BranchView({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
-                      <p className="text-[10px] font-semibold text-ink truncate">Startup Founder</p>
-                      <span className="text-[9px] text-muted">2030+</span>
+                      <p className="text-[11px] font-semibold text-ink truncate">Startup Founder</p>
+                      <span className="text-[11px] text-muted">2030+</span>
                     </div>
-                    <p className="text-[9px] text-muted truncate">Build your own company...</p>
+                    <p className="text-[11px] text-muted truncate">Build your own company...</p>
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSelectedBranchId("google")}
-                  className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-all ${
+                  className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
                     selectedBranchId === "google"
                       ? "border-accent ring-1 ring-accent"
                       : "border-rule hover:border-rule/80"
@@ -551,10 +551,10 @@ export function BranchView({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
-                      <p className="text-[10px] font-semibold text-ink truncate">Google SDE</p>
-                      <span className="text-[9px] text-muted">2030+</span>
+                      <p className="text-[11px] font-semibold text-ink truncate">Google SDE</p>
+                      <span className="text-[11px] text-muted">2030+</span>
                     </div>
-                    <p className="text-[9px] text-muted truncate">Join Google</p>
+                    <p className="text-[11px] text-muted truncate">Join Google</p>
                   </div>
                 </button>
               </div>
@@ -564,7 +564,7 @@ export function BranchView({
                 <button
                   type="button"
                   onClick={() => setSelectedBranchId("japan")}
-                  className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-all ${
+                  className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
                     selectedBranchId === "japan"
                       ? "border-accent ring-1 ring-accent"
                       : "border-rule hover:border-rule/80"
@@ -579,17 +579,17 @@ export function BranchView({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
-                      <p className="text-[10px] font-semibold text-ink truncate">Japan Trip</p>
-                      <span className="text-[9px] text-muted">2028</span>
+                      <p className="text-[11px] font-semibold text-ink truncate">Japan Trip</p>
+                      <span className="text-[11px] text-muted">2028</span>
                     </div>
-                    <p className="text-[9px] text-muted truncate">Experience Tokyo</p>
+                    <p className="text-[11px] text-muted truncate">Experience Tokyo</p>
                   </div>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setSelectedBranchId("switzerland")}
-                  className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-all ${
+                  className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
                     selectedBranchId === "switzerland"
                       ? "border-accent ring-1 ring-accent"
                       : "border-rule hover:border-rule/80"
@@ -604,10 +604,10 @@ export function BranchView({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between">
-                      <p className="text-[10px] font-semibold text-ink truncate">Switzerland</p>
-                      <span className="text-[9px] text-muted">2028</span>
+                      <p className="text-[11px] font-semibold text-ink truncate">Switzerland</p>
+                      <span className="text-[11px] text-muted">2028</span>
                     </div>
-                    <p className="text-[9px] text-muted truncate">Alpine adventures</p>
+                    <p className="text-[11px] text-muted truncate">Alpine adventures</p>
                   </div>
                 </button>
               </div>
@@ -689,7 +689,7 @@ export function BranchView({
                           idx === 0
                             ? "bg-accent"
                             : idx === 1
-                            ? "bg-cyan-400"
+                            ? "bg-accent"
                             : "bg-muted/60"
                         }`}
                       />
@@ -704,7 +704,7 @@ export function BranchView({
               {/* Key Details with Checkmarks */}
               <div className="pt-3 border-t border-rule/50 mt-2 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-                  <Sparkles size={13} className="text-accent" aria-hidden="true" />
+                  <ListChecks size={13} className="text-accent" aria-hidden="true" />
                   <span>Key Details</span>
                 </div>
                 <div className="space-y-1.5">
@@ -727,7 +727,7 @@ export function BranchView({
                     `/universe/${universe?.id || "uni-computer-eng-01"}/reality/${activeBranch.realityId || activeBranch.id}`
                   );
                 }}
-                className="w-full py-2.5 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
+                className="w-full py-2.5 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
               >
                 <span>Explore this branch</span>
                 <ArrowRight size={13} className="text-accent" aria-hidden="true" />

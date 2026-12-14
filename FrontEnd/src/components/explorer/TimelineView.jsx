@@ -8,7 +8,8 @@ import {
   MapPin,
   ArrowRight,
   Maximize2,
-  Sparkles,
+  Flag,
+  Activity,
   ChevronDown,
 } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -29,7 +30,7 @@ export function TimelineView({
     const list = [];
     (universe?.realities || []).forEach((reality, rIdx) => {
       const isOriginal = reality.type === "original" || rIdx === 0;
-      const badge = isOriginal ? "REALITY A" : `REALITY ${String.fromCharCode(65 + rIdx)}`;
+      const badge = isOriginal ? "Baseline Path" : `Divergent Path${rIdx > 1 ? ` ${rIdx}` : ""}`;
 
       // First add reality origin milestone
       const firstEvt = reality.events?.[0];
@@ -110,7 +111,7 @@ export function TimelineView({
         description: "The baseline trajectory.",
         image: "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=85",
         panelData: {
-          badge: "REALITY A",
+          badge: "Baseline Path",
           title: "Original Timeline",
           subtitle: "Current reality",
           image: "https://images.unsplash.com/photo-1451187580459-43490279c0fa?auto=format&fit=crop&w=1000&q=85",
@@ -229,7 +230,7 @@ export function TimelineView({
 
                     {/* Circular Node on Spine */}
                     <div
-                      className={`absolute -left-[30px] sm:-left-[46px] w-4 h-4 rounded-full border-2 border-card flex items-center justify-center transition-all ${
+                      className={`absolute -left-[30px] sm:-left-[46px] w-4 h-4 rounded-full border-2 border-card flex items-center justify-center transition-colors ${
                         isSelected
                           ? "bg-accent shadow-[0_0_10px_rgba(200,233,169,0.8)] scale-110"
                           : "bg-surface hover:bg-accent/50"
@@ -243,7 +244,7 @@ export function TimelineView({
                       layout
                       type="button"
                       onClick={() => setSelectedMilestoneId(m.id)}
-                      className={`w-full text-left p-3.5 sm:p-4 rounded-xl border bg-surface/90 backdrop-blur-sm flex items-center justify-between gap-4 transition-all cursor-pointer group shadow-sm ${
+                      className={`w-full text-left p-3.5 sm:p-4 rounded-xl border bg-surface/90 backdrop-blur-sm flex items-center justify-between gap-4 transition-colors cursor-pointer group shadow-sm ${
                         isSelected
                           ? "border-accent ring-1 ring-accent shadow-[0_0_18px_rgba(200,233,169,0.18)]"
                           : "border-rule hover:border-rule/80 hover:bg-surface"
@@ -280,7 +281,7 @@ export function TimelineView({
 
                       {/* Right Circle Arrow Button */}
                       <div
-                        className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 transition-all ${
+                        className={`w-7 h-7 rounded-full border flex items-center justify-center shrink-0 transition-colors ${
                           isSelected
                             ? "bg-accent text-accent-ink border-accent"
                             : "bg-paper border-rule text-muted group-hover:text-ink group-hover:border-accent/40"
@@ -295,9 +296,9 @@ export function TimelineView({
 
               {/* End of Timeline marker */}
               <div className="relative flex items-center pt-2">
-                {/* Purple Glowing Star / Sparkle Node */}
+                {/* Purple Glowing End Flag Node */}
                 <div className="absolute -left-[32px] sm:-left-[48px] w-6 h-6 rounded-full bg-purple/20 border border-purple flex items-center justify-center text-purple shadow-[0_0_12px_rgba(150,120,201,0.5)]">
-                  <Sparkles size={11} aria-hidden="true" />
+                  <Flag size={11} aria-hidden="true" />
                 </div>
 
                 <div className="p-3 rounded-xl border border-rule/60 bg-surface/50 w-full">
@@ -338,9 +339,14 @@ export function TimelineView({
                 <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent pointer-events-none" />
               </div>
 
-              {/* REALITY A Badge (Purple/Indigo pill) */}
+              {/* Path Badge */}
               <div className="mb-2">
-                <span className="inline-flex items-center gap-1.5 px-3 py-0.8 rounded-full text-xs font-semibold bg-purple/15 text-purple border border-purple/40">
+                <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-2/90 border border-rule text-[11px] font-medium tracking-[0.16em] uppercase text-ink/90">
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      activePanel.badge === "Baseline Path" ? "bg-accent" : "bg-purple"
+                    }`}
+                  />
                   {activePanel.badge}
                 </span>
               </div>
@@ -369,7 +375,7 @@ export function TimelineView({
               {/* Timeline Summary 3-Column Stats */}
               <div className="py-2 space-y-2">
                 <div className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-                  <Sparkles size={13} className="text-accent" aria-hidden="true" />
+                  <Activity size={13} className="text-accent" aria-hidden="true" />
                   <span>Timeline Summary</span>
                 </div>
                 <div className="grid grid-cols-3 gap-2 text-center py-2 px-1 rounded-xl bg-surface/60 border border-rule/50">
@@ -397,7 +403,7 @@ export function TimelineView({
                 <div className="space-y-1.5 pl-1">
                   {activePanel.keyEvents.map((evt, idx) => (
                     <div key={idx} className="flex items-center gap-2 text-xs text-muted">
-                      <span className="w-1.5 h-1.5 rounded-full bg-cyan-400 shrink-0" />
+                      <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
                       <span>{evt}</span>
                     </div>
                   ))}
@@ -414,7 +420,7 @@ export function TimelineView({
                     `/universe/${universe?.id || "uni-computer-eng-01"}/reality/${activePanel.realityId}`
                   );
                 }}
-                className="w-full py-2.5 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-all cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
+                className="w-full py-2.5 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
               >
                 <span>View Full Details</span>
                 <ArrowRight size={13} className="text-accent" aria-hidden="true" />

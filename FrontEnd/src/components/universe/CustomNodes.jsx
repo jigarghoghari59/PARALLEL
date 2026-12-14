@@ -9,7 +9,6 @@ import {
   Laptop,
   Cpu,
   GitBranch,
-  Sparkles,
 } from "lucide-react";
 
 /**
@@ -98,9 +97,9 @@ export const RealityNode = ({ data, selected }) => {
   const badgeLabel = data.badgeLabel || "Reality";
 
   const badgeColors = {
-    sage: "bg-accent/10 text-accent border-accent/40",
-    blue: "bg-sky-500/10 text-sky-300 border-sky-500/40",
-    purple: "bg-purple/10 text-purple border-purple/40",
+    sage: "bg-paper-2/90 text-ink/90 border-rule",
+    blue: "bg-paper-2/90 text-ink/90 border-rule",
+    purple: "bg-paper-2/90 text-ink/90 border-rule",
   };
   const currentBadgeColor = data.badgeColor
     ? badgeColors[data.badgeColor] || badgeColors.sage
@@ -153,7 +152,7 @@ export const RealityNode = ({ data, selected }) => {
             }}
           />
         ) : data.badgeColor === "blue" ? (
-          <div className="flex flex-col items-center justify-center text-sky-300">
+          <div className="flex flex-col items-center justify-center text-accent">
             <Laptop size={20} aria-hidden="true" />
           </div>
         ) : data.badgeColor === "purple" ? (

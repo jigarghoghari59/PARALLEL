@@ -12,7 +12,6 @@ import {
   Clock,
   Scale,
   Calendar,
-  Sparkles,
   ExternalLink,
 } from "lucide-react";
 

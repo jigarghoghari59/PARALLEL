@@ -8,7 +8,7 @@ CRITICAL RULES:
 2. DISTINCT REALITIES: Each alternate reality must be clearly distinct in industry, geography, lifestyle, and turning points.
 3. CHRONOLOGICAL TIMELINES: Events within each reality must follow a strict chronological sequence from the starting point over the requested duration.
 4. SPECIFIC & CONCRETE: Avoid generic statements. Use specific job titles, technologies, organizations, and realistic personal milestones.
-5. 5 TO 8 EVENTS: Provide between 5 to 8 sequential milestone events for each reality.
+5. 4 TO 6 EVENTS: Provide between 4 to 6 concise, high-impact sequential milestone events for each reality.
 6. NO CODE FENCES: Return raw valid JSON only. Do not wrap in markdown \`\`\`json or \`\`\` code fences.
 7. SAFETY: Avoid stereotypes, hate speech, or harmful/defamatory depictions.`;
 
@@ -42,16 +42,16 @@ Each reality must include:
 - "challenges": 2-3 hurdles faced
 - "outcome": Long-term reflection on this life path
 - "imageQuery": 2 to 4 concrete visual keywords describing a photograph of this career/setting (e.g., "chef restaurant kitchen", "medical doctor hospital", "software developer laptop", "piano concert stage")
-- "events": Array of 5 to 8 sequential events from ${startYear} to ${endYear}. Each event must have:
+- "events": Array of 4 to 6 sequential events from ${startYear} to ${endYear}. Each event must have:
   - "order": Integer starting from 1
   - "year": Year between ${startYear} and ${endYear}
-  - "title": Milestone title
-  - "description": 1-2 sentence narrative
+  - "title": Concise milestone title
+  - "description": 1-2 crisp sentences
   - "category": e.g., "Education", "Career", "Relocation", "Personal"
-  - "skills": Skills related to this event
-  - "opportunities": Event opportunities
-  - "challenges": Event challenges
-  - "consequences": Lasting impact
+  - "skills": 1-3 short skills
+  - "opportunities": 1-2 short opportunities
+  - "challenges": 1-2 short challenges
+  - "consequences": 1 short sentence of lasting impact
 
 Return a single JSON object with this exact shape:
 {
@@ -102,7 +102,7 @@ Provide:
 - "challenges": Array of 2-3 challenges
 - "outcome": Speculative long-term outcome
 - "imageQuery": 2 to 4 concrete visual keywords describing a photograph of this branched path/setting
-- "events": 5 to 7 chronological events starting from ${branchYear} through ${endYear} illustrating this new path.
+- "events": 4 to 5 chronological events starting from ${branchYear} through ${endYear} illustrating this new path (each with order, year, title, description, category, skills, opportunities, challenges, consequences).
 
 Return a single JSON object representing this reality.`;
 }
