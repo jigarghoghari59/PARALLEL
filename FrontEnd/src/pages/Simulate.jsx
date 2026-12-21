@@ -59,11 +59,10 @@ export default function Simulate() {
   const navigate = useNavigate();
   const { universes, addSimulation } = useUniverse();
 
-  // Find universe and reality
+  // Find universe and reality (never silently fall back when an explicit ID does not exist)
   const universe = useMemo(() => {
     if (universeId) {
-      const found = universes.find((u) => u.id === universeId);
-      if (found) return found;
+      return universes.find((u) => u.id === universeId) || null;
     }
     return universes[0] || null;
   }, [universeId, universes]);
@@ -71,15 +70,9 @@ export default function Simulate() {
   const reality = useMemo(() => {
     if (!universe?.realities) return null;
     if (realityId) {
-      const found = universe.realities.find((r) => r.id === realityId);
-      if (found) return found;
+      return universe.realities.find((r) => r.id === realityId) || null;
     }
-    return (
-      universe.realities.find((r) => r.id === "real-mechanical-eng") ||
-      universe.realities[1] ||
-      universe.realities[0] ||
-      null
-    );
+    return universe.realities[0] || null;
   }, [universe, realityId]);
 
   const simulations = useMemo(() => {
@@ -126,18 +119,14 @@ export default function Simulate() {
         id: `sim-${Date.now()}`,
         dayLabel: `Day ${simulations.length + 1}`,
         overview: {
-          career: generated.overview.career || reality.career,
-          location: generated.overview.location || reality.location,
-          lifestyle: generated.overview.lifestyle || "Balanced & Active",
-          happiness: generated.overview.happiness || "92%",
-          quote: "Sometimes, a different choice leads to a happier you.",
-          highlights: generated.overview.highlights?.length
+          career: generated.overview?.career || reality.career || "",
+          location: generated.overview?.location || reality.location || "",
+          lifestyle: generated.overview?.lifestyle || "",
+          happiness: generated.overview?.happiness || "",
+          quote: generated.overview?.quote || "",
+          highlights: Array.isArray(generated.overview?.highlights)
             ? generated.overview.highlights
-            : [
-                "Led a successful robotics project",
-                "Traveled to Japan for research",
-                "Maintained a healthy lifestyle",
-              ],
+            : [],
         },
         entries: (generated.entries || []).map((entry, idx) => {
           let fallbackImg = DEFAULT_TIMELINE_IMAGES.work;
@@ -172,38 +161,49 @@ export default function Simulate() {
   }, [universe, reality, simulations, addSimulation]);
 
   if (!universe || !reality) {
+    const noUniverses = !universes || universes.length === 0;
     return (
       <div className="min-h-dvh bg-paper text-ink flex items-center justify-center p-6">
         <div className="bg-card border border-rule rounded-card p-8 max-w-md text-center">
           <AlertTriangle size={32} className="text-accent mx-auto mb-3" aria-hidden="true" />
-          <h2 className="text-xl font-bold mb-2">Reality not found</h2>
+          <h2 className="text-xl font-bold mb-2">
+            {noUniverses ? "Your parallel journey hasn't started yet." : "Reality not found"}
+          </h2>
           <p className="text-xs text-muted mb-6">
-            The requested universe or reality could not be resolved.
+            {noUniverses
+              ? "Create your first universe to simulate a day in an alternate reality."
+              : "The requested universe or reality could not be resolved."}
           </p>
           <Link
-            to="/explore"
+            to={noUniverses ? "/create" : "/explore"}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
-            <ArrowLeft size={14} aria-hidden="true" /> Back to explorer
+            {noUniverses ? (
+              <>
+                <span>Create your first universe</span>
+                <ArrowRight size={14} aria-hidden="true" />
+              </>
+            ) : (
+              <>
+                <ArrowLeft size={14} aria-hidden="true" />
+                <span>Back to explorer</span>
+              </>
+            )}
           </Link>
         </div>
       </div>
     );
   }
 
-  // Active overview metrics
-  const overview = currentSimulation?.overview || {
-    career: reality.career || "Robotics Engineer",
-    location: reality.location || "Bangalore, India",
-    lifestyle: "Balanced & Active",
-    happiness: "92%",
-    quote: "Sometimes, a different choice leads to a happier you.",
-    highlights: [
-      "Led a successful robotics project",
-      "Traveled to Japan for research",
-      "Maintained a healthy lifestyle",
-    ],
-  };
+  // Active overview metrics derived strictly from the real simulation or reality
+  const overview = currentSimulation?.overview || null;
+  const satisfactionMatch =
+    typeof overview?.happiness === "string"
+      ? overview.happiness.match(/(\d+(?:\.\d+)?)/)
+      : null;
+  const satisfactionPercent = satisfactionMatch
+    ? Math.min(100, Math.max(0, overview.happiness.includes("/10") ? Number(satisfactionMatch[1]) * 10 : Number(satisfactionMatch[1])))
+    : null;
 
   const timelineEntries = currentSimulation?.entries || [];
 
@@ -291,10 +291,10 @@ export default function Simulate() {
 
               {/* Reality Title & Subtitle */}
               <h2 className="text-xl font-bold text-ink tracking-tight leading-snug">
-                {reality.name || "Mechanical Engineering"}
+                {reality.name || "Untitled reality"}
               </h2>
               <p className="text-xs text-muted mt-1 leading-relaxed">
-                {reality.summary || "A different path, a different you."}
+                {reality.summary || "No summary available yet."}
               </p>
 
               {/* Thumbnail Image */}
@@ -321,7 +321,7 @@ export default function Simulate() {
                       Career path
                     </div>
                     <div className="text-xs font-medium text-ink mt-0.5">
-                      {reality.career || "Robotics Engineer"}
+                      {reality.career || "—"}
                     </div>
                   </div>
                 </div>
@@ -336,9 +336,9 @@ export default function Simulate() {
                       Skills gained
                     </div>
                     <div className="text-xs font-medium text-ink mt-0.5">
-                      {Array.isArray(reality.skills)
+                      {Array.isArray(reality.skills) && reality.skills.length > 0
                         ? reality.skills.slice(0, 3).join(", ")
-                        : "Mechanical Design, AI"}
+                        : "—"}
                     </div>
                   </div>
                 </div>
@@ -353,7 +353,7 @@ export default function Simulate() {
                       Industry
                     </div>
                     <div className="text-xs font-medium text-ink mt-0.5">
-                      {reality.industry || "Automation"}
+                      {reality.industry || "—"}
                     </div>
                   </div>
                 </div>
@@ -368,7 +368,7 @@ export default function Simulate() {
                       Outcome
                     </div>
                     <div className="text-xs font-medium text-ink mt-0.5">
-                      {reality.outcome || "Innovation Leader"}
+                      {reality.outcome || "—"}
                     </div>
                   </div>
                 </div>
@@ -412,7 +412,35 @@ export default function Simulate() {
 
           {/* Vertical Day Timeline Card */}
           <div className="bg-card border border-rule rounded-card p-5 sm:p-6 overflow-hidden">
-            {timelineEntries.length === 0 ? (
+            {loading ? (
+              <div className="py-12 text-center space-y-3">
+                <RefreshCw size={20} className="text-accent mx-auto motion-safe:animate-spin" aria-hidden="true" />
+                <p className="text-xs text-muted">
+                  Simulating a day in this alternate reality…
+                </p>
+              </div>
+            ) : error ? (
+              <div className="py-10 text-center space-y-3">
+                <div className="w-10 h-10 rounded-full bg-surface border border-rule flex items-center justify-center text-accent mx-auto">
+                  <AlertTriangle size={20} aria-hidden="true" />
+                </div>
+                <div>
+                  <h3 className="text-sm font-semibold text-ink">
+                    Simulation failed
+                  </h3>
+                  <p className="text-xs text-muted max-w-sm mx-auto mt-1 leading-relaxed">
+                    {error}
+                  </p>
+                </div>
+                <button
+                  onClick={handleGenerateDay}
+                  className="px-5 py-2.5 rounded-full bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs inline-flex items-center gap-2 cursor-pointer transition-transform focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                >
+                  <RefreshCw size={13} aria-hidden="true" />
+                  <span>Retry simulation</span>
+                </button>
+              </div>
+            ) : timelineEntries.length === 0 ? (
               /* Empty state when no simulation exists yet */
               <div className="py-10 text-center space-y-3">
                 <div className="w-10 h-10 rounded-full bg-surface border border-rule flex items-center justify-center text-accent mx-auto">
@@ -502,52 +530,50 @@ export default function Simulate() {
 
             <div className="space-y-2.5 text-xs divide-y divide-rule/60">
               {/* Career */}
-              <div className="flex items-center justify-between text-muted pt-1">
+              <div className="flex items-center justify-between text-muted pt-1 gap-2">
                 <span>Career</span>
-                <span className="font-medium text-ink">
-                  {overview.career}
+                <span className="font-medium text-ink truncate max-w-[160px]">
+                  {overview?.career || reality.career || "—"}
                 </span>
               </div>
 
               {/* Location */}
-              <div className="flex items-center justify-between text-muted pt-2">
+              <div className="flex items-center justify-between text-muted pt-2 gap-2">
                 <span>Location</span>
-                <span className="font-medium text-ink">
-                  {overview.location}
+                <span className="font-medium text-ink truncate max-w-[160px]">
+                  {overview?.location || reality.location || "—"}
                 </span>
               </div>
 
               {/* Lifestyle */}
-              <div className="flex items-center justify-between text-muted pt-2">
+              <div className="flex items-center justify-between text-muted pt-2 gap-2">
                 <span>Lifestyle</span>
-                <span className="font-medium text-ink">
-                  {overview.lifestyle}
+                <span className="font-medium text-ink text-right max-w-[160px] truncate">
+                  {overview?.lifestyle || "—"}
                 </span>
               </div>
 
-              {/* Happiness with progress bar */}
+              {/* Happiness with progress bar (only shown when present in real simulation) */}
               <div className="pt-2">
                 <div className="flex items-center justify-between text-muted mb-1">
                   <span>Satisfaction rate</span>
                   <span className="font-medium text-ink tabular-nums">
-                    {overview.happiness}
+                    {overview?.happiness || "—"}
                   </span>
                 </div>
-                <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
-                  <div
-                    className="bg-accent h-full rounded-full"
-                    style={{
-                      width:
-                        typeof overview.happiness === "string" &&
-                        overview.happiness.includes("%")
-                          ? overview.happiness
-                          : "92%",
-                    }}
-                  />
-                </div>
-                <span className="text-[11px] text-muted italic block mt-1">
-                  Simulated self-reported score
-                </span>
+                {satisfactionPercent !== null && (
+                  <>
+                    <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
+                      <div
+                        className="bg-accent h-full rounded-full"
+                        style={{ width: `${satisfactionPercent}%` }}
+                      />
+                    </div>
+                    <span className="text-[11px] text-muted italic block mt-1">
+                      Simulated self-reported score
+                    </span>
+                  </>
+                )}
               </div>
             </div>
           </div>
@@ -559,29 +585,37 @@ export default function Simulate() {
               <span>Key highlights</span>
             </div>
 
-            <div className="space-y-2">
-              {(overview.highlights || []).map((highlight, hIdx) => (
-                <div
-                  key={hIdx}
-                  className="flex items-start gap-2 text-xs text-muted leading-relaxed"
-                >
-                  <CheckCircle2
-                    size={13}
-                    className="text-accent shrink-0 mt-0.5"
-                    aria-hidden="true"
-                  />
-                  <span>{highlight}</span>
-                </div>
-              ))}
-            </div>
+            {overview?.highlights?.length > 0 ? (
+              <div className="space-y-2">
+                {overview.highlights.map((highlight, hIdx) => (
+                  <div
+                    key={hIdx}
+                    className="flex items-start gap-2 text-xs text-muted leading-relaxed"
+                  >
+                    <CheckCircle2
+                      size={13}
+                      className="text-accent shrink-0 mt-0.5"
+                      aria-hidden="true"
+                    />
+                    <span>{highlight}</span>
+                  </div>
+                ))}
+              </div>
+            ) : (
+              <p className="text-xs text-muted leading-relaxed">
+                Generate a simulated day to see highlights for this reality.
+              </p>
+            )}
           </div>
 
-          {/* Card 3: Quote Inset */}
-          <div className="bg-surface/50 border border-rule rounded-card p-4 overflow-hidden">
-            <p className="text-xs text-muted italic leading-relaxed">
-              &ldquo;{overview.quote || "Sometimes, a different choice leads to a happier you."}&rdquo;
-            </p>
-          </div>
+          {/* Card 3: Quote Inset (only shown when returned by simulation) */}
+          {overview?.quote && (
+            <div className="bg-surface/50 border border-rule rounded-card p-4 overflow-hidden">
+              <p className="text-xs text-muted italic leading-relaxed">
+                &ldquo;{overview.quote}&rdquo;
+              </p>
+            </div>
+          )}
 
           {/* Speculative fiction disclaimer */}
           <div className="text-[11px] text-center text-muted/70 pt-1 leading-relaxed">

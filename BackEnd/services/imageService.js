@@ -368,6 +368,28 @@ function scorePhotoEntry(entry, primaryText, secondaryText, category, usedUrls) 
 }
 
 /**
+ * Strict validator for remote image URLs (HTTPS only, valid hostname, no credentials).
+ * @param {unknown} value
+ * @returns {boolean}
+ */
+export function isValidHttpsUrl(value) {
+  if (typeof value !== "string") return false;
+  const trimmed = value.trim();
+  if (!trimmed || /\s/.test(trimmed)) return false;
+  try {
+    const parsed = new URL(trimmed);
+    return (
+      parsed.protocol === "https:" &&
+      Boolean(parsed.hostname) &&
+      !parsed.username &&
+      !parsed.password
+    );
+  } catch {
+    return false;
+  }
+}
+
+/**
  * Picks the best-matching photo URL for a reality or universe.
  *
  * @param {object} target - Reality or universe object
@@ -377,8 +399,8 @@ function scorePhotoEntry(entry, primaryText, secondaryText, category, usedUrls) 
  */
 export function resolveSubjectImage(target = {}, context = {}, usedUrls = null) {
   // If an explicit valid https image URL is already present, keep it
-  if (typeof target.image === "string" && /^https?:\/\//i.test(target.image)) {
-    return target.image;
+  if (isValidHttpsUrl(target.image)) {
+    return target.image.trim();
   }
 
   const primaryText = normalizeText([

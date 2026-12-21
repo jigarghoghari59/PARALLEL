@@ -80,10 +80,10 @@ export default function Settings() {
 
   // Edit Profile form state
   const [editForm, setEditForm] = useState({
-    name: profile.name || "Jigar Ghoghari",
-    email: profile.email || "jigar@example.com",
+    name: profile.name || "",
+    email: profile.email || "",
     role: profile.role || "Explorer",
-    bio: profile.bio || "Chrononaut mapping counterfactual life trajectories across divergent causal graphs.",
+    bio: profile.bio || "",
     avatar: profile.avatar || "",
   });
   const [isDirty, setIsDirty] = useState(false);
@@ -111,7 +111,7 @@ export default function Settings() {
   // Compute live statistics
   const universesCount = universes?.length || 0;
   const totalBranchesCount = useMemo(() => {
-    if (!universes || universes.length === 0) return 24;
+    if (!universes || universes.length === 0) return 0;
     return universes.reduce((acc, u) => {
       const realityCount = u.realities?.length || 0;
       const eventCount =
@@ -160,10 +160,10 @@ export default function Settings() {
   // Discard profile edits
   const handleDiscardProfile = () => {
     setEditForm({
-      name: profile.name || "Jigar Ghoghari",
-      email: profile.email || "jigar@example.com",
+      name: profile.name || "",
+      email: profile.email || "",
       role: profile.role || "Explorer",
-      bio: profile.bio || "Chrononaut mapping counterfactual life trajectories across divergent causal graphs.",
+      bio: profile.bio || "",
       avatar: profile.avatar || "",
     });
     setIsDirty(false);
@@ -194,7 +194,7 @@ export default function Settings() {
   const handleRemoveAvatar = () => {
     setEditForm((prev) => ({
       ...prev,
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85",
+      avatar: "",
     }));
     setIsDirty(true);
   };
@@ -251,32 +251,37 @@ export default function Settings() {
           {/* User Account Capsule */}
           <div className="bg-card border border-rule rounded-card p-4">
             <div className="flex items-center gap-3">
-              <div className="relative w-12 h-12 rounded-full border border-rule overflow-hidden bg-paper-3 shrink-0">
-                <img
-                  src={
-                    profile.avatar ||
-                    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85"
-                  }
-                  alt={profile.name}
-                  className="w-full h-full object-cover"
-                />
+              <div className="relative w-12 h-12 rounded-full border border-rule overflow-hidden bg-paper-3 shrink-0 flex items-center justify-center">
+                {profile.avatar ? (
+                  <img
+                    src={profile.avatar}
+                    alt={profile.name || "Explorer"}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <User size={20} className="text-muted" aria-hidden="true" />
+                )}
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 font-bold text-sm text-ink truncate">
-                  <span className="truncate">{profile.name}</span>
+                  <span className="truncate">{profile.name || "Anonymous Explorer"}</span>
                   <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
                 </div>
-                <div className="text-[11px] text-muted truncate">
-                  {profile.email}
-                </div>
+                {profile.email && (
+                  <div className="text-[11px] text-muted truncate">
+                    {profile.email}
+                  </div>
+                )}
                 <div className="mt-1 flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface border border-rule text-xs font-medium text-accent">
                     {profile.role || "Explorer"}
                   </span>
-                  <span className="text-xs text-muted">
-                    Joined {profile.joined || "Oct 2025"}
-                  </span>
+                  {profile.joined && (
+                    <span className="text-xs text-muted">
+                      Joined {profile.joined}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -334,18 +339,18 @@ export default function Settings() {
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted font-medium">Repository footprint</span>
               <span className="text-ink font-semibold tabular-nums">
-                {storageUsage.formatted || "12.5 MB"}
+                {storageUsage.formatted || "0 B"}
               </span>
             </div>
             <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
               <div
                 className="h-full bg-accent rounded-full"
-                style={{ width: "28%" }}
+                style={{ width: `${storageUsage.percent ?? 0}%` }}
               />
             </div>
             <div className="flex items-center justify-between text-xs text-muted pt-1">
               <span>Local storage</span>
-              <span className="text-accent font-medium">Active</span>
+              <span className="text-accent font-medium">{storageUsage.percent ?? 0}% of ~5 MB</span>
             </div>
           </div>
         </aside>
@@ -370,16 +375,16 @@ export default function Settings() {
 
               {/* Avatar Uploader Row */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pb-5 border-b border-rule">
-                <div className="relative w-16 h-16 rounded-full overflow-hidden bg-paper-3 border border-rule shrink-0">
-                  <img
-                    src={
-                      editForm.avatar ||
-                      profile.avatar ||
-                      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85"
-                    }
-                    alt="Avatar Preview"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="relative w-16 h-16 rounded-full overflow-hidden bg-paper-3 border border-rule shrink-0 flex items-center justify-center">
+                  {editForm.avatar || profile.avatar ? (
+                    <img
+                      src={editForm.avatar || profile.avatar}
+                      alt="Avatar Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User size={24} className="text-muted" aria-hidden="true" />
+                  )}
                 </div>
 
                 <div className="space-y-1.5 flex-1">
@@ -434,7 +439,7 @@ export default function Settings() {
                         setIsDirty(true);
                       }}
                       className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 text-xs text-ink outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
-                      placeholder="e.g. Jigar Ghoghari"
+                      placeholder="Your name"
                     />
                   </div>
 
@@ -829,7 +834,7 @@ export default function Settings() {
                     <Database size={14} aria-hidden="true" />
                   </div>
                   <div className="text-2xl font-black text-ink tabular-nums">
-                    {storageUsage.formatted || "12.5 MB"}
+                    {storageUsage.formatted || "0 B"}
                   </div>
                   <div className="text-xs font-medium text-muted mt-0.5">
                     Cache consumed
@@ -844,12 +849,14 @@ export default function Settings() {
               <div className="py-3 border-t border-rule space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-ink">Client storage quota usage</span>
-                  <span className="text-accent font-semibold">Optimal</span>
+                  <span className="text-accent font-semibold tabular-nums">
+                    {storageUsage.percent ?? 0}% used
+                  </span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-paper-3 overflow-hidden">
                   <div
                     className="h-full bg-accent rounded-full"
-                    style={{ width: "24%" }}
+                    style={{ width: `${storageUsage.percent ?? 0}%` }}
                   />
                 </div>
                 <p className="text-xs text-muted leading-relaxed">

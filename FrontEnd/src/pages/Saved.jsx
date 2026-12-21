@@ -1,5 +1,5 @@
 // src/pages/Saved.jsx
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import { Link, useNavigate, useLocation } from "react-router-dom";
 import {
   Database,
@@ -51,15 +51,37 @@ export default function Saved() {
   const [currentPage, setCurrentPage] = useState(1);
   const pageSize = 6;
 
-  // Delete modal state
+  // Delete modal & per-card actions menu state
   const [universeToDelete, setUniverseToDelete] = useState(null);
+  const [openMenuId, setOpenMenuId] = useState(null);
+
+  // Sync default filter when switching between /saved and /archive
+  useEffect(() => {
+    setSelectedFilter(isArchivePage ? "bookmarked" : "all");
+    setCurrentPage(1);
+    setOpenMenuId(null);
+  }, [isArchivePage]);
+
+  // Close actions menu on outside click or Escape
+  useEffect(() => {
+    if (!openMenuId) return;
+    const handleOutside = () => setOpenMenuId(null);
+    const handleKey = (e) => {
+      if (e.key === "Escape") setOpenMenuId(null);
+    };
+    window.addEventListener("click", handleOutside);
+    window.addEventListener("keydown", handleKey);
+    return () => {
+      window.removeEventListener("click", handleOutside);
+      window.removeEventListener("keydown", handleKey);
+    };
+  }, [openMenuId]);
 
   // Filter universes
   const filteredUniverses = useMemo(() => {
     let list = universes || [];
 
-    // Filter by archive/bookmark if on /archive or filter selected
-    if (isArchivePage || selectedFilter === "bookmarked") {
+    if (selectedFilter === "bookmarked") {
       list = list.filter((u) => u.bookmarked);
     } else if (selectedFilter === "original") {
       list = list.filter((u) => u.status === "original" || !u.status);
@@ -308,13 +330,84 @@ export default function Saved() {
                             </span>
                           )}
 
-                          <button
-                            aria-label="More actions"
-                            onClick={() => navigate(`/explore/${uni.id}`)}
-                            className="w-6 h-6 rounded-full bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
-                          >
-                            <MoreHorizontal size={13} aria-hidden="true" />
-                          </button>
+                          <div className="relative" onClick={(e) => e.stopPropagation()}>
+                            <button
+                              type="button"
+                              aria-label="More actions"
+                              aria-haspopup="menu"
+                              aria-expanded={openMenuId === uni.id}
+                              onClick={() =>
+                                setOpenMenuId((curr) => (curr === uni.id ? null : uni.id))
+                              }
+                              className="w-6 h-6 rounded-full bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                            >
+                              <MoreHorizontal size={13} aria-hidden="true" />
+                            </button>
+
+                            {openMenuId === uni.id && (
+                              <div
+                                role="menu"
+                                className="absolute right-0 top-7 w-40 bg-card border border-rule rounded-card shadow-2xl p-1 z-40 space-y-0.5"
+                              >
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    navigate(`/explore/${uni.id}`);
+                                  }}
+                                  className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-ink hover:bg-surface flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Play size={12} className="text-accent" aria-hidden="true" />
+                                  <span>Explore</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    const relA = uni.realities?.[0]?.id;
+                                    const relB = uni.realities?.[1]?.id;
+                                    const targetUrl =
+                                      relA && relB
+                                        ? `/compare?universe=${uni.id}&a=${relA}&b=${relB}`
+                                        : relA
+                                        ? `/compare?universe=${uni.id}&a=${relA}`
+                                        : `/compare?universe=${uni.id}`;
+                                    navigate(targetUrl);
+                                  }}
+                                  className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-ink hover:bg-surface flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Scale size={12} className="text-muted" aria-hidden="true" />
+                                  <span>Compare</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    toggleBookmark(uni.id);
+                                  }}
+                                  className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-ink hover:bg-surface flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Bookmark size={12} className={uni.bookmarked ? "fill-accent text-accent" : "text-muted"} aria-hidden="true" />
+                                  <span>{uni.bookmarked ? "Remove bookmark" : "Bookmark"}</span>
+                                </button>
+                                <button
+                                  type="button"
+                                  role="menuitem"
+                                  onClick={() => {
+                                    setOpenMenuId(null);
+                                    setUniverseToDelete(uni);
+                                  }}
+                                  className="w-full text-left px-2.5 py-1.5 rounded-lg text-xs text-ink hover:bg-surface flex items-center gap-2 cursor-pointer"
+                                >
+                                  <Trash2 size={12} className="text-muted" aria-hidden="true" />
+                                  <span>Delete</span>
+                                </button>
+                              </div>
+                            )}
+                          </div>
                         </div>
 
                         {/* Title */}

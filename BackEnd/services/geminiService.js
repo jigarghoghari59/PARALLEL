@@ -1,6 +1,8 @@
 // server/services/geminiService.js
 import { GoogleGenAI } from "@google/genai";
 
+export const DEFAULT_GEMINI_MODEL = "gemini-3.5-flash-lite";
+
 export class AiError extends Error {
   constructor(code, message, statusCode = 500) {
     super(message);
@@ -66,7 +68,7 @@ function isCapacityOrAvailabilityError(err) {
 }
 
 /**
- * Calls Gemini with automatic multi-model fallback and 1x retry on malformed JSON or validation failure.
+ * Calls the configured Gemini model with 1x retry on malformed JSON or validation failure.
  *
  * @param {string} prompt
  * @param {string} systemInstruction
@@ -75,7 +77,7 @@ function isCapacityOrAvailabilityError(err) {
  */
 export async function generateJson(prompt, systemInstruction = "", schema = null) {
   const apiKey = process.env.GEMINI_API_KEY;
-  const preferredModel = process.env.GEMINI_MODEL || "gemini-3.5-flash-lite";
+  const preferredModel = process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL;
 
   // Check API key availability
   if (process.env.MOCK_AI === "true") {
@@ -103,14 +105,8 @@ export async function generateJson(prompt, systemInstruction = "", schema = null
     throw new AiError("AI_UNAVAILABLE", `Failed to initialize Gemini client: ${err.message}`, 503);
   }
 
-  // Model fallback chain: try configured model, then fast, verified active lite models
-  const candidateModels = Array.from(
-    new Set([
-      preferredModel,
-      "gemini-3.5-flash-lite",
-      "gemini-3.1-flash-lite",
-    ].filter(Boolean))
-  );
+  // Use only the configured (or verified default) model for consistent behavior
+  const candidateModels = [preferredModel];
 
   let lastError = null;
 
@@ -178,10 +174,23 @@ export async function generateJson(prompt, systemInstruction = "", schema = null
 }
 
 async function callGeminiModel(ai, model, contents, systemInstruction) {
-  const TIMEOUT_MS = 20_000;
+  const configuredTimeout = parseInt(process.env.GEMINI_TIMEOUT_MS, 10);
+  // Benchmarked gemini-3.5-flash-lite at ~9.4s for 2 realities; 35s covers 3-4 realities and jitter
+  const TIMEOUT_MS =
+    Number.isFinite(configuredTimeout) && configuredTimeout >= 5_000
+      ? configuredTimeout
+      : 35_000;
+  const timeoutSeconds = Math.round(TIMEOUT_MS / 1000);
   const timeoutPromise = new Promise((_, reject) =>
     setTimeout(
-      () => reject(new AiError("AI_UNAVAILABLE", "Gemini request timed out after 20 seconds", 504)),
+      () =>
+        reject(
+          new AiError(
+            "AI_UNAVAILABLE",
+            `Gemini request timed out after ${timeoutSeconds} seconds`,
+            504
+          )
+        ),
       TIMEOUT_MS
     )
   );

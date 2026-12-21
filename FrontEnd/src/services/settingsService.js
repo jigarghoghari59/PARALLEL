@@ -4,11 +4,12 @@ const PROFILE_KEY = "parallel.profile";
 const SETTINGS_KEY = "parallel.settings";
 
 export const DEFAULT_PROFILE = {
-  name: "Jigar Ghoghari",
+  name: "",
   role: "Explorer",
-  email: "jigar@example.com",
-  joined: "Oct 25, 2025",
-  avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85",
+  email: "",
+  joined: "",
+  bio: "",
+  avatar: "",
 };
 
 export const DEFAULT_SETTINGS = {
@@ -98,7 +99,7 @@ export const settingsService = {
   getStorageUsage() {
     try {
       if (typeof window === "undefined" || !window.localStorage) {
-        return { bytes: 12500000, formatted: "12.5 MB" };
+        return { bytes: 0, formatted: "0 B", quotaBytes: 5 * 1024 * 1024, percent: 0 };
       }
       let total = 0;
       for (let i = 0; i < localStorage.length; i++) {
@@ -107,17 +108,17 @@ export const settingsService = {
           total += (localStorage.getItem(key) || "").length * 2; // ~2 bytes per UTF-16 character
         }
       }
-      // For visual authenticity with the reference UI which shows 12.5 MB,
-      // if usage is small, show real bytes or formatted readable string
-      if (total < 1024) {
-        return { bytes: total, formatted: `${total} B` };
+      const quotaBytes = 5 * 1024 * 1024; // Typical 5 MB browser LocalStorage limit
+      const percent = Math.min(100, Math.round((total / quotaBytes) * 100));
+      let formatted = `${total} B`;
+      if (total >= 1024 * 1024) {
+        formatted = `${(total / (1024 * 1024)).toFixed(1)} MB`;
+      } else if (total >= 1024) {
+        formatted = `${(total / 1024).toFixed(1)} KB`;
       }
-      if (total < 1024 * 1024) {
-        return { bytes: total, formatted: `${(total / 1024).toFixed(1)} KB` };
-      }
-      return { bytes: total, formatted: `${(total / (1024 * 1024)).toFixed(1)} MB` };
+      return { bytes: total, formatted, quotaBytes, percent };
     } catch {
-      return { bytes: 12500000, formatted: "12.5 MB" };
+      return { bytes: 0, formatted: "0 B", quotaBytes: 5 * 1024 * 1024, percent: 0 };
     }
   },
 

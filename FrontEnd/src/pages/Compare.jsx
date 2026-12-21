@@ -15,6 +15,7 @@ import {
   BarChart3,
   ArrowRight,
   Check,
+  RefreshCw,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -65,35 +66,30 @@ export default function Compare() {
   const queryRealityB = searchParams.get("b");
   const queryRealityC = searchParams.get("c");
 
-  // Determine active universe
+  // Determine active universe (never silently fall back when an explicit universe ID is invalid)
   const currentUniverse = useMemo(() => {
     if (queryUniverseId) {
-      const found = universes.find((u) => u.id === queryUniverseId);
-      if (found) return found;
+      return universes.find((u) => u.id === queryUniverseId) || null;
     }
-    return (
-      universes.find((u) => u.id === "uni-computer-eng-01") ||
-      universes[0] ||
-      null
-    );
+    return universes[0] || null;
   }, [universes, queryUniverseId]);
 
-  // Determine realities to compare
+  const isInvalidUniverseId = Boolean(queryUniverseId) && universes.length > 0 && !currentUniverse;
+
+  // Determine realities to compare (never silently swap realities when explicit IDs don't resolve)
   const comparedRealities = useMemo(() => {
     if (!currentUniverse || !currentUniverse.realities?.length) return [];
 
-    if (queryRealityA && queryRealityB) {
-      const rA = currentUniverse.realities.find((r) => r.id === queryRealityA);
-      const rB = currentUniverse.realities.find((r) => r.id === queryRealityB);
-      const rC = queryRealityC
-        ? currentUniverse.realities.find((r) => r.id === queryRealityC)
-        : null;
-      if (rA && rB) {
-        return rC ? [rA, rB, rC] : [rA, rB];
-      }
+    if (queryRealityA || queryRealityB || queryRealityC) {
+      const ids = [queryRealityA, queryRealityB, queryRealityC].filter(Boolean);
+      const resolved = ids
+        .map((id) => currentUniverse.realities.find((r) => r.id === id))
+        .filter(Boolean);
+      if (resolved.length !== ids.length) return [];
+      return resolved;
     }
 
-    // Default to first two realities of the universe
+    // Default to first two realities of the universe when no explicit query IDs are passed
     return currentUniverse.realities.slice(0, 2);
   }, [currentUniverse, queryRealityA, queryRealityB, queryRealityC]);
 
@@ -109,11 +105,18 @@ export default function Compare() {
 
   // Fetch or retrieve cached comparison
   const fetchComparison = useCallback(async () => {
-    if (!currentUniverse || comparedRealities.length < 2) return;
+    if (!currentUniverse || comparedRealities.length < 2) {
+      setComparisonData(null);
+      setError(null);
+      setLoading(false);
+      return;
+    }
 
     const cached = getComparison(currentUniverse.id, comparedIds);
     if (cached) {
       setComparisonData(cached);
+      setError(null);
+      setLoading(false);
       return;
     }
 
@@ -139,9 +142,7 @@ export default function Compare() {
         realities: res.realities || [],
         takeaways: res.takeaways || [],
         finalSummary: res.finalSummary || "",
-        quickInsights:
-          res.quickInsights ||
-          "Both paths lead to distinct careers with unique compounding advantages.",
+        quickInsights: res.quickInsights || "",
       };
 
       saveComparison(currentUniverse.id, comparedIds, dataToSave);
@@ -149,27 +150,11 @@ export default function Compare() {
       setLoading(false);
     } catch (err) {
       console.error("[Compare] API error:", err);
-      // Fallback illustrative scores
-      const fallbackScores = {
-        realities: comparedRealities.map((r, idx) => ({
-          id: r.id,
-          scores: {
-            careerGrowth: idx === 0 ? 9.5 : 9.0,
-            incomePotential: idx === 0 ? 9.2 : 8.8,
-            workLifeBalance: idx === 0 ? 7.8 : 8.5,
-            innovationImpact: idx === 0 ? 9.0 : 9.5,
-          },
-          summary: r.summary || "",
-        })),
-        takeaways: [
-          "Choose what excites you more, software architectures or physical engineering systems.",
-        ],
-        finalSummary:
-          "Both realities present viable trajectories. The optimal path depends on your target domain and preferred pace.",
-        quickInsights:
-          "Both paths lead to distinct careers with unique compounding advantages.",
-      };
-      setComparisonData(fallbackScores);
+      setComparisonData(null);
+      setError(
+        err?.message ||
+          "Unable to load comparison analysis. Please check your connection and retry."
+      );
       setLoading(false);
     }
   }, [currentUniverse, comparedRealities, comparedIds, getComparison, saveComparison]);
@@ -214,36 +199,23 @@ export default function Compare() {
     setNewComparisonModalOpen(false);
   };
 
-  // Build chart dataset from comparison data
+  // Build chart dataset strictly from real AI comparison data
   const chartData = useMemo(() => {
+    if (!comparisonData?.realities?.length || comparedRealities.length < 2) {
+      return [];
+    }
+
     const rA = comparedRealities[0];
     const rB = comparedRealities[1];
     const rC = comparedRealities[2] || null;
 
-    const scoresA =
-      comparisonData?.realities?.find((r) => r.id === rA?.id)?.scores || {
-        careerGrowth: 9.5,
-        incomePotential: 9.2,
-        workLifeBalance: 7.8,
-        innovationImpact: 9.0,
-      };
-
-    const scoresB =
-      comparisonData?.realities?.find((r) => r.id === rB?.id)?.scores || {
-        careerGrowth: 9.0,
-        incomePotential: 8.8,
-        workLifeBalance: 8.5,
-        innovationImpact: 9.5,
-      };
-
+    const scoresA = comparisonData.realities.find((r) => r.id === rA?.id)?.scores || null;
+    const scoresB = comparisonData.realities.find((r) => r.id === rB?.id)?.scores || null;
     const scoresC = rC
-      ? comparisonData?.realities?.find((r) => r.id === rC.id)?.scores || {
-          careerGrowth: 8.5,
-          incomePotential: 9.0,
-          workLifeBalance: 8.0,
-          innovationImpact: 8.8,
-        }
+      ? comparisonData.realities.find((r) => r.id === rC.id)?.scores || null
       : null;
+
+    if (!scoresA || !scoresB) return [];
 
     const categories = [
       { key: "careerGrowth", label: "Career Growth" },
@@ -253,8 +225,8 @@ export default function Compare() {
     ];
 
     return categories.map((cat) => {
-      const valA = Math.round(Number(scoresA[cat.key] || 8) * 10);
-      const valB = Math.round(Number(scoresB[cat.key] || 8) * 10);
+      const valA = Math.round(Number(scoresA[cat.key] ?? 0) * 10);
+      const valB = Math.round(Number(scoresB[cat.key] ?? 0) * 10);
       const item = {
         category: cat.label,
         realityA: valA,
@@ -263,7 +235,7 @@ export default function Compare() {
         realityBLabel: `${valB}%`,
       };
       if (rC && scoresC) {
-        const valC = Math.round(Number(scoresC[cat.key] || 8) * 10);
+        const valC = Math.round(Number(scoresC[cat.key] ?? 0) * 10);
         item.realityC = valC;
         item.realityCLabel = `${valC}%`;
       }
@@ -271,21 +243,33 @@ export default function Compare() {
     });
   }, [comparedRealities, comparisonData]);
 
+  // Average scores derived from real comparison data for Quick Insights bars
+  const quickMetrics = useMemo(() => {
+    if (!comparisonData?.realities?.length) return [];
+    const metricDefs = [
+      { key: "careerGrowth", label: "Career Growth" },
+      { key: "workLifeBalance", label: "Work-Life Balance" },
+      { key: "innovationImpact", label: "Innovation Impact" },
+    ];
+    return metricDefs
+      .map((def) => {
+        const vals = comparisonData.realities
+          .map((r) => Number(r?.scores?.[def.key]))
+          .filter((v) => Number.isFinite(v) && v >= 0);
+        if (vals.length === 0) return null;
+        const avgPct = Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10);
+        return { label: def.label, value: Math.min(100, Math.max(0, avgPct)) };
+      })
+      .filter(Boolean);
+  }, [comparisonData]);
+
   // Reality A & Reality B objects
   const realityA = comparedRealities[0];
   const realityB = comparedRealities[1];
 
-  const quickInsightsText =
-    comparisonData?.quickInsights ||
-    "Both paths lead to distinct careers with unique compounding advantages.";
-
-  const keyTakeawayText =
-    comparisonData?.takeaways?.[0] ||
-    "Choose what excites you more, software architectures or physical engineering systems.";
-
-  const finalVerdictText =
-    comparisonData?.finalSummary ||
-    "Both realities present viable trajectories. The optimal path depends on your target domain and preferred pace.";
+  const quickInsightsText = comparisonData?.quickInsights || "";
+  const keyTakeawayText = comparisonData?.takeaways?.[0] || "";
+  const finalVerdictText = comparisonData?.finalSummary || "";
 
   const isPresetActive = (preset) => {
     if (!currentUniverse) return false;
@@ -312,6 +296,40 @@ export default function Compare() {
         </p>
       </div>
 
+      {!currentUniverse ? (
+        <div className="bg-card border border-rule rounded-card p-10 text-center max-w-lg mx-auto my-8 space-y-3">
+          <div className="w-11 h-11 rounded-full bg-surface border border-rule flex items-center justify-center text-accent mx-auto">
+            <Compass size={20} aria-hidden="true" />
+          </div>
+          <h2 className="text-lg font-bold text-ink">
+            {isInvalidUniverseId
+              ? "Universe not found"
+              : "Your parallel journey hasn't started yet."}
+          </h2>
+          <p className="text-xs text-muted leading-relaxed">
+            {isInvalidUniverseId
+              ? `No saved universe matches ID "${queryUniverseId}". It may have been deleted or the link is invalid.`
+              : "Create your first universe to compare alternate realities side by side."}
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-2.5 mt-2">
+            {isInvalidUniverseId && (
+              <button
+                onClick={() => navigate("/compare")}
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface border border-rule hover:border-accent/40 text-ink font-semibold text-xs transition-colors cursor-pointer"
+              >
+                <span>Back to compare</span>
+              </button>
+            )}
+            <button
+              onClick={() => navigate("/create")}
+              className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            >
+              <span>{isInvalidUniverseId ? "Create a universe" : "Create your first universe"}</span>
+              <ArrowRight size={13} aria-hidden="true" />
+            </button>
+          </div>
+        </div>
+      ) : (
       <div>
         {/* TOP LEVEL GRID (Left Sidebar 3 Cols, Right Content 9 Cols) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
@@ -407,16 +425,13 @@ export default function Compare() {
                           {realityA.name}
                         </h2>
                         <p className="text-xs text-muted font-medium mt-0.5">
-                          {realityA.career || "Software Developer"}
+                          {realityA.career || "Not specified"}
                         </p>
 
                         {/* Banner Image */}
                         <div className="relative w-full h-32 rounded-lg overflow-hidden bg-paper-3 border border-rule my-3">
                           <img
-                            src={
-                              realityA.image ||
-                              "https://images.unsplash.com/photo-1555066931-4365d14bab8c?auto=format&fit=crop&w=800&q=85"
-                            }
+                            src={realityA.image || getSubjectImage(realityA, currentUniverse)}
                             alt={realityA.name}
                             className="w-full h-full object-cover opacity-80"
                           />
@@ -430,7 +445,7 @@ export default function Compare() {
                               <span className="text-xs text-muted">Career</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {realityA.career || "Software Development"}
+                              {realityA.career || "—"}
                             </span>
                           </div>
 
@@ -440,9 +455,9 @@ export default function Compare() {
                               <span className="text-xs text-muted">Skills</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {Array.isArray(realityA.skills)
+                              {Array.isArray(realityA.skills) && realityA.skills.length > 0
                                 ? realityA.skills.slice(0, 3).join(", ")
-                                : "Programming, System Design"}
+                                : "—"}
                             </span>
                           </div>
 
@@ -452,7 +467,7 @@ export default function Compare() {
                               <span className="text-xs text-muted">Industry</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {realityA.industry || "Tech & Product"}
+                              {realityA.industry || "—"}
                             </span>
                           </div>
 
@@ -462,9 +477,9 @@ export default function Compare() {
                               <span className="text-xs text-muted">Opportunities</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {Array.isArray(realityA.opportunities)
+                              {Array.isArray(realityA.opportunities) && realityA.opportunities.length > 0
                                 ? realityA.opportunities.slice(0, 2).join(", ")
-                                : "FAANG, Startups"}
+                                : "—"}
                             </span>
                           </div>
 
@@ -474,9 +489,9 @@ export default function Compare() {
                               <span className="text-xs text-muted">Challenges</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {Array.isArray(realityA.challenges)
+                              {Array.isArray(realityA.challenges) && realityA.challenges.length > 0
                                 ? realityA.challenges.slice(0, 1).join(", ")
-                                : "High Competition"}
+                                : "—"}
                             </span>
                           </div>
 
@@ -486,7 +501,7 @@ export default function Compare() {
                               <span className="text-xs text-muted">Outcome</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {realityA.outcome || "Successful Tech Career"}
+                              {realityA.outcome || "—"}
                             </span>
                           </div>
                         </div>
@@ -514,16 +529,13 @@ export default function Compare() {
                           {realityB.name}
                         </h2>
                         <p className="text-xs text-muted font-medium mt-0.5">
-                          {realityB.career || "Robotics Engineer"}
+                          {realityB.career || "Not specified"}
                         </p>
 
                         {/* Banner Image */}
                         <div className="relative w-full h-32 rounded-lg overflow-hidden bg-paper-3 border border-rule my-3">
                           <img
-                            src={
-                              realityB.image ||
-                              "https://images.unsplash.com/photo-1581092160607-ee22621dd758?auto=format&fit=crop&w=800&q=85"
-                            }
+                            src={realityB.image || getSubjectImage(realityB, currentUniverse)}
                             alt={realityB.name}
                             className="w-full h-full object-cover opacity-80"
                           />
@@ -537,7 +549,7 @@ export default function Compare() {
                               <span className="text-xs text-muted">Career</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {realityB.career || "Robotics & Automation"}
+                              {realityB.career || "—"}
                             </span>
                           </div>
 
@@ -547,9 +559,9 @@ export default function Compare() {
                               <span className="text-xs text-muted">Skills</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {Array.isArray(realityB.skills)
+                              {Array.isArray(realityB.skills) && realityB.skills.length > 0
                                 ? realityB.skills.slice(0, 3).join(", ")
-                                : "Mechanical Design, AI"}
+                                : "—"}
                             </span>
                           </div>
 
@@ -559,7 +571,7 @@ export default function Compare() {
                               <span className="text-xs text-muted">Industry</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {realityB.industry || "Automotive, Robotics"}
+                              {realityB.industry || "—"}
                             </span>
                           </div>
 
@@ -569,9 +581,9 @@ export default function Compare() {
                               <span className="text-xs text-muted">Opportunities</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {Array.isArray(realityB.opportunities)
+                              {Array.isArray(realityB.opportunities) && realityB.opportunities.length > 0
                                 ? realityB.opportunities.slice(0, 2).join(", ")
-                                : "R&D, Innovation"}
+                                : "—"}
                             </span>
                           </div>
 
@@ -581,9 +593,9 @@ export default function Compare() {
                               <span className="text-xs text-muted">Challenges</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {Array.isArray(realityB.challenges)
+                              {Array.isArray(realityB.challenges) && realityB.challenges.length > 0
                                 ? realityB.challenges.slice(0, 1).join(", ")
-                                : "Technical Complexity"}
+                                : "—"}
                             </span>
                           </div>
 
@@ -593,7 +605,7 @@ export default function Compare() {
                               <span className="text-xs text-muted">Outcome</span>
                             </div>
                             <span className="text-xs font-medium text-ink truncate max-w-[150px]">
-                              {realityB.outcome || "Leader in Robotics Field"}
+                              {realityB.outcome || "—"}
                             </span>
                           </div>
                         </div>
@@ -613,68 +625,72 @@ export default function Compare() {
                   </div>
 
                   {/* Summary Text */}
-                  <p className="text-xs text-muted leading-relaxed">
-                    {quickInsightsText}
-                  </p>
-
-                  {/* Metric Progress Bars */}
-                  <div className="space-y-3 mt-4">
-                    {/* Career Growth */}
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-medium mb-1">
-                        <span className="text-ink">Career Growth</span>
-                        <span className="text-muted tabular-nums">92%</span>
-                      </div>
-                      <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-accent h-full rounded-full"
-                          style={{ width: "92%" }}
-                        />
-                      </div>
+                  {loading ? (
+                    <div className="flex items-center gap-2 text-xs text-muted py-4">
+                      <RefreshCw size={13} className="text-accent motion-safe:animate-spin" aria-hidden="true" />
+                      <span>Fetching comparison insights…</span>
                     </div>
-
-                    {/* Work-Life Balance */}
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-medium mb-1">
-                        <span className="text-ink">Work-Life Balance</span>
-                        <span className="text-muted tabular-nums">78%</span>
-                      </div>
-                      <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-accent h-full rounded-full"
-                          style={{ width: "78%" }}
-                        />
-                      </div>
+                  ) : error ? (
+                    <div className="py-3 space-y-2.5">
+                      <p className="text-xs text-muted leading-relaxed">{error}</p>
+                      <button
+                        type="button"
+                        onClick={fetchComparison}
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink cursor-pointer"
+                      >
+                        <RefreshCw size={12} className="text-accent" aria-hidden="true" />
+                        <span>Retry</span>
+                      </button>
                     </div>
+                  ) : quickMetrics.length > 0 ? (
+                    <>
+                      {quickInsightsText && (
+                        <p className="text-xs text-muted leading-relaxed">
+                          {quickInsightsText}
+                        </p>
+                      )}
 
-                    {/* Innovation Impact */}
-                    <div>
-                      <div className="flex items-center justify-between text-xs font-medium mb-1">
-                        <span className="text-ink">Innovation Impact</span>
-                        <span className="text-muted tabular-nums">95%</span>
+                      {/* Metric Progress Bars derived from real comparison scores */}
+                      <div className="space-y-3 mt-4">
+                        {quickMetrics.map((metric) => (
+                          <div key={metric.label}>
+                            <div className="flex items-center justify-between text-xs font-medium mb-1">
+                              <span className="text-ink">{metric.label}</span>
+                              <span className="text-muted tabular-nums">{metric.value}%</span>
+                            </div>
+                            <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
+                              <div
+                                className="bg-accent h-full rounded-full"
+                                style={{ width: `${metric.value}%` }}
+                              />
+                            </div>
+                          </div>
+                        ))}
                       </div>
-                      <div className="w-full bg-surface h-1.5 rounded-full overflow-hidden">
-                        <div
-                          className="bg-accent h-full rounded-full"
-                          style={{ width: "95%" }}
-                        />
-                      </div>
-                    </div>
-                  </div>
+                    </>
+                  ) : (
+                    <p className="text-xs text-muted leading-relaxed">
+                      {comparedRealities.length < 2
+                        ? "Select or branch at least two realities to generate comparison insights."
+                        : "No comparison insights available yet."}
+                    </p>
+                  )}
                 </div>
 
                 {/* Bottom Inset: Key Takeaway */}
-                <div className="border-t border-rule pt-3 flex items-start gap-2.5">
-                  <div className="text-accent shrink-0 mt-0.5">
-                    <Lightbulb size={14} aria-hidden="true" />
+                {keyTakeawayText && !loading && !error && (
+                  <div className="border-t border-rule pt-3 flex items-start gap-2.5">
+                    <div className="text-accent shrink-0 mt-0.5">
+                      <Lightbulb size={14} aria-hidden="true" />
+                    </div>
+                    <div>
+                      <h5 className="text-xs font-semibold text-ink">Key takeaway</h5>
+                      <p className="text-xs text-muted mt-0.5 leading-relaxed">
+                        {keyTakeawayText}
+                      </p>
+                    </div>
                   </div>
-                  <div>
-                    <h5 className="text-xs font-semibold text-ink">Key takeaway</h5>
-                    <p className="text-xs text-muted mt-0.5 leading-relaxed">
-                      {keyTakeawayText}
-                    </p>
-                  </div>
-                </div>
+                )}
               </div>
             </div>
 
@@ -710,74 +726,103 @@ export default function Compare() {
 
                 {/* Grouped Bar Chart */}
                 <div className="w-full h-52 sm:h-56">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={chartData}
-                      margin={{ top: 20, right: 10, left: -20, bottom: 5 }}
-                      barGap={6}
-                    >
-                      <CartesianGrid
-                        stroke="var(--color-rule)"
-                        strokeOpacity={0.3}
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="category"
-                        tick={{ fill: "var(--color-muted)", fontSize: 10, fontWeight: 500 }}
-                        axisLine={{ stroke: "var(--color-rule)" }}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        domain={[0, 100]}
-                        ticks={[0, 25, 50, 75, 100]}
-                        tick={{ fill: "var(--color-muted)", fontSize: 10 }}
-                        axisLine={false}
-                        tickLine={false}
-                        tickFormatter={(v) => `${v}%`}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "var(--color-card)",
-                          borderColor: "var(--color-rule)",
-                          borderRadius: "8px",
-                          fontSize: "11px",
-                          color: "var(--color-ink)",
-                        }}
-                        formatter={(val) => [`${val}%`, ""]}
-                      />
-                      {/* Reality A Bar: Sage */}
-                      <Bar
-                        dataKey="realityA"
-                        fill="var(--color-accent)"
-                        radius={[4, 4, 0, 0]}
-                        name="Reality A"
+                  {loading ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-2 text-xs text-muted">
+                      <RefreshCw size={18} className="text-accent motion-safe:animate-spin" aria-hidden="true" />
+                      <span>Fetching comparison scores…</span>
+                    </div>
+                  ) : error ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-3 text-center px-4">
+                      <AlertTriangle size={20} className="text-accent" aria-hidden="true" />
+                      <p className="text-xs text-muted max-w-sm">{error}</p>
+                      <button
+                        type="button"
+                        onClick={fetchComparison}
+                        className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink cursor-pointer"
                       >
-                        <LabelList
-                          dataKey="realityALabel"
-                          position="top"
-                          fill="var(--color-ink)"
-                          fontSize={10}
-                          fontWeight={500}
+                        <RefreshCw size={12} className="text-accent" aria-hidden="true" />
+                        <span>Retry comparison</span>
+                      </button>
+                    </div>
+                  ) : chartData.length === 0 ? (
+                    <div className="w-full h-full flex flex-col items-center justify-center text-center px-4 gap-2">
+                      <BarChart3 size={20} className="text-muted" aria-hidden="true" />
+                      <p className="text-xs text-muted max-w-sm">
+                        {comparedRealities.length < 2
+                          ? "Add or branch a second reality to view side-by-side comparison scores."
+                          : "No comparison scores generated yet."}
+                      </p>
+                    </div>
+                  ) : (
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart
+                        data={chartData}
+                        margin={{ top: 20, right: 10, left: -20, bottom: 5 }}
+                        barGap={6}
+                      >
+                        <CartesianGrid
+                          stroke="var(--color-rule)"
+                          strokeOpacity={0.3}
+                          vertical={false}
                         />
-                      </Bar>
+                        <XAxis
+                          dataKey="category"
+                          tick={{ fill: "var(--color-muted)", fontSize: 10, fontWeight: 500 }}
+                          axisLine={{ stroke: "var(--color-rule)" }}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          domain={[0, 100]}
+                          ticks={[0, 25, 50, 75, 100]}
+                          tick={{ fill: "var(--color-muted)", fontSize: 10 }}
+                          axisLine={false}
+                          tickLine={false}
+                          tickFormatter={(v) => `${v}%`}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: "var(--color-card)",
+                            borderColor: "var(--color-rule)",
+                            borderRadius: "8px",
+                            fontSize: "11px",
+                            color: "var(--color-ink)",
+                          }}
+                          formatter={(val) => [`${val}%`, ""]}
+                        />
+                        {/* Reality A Bar: Sage */}
+                        <Bar
+                          dataKey="realityA"
+                          fill="var(--color-accent)"
+                          radius={[4, 4, 0, 0]}
+                          name={realityA?.name || "Reality A"}
+                        >
+                          <LabelList
+                            dataKey="realityALabel"
+                            position="top"
+                            fill="var(--color-ink)"
+                            fontSize={10}
+                            fontWeight={500}
+                          />
+                        </Bar>
 
-                      {/* Reality B Bar: Purple */}
-                      <Bar
-                        dataKey="realityB"
-                        fill="var(--color-purple)"
-                        radius={[4, 4, 0, 0]}
-                        name="Reality B"
-                      >
-                        <LabelList
-                          dataKey="realityBLabel"
-                          position="top"
-                          fill="var(--color-ink)"
-                          fontSize={10}
-                          fontWeight={500}
-                        />
-                      </Bar>
-                    </BarChart>
-                  </ResponsiveContainer>
+                        {/* Reality B Bar: Purple */}
+                        <Bar
+                          dataKey="realityB"
+                          fill="var(--color-purple)"
+                          radius={[4, 4, 0, 0]}
+                          name={realityB?.name || "Reality B"}
+                        >
+                          <LabelList
+                            dataKey="realityBLabel"
+                            position="top"
+                            fill="var(--color-ink)"
+                            fontSize={10}
+                            fontWeight={500}
+                          />
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  )}
                 </div>
               </div>
 
@@ -790,15 +835,23 @@ export default function Compare() {
                     <span>Final verdict</span>
                   </div>
 
-                  {/* Main Verdict Heading */}
-                  <h3 className="text-base font-bold text-ink tracking-tight leading-snug">
-                    Both realities are viable paths.
-                  </h3>
-
-                  {/* Verdict Description */}
-                  <p className="text-xs text-muted mt-1 leading-relaxed">
-                    {finalVerdictText}
-                  </p>
+                  {loading ? (
+                    <p className="text-xs text-muted mt-1 leading-relaxed">
+                      Synthesizing speculative comparison summary…
+                    </p>
+                  ) : error ? (
+                    <p className="text-xs text-muted mt-1 leading-relaxed">
+                      Comparison summary unavailable. Use Retry to fetch it again.
+                    </p>
+                  ) : finalVerdictText ? (
+                    <p className="text-xs text-muted mt-1 leading-relaxed">
+                      {finalVerdictText}
+                    </p>
+                  ) : (
+                    <p className="text-xs text-muted mt-1 leading-relaxed">
+                      No comparison summary generated yet.
+                    </p>
+                  )}
                 </div>
 
                 {/* Speculative notice */}
@@ -810,6 +863,7 @@ export default function Compare() {
           </div>
         </div>
       </div>
+      )}
 
       {/* "CREATE NEW COMPARISON" MODAL */}
       <Modal
