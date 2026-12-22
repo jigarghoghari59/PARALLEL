@@ -120,4 +120,8 @@ export const api = {
       method: 'POST',
       body: JSON.stringify(data),
     }),
+  deleteAccount: () =>
+    apiRequest('/api/account', {
+      method: 'DELETE',
+    }),
 };

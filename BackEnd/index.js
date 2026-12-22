@@ -15,6 +15,7 @@ import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import universeRoutes from "./routes/universeRoutes.js";
+import accountRoutes from "./routes/accountRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
 import { requestLogger } from "./middleware/requestLogger.js";
 import { DEFAULT_GEMINI_MODEL } from "./services/geminiService.js";
@@ -142,6 +143,9 @@ app.use("/api/", generalLimiter);
 
 // AI Universe Routes — daily quota is applied per route AFTER crisis check & input validation
 app.use("/api/universe", aiLimiter, universeRoutes);
+
+// Authenticated account management routes (JWT verified via requireAuth)
+app.use("/api/account", accountRoutes);
 
 // Centralized error handler
 app.use(errorHandler);
