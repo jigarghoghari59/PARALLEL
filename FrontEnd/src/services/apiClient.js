@@ -1,9 +1,21 @@
 // src/services/apiClient.js
+import { supabase, isSupabaseConfigured } from './supabaseClient';
 
 const rawApiUrl = import.meta.env.VITE_API_URL;
 const API_BASE = rawApiUrl
   ? rawApiUrl.replace(/\/+$/, '')
   : (import.meta.env.DEV ? 'http://localhost:5000' : '');
+
+async function getAuthHeaders() {
+  if (!isSupabaseConfigured || !supabase) return {};
+  try {
+    const { data } = await supabase.auth.getSession();
+    const token = data?.session?.access_token;
+    return token ? { Authorization: `Bearer ${token}` } : {};
+  } catch {
+    return {};
+  }
+}
 
 export class ApiError extends Error {
   constructor(message, code = 'UNKNOWN_ERROR', status = 500, data = null) {
@@ -37,6 +49,9 @@ function getFriendlyErrorMessage(errorPayload, status) {
   if (code === 'AI_UNAVAILABLE') {
     return rawMessage || 'The multiverse engine is temporarily unavailable. Please try again.';
   }
+  if (code === 'UNAUTHORIZED' || status === 401) {
+    return 'Please sign in to continue.';
+  }
   if (rawMessage) {
     return rawMessage;
   }
@@ -51,12 +66,14 @@ export async function apiRequest(endpoint, options = {}) {
   const url = `${API_BASE}${cleanEndpoint}`;
 
   try {
+    const authHeaders = await getAuthHeaders();
     const response = await fetch(url, {
+      ...options,
       headers: {
         'Content-Type': 'application/json',
+        ...authHeaders,
         ...options.headers,
       },
-      ...options,
     });
 
     const data = await response.json().catch(() => null);
