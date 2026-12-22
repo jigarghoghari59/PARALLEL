@@ -32,17 +32,35 @@ if (process.env.GEMINI_API_KEY) {
 }
 
 // --- CORS origins ---
-let corsOrigins;
-if (IS_PROD) {
-  if (!process.env.CLIENT_ORIGIN) {
-    console.error("[PARALLEL] FATAL: CLIENT_ORIGIN is required in production. Exiting.");
-    process.exit(1);
-  }
-  corsOrigins = process.env.CLIENT_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean);
-} else {
-  corsOrigins = process.env.CLIENT_ORIGIN
-    ? process.env.CLIENT_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean)
-    : ["http://localhost:5173", "http://localhost:3000"];
+const parseOrigins = (raw) =>
+  (raw || "")
+    .split(",")
+    .map((o) => o.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
+const envOrigins = parseOrigins(process.env.CLIENT_ORIGIN);
+
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+  "https://parallell.vercel.app",
+  ...(IS_PROD ? [] : ["http://localhost:3000"]),
+  ...envOrigins,
+]);
+
+// Optional strict Vercel preview-origin validator (never allows all *.vercel.app)
+// Example: VERCEL_PREVIEW_PREFIX=parallel-app matches https://parallel-app-<hash>.vercel.app
+const vercelPreviewPrefix = (process.env.VERCEL_PREVIEW_PREFIX || "").trim();
+const vercelPreviewRegex = vercelPreviewPrefix
+  ? new RegExp(
+      `^https://${vercelPreviewPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-[a-z0-9-]+\\.vercel\\.app$`
+    )
+  : null;
+
+function isOriginAllowed(origin) {
+  const normalized = origin.replace(/\/+$/, "");
+  if (allowedOrigins.has(normalized)) return true;
+  if (vercelPreviewRegex && vercelPreviewRegex.test(normalized)) return true;
+  return false;
 }
 
 const app = express();
@@ -64,7 +82,7 @@ app.use(
       if (!origin) {
         return callback(null, !IS_PROD);
       }
-      if (corsOrigins.includes(origin)) {
+      if (isOriginAllowed(origin)) {
         return callback(null, true);
       }
       const corsError = new Error("Origin not allowed by CORS");
@@ -72,7 +90,8 @@ app.use(
       corsError.code = "CORS_FORBIDDEN";
       return callback(corsError);
     },
-    methods: ["GET", "POST", "OPTIONS"],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id"],
     exposedHeaders: ["X-Request-Id"],
   })
