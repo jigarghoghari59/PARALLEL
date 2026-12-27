@@ -9,6 +9,7 @@ import {
 import { crisisCheckMiddleware } from "../middleware/crisisCheck.js";
 import { validateBody } from "../middleware/validateBody.js";
 import { dailyCapMiddleware } from "../middleware/dailyCap.js";
+import { requireAuth } from "../middleware/requireAuth.js";
 import {
   generateRequestSchema,
   branchRequestSchema,
@@ -17,6 +18,7 @@ import {
 } from "../schemas/index.js";
 
 const router = Router();
+router.use(requireAuth);
 
 // Run crisis check and input validation BEFORE consuming daily AI quota
 router.post(

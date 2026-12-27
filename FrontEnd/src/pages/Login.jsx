@@ -1,116 +1,143 @@
 // FrontEnd/src/pages/Login.jsx
 import React, { useState } from "react";
-import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Loader2, LogIn } from "lucide-react";
-import { AuthShell } from "../components/auth/AuthShell";
-import { useAuth } from "../context/AuthContext";
+import { Link, useNavigate } from "react-router-dom";
+import { Eye, EyeOff, Loader2 } from "lucide-react";
+import { Input } from "../components/common/Input";
+import { Button } from "../components/common/Button";
+import { authService } from "../services/authService";
+
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+function validateLogin({ email, password }) {
+  const errors = {};
+  const cleanEmail = email.trim();
+  if (!cleanEmail) {
+    errors.email = "Enter your email address.";
+  } else if (!EMAIL_RE.test(cleanEmail)) {
+    errors.email = "Enter a valid email address.";
+  }
+  if (!password) {
+    errors.password = "Enter your password.";
+  }
+  return errors;
+}
 
 export default function Login() {
-  const { signIn, isConfigured } = useAuth();
   const navigate = useNavigate();
-  const location = useLocation();
-  const redirectTo = location.state?.from?.pathname || "/explore";
 
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState("");
+  const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [formError, setFormError] = useState("");
   const [submitting, setSubmitting] = useState(false);
+
+  const handleChange = (field, value) => {
+    if (field === "email") setEmail(value);
+    if (field === "password") setPassword(value);
+    if (fieldErrors[field]) {
+      setFieldErrors((prev) => ({ ...prev, [field]: "" }));
+    }
+    if (formError) setFormError("");
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    setError("");
+    setFormError("");
 
-    if (!email.trim() || !password) {
-      setError("Please enter your email and password.");
-      return;
-    }
+    const errors = validateLogin({ email, password });
+    setFieldErrors(errors);
+    if (Object.keys(errors).length > 0) return;
 
     setSubmitting(true);
     try {
-      await signIn({ email, password });
-      navigate(redirectTo, { replace: true });
+      await authService.login({ email, password });
+      navigate("/dashboard", { replace: true });
     } catch (err) {
-      setError(err.message || "Unable to sign in. Please verify your credentials.");
+      setFormError(err?.message || "Unable to sign in. Try again.");
     } finally {
       setSubmitting(false);
     }
   };
 
   return (
-    <AuthShell
-      title="Welcome back"
-      subtitle="Sign in to access your saved parallel universes across devices."
-      footer={
-        <>
-          New to Parallel?{" "}
-          <Link to="/signup" className="text-accent hover:underline font-medium">
-            Create an account
-          </Link>
-        </>
-      }
-    >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        {error && (
-          <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3.5 py-2.5 text-xs text-red-300">
-            {error}
-          </div>
+    <div className="w-full flex flex-col">
+      <form
+        onSubmit={handleSubmit}
+        noValidate
+        className="flex flex-col gap-2.5 [@media(max-height:680px)]:gap-1.5"
+      >
+        <Input
+          id="login-email"
+          name="email"
+          type="email"
+          label="Email"
+          autoComplete="email"
+          placeholder="you@example.com"
+          value={email}
+          onChange={(e) => handleChange("email", e.target.value)}
+          error={fieldErrors.email}
+          reserveErrorSpace
+          className="h-[52px] [@media(max-height:680px)]:h-[44px] focus:border-accent"
+        />
+
+        <Input
+          id="login-password"
+          name="password"
+          type={showPassword ? "text" : "password"}
+          label="Password"
+          autoComplete="current-password"
+          placeholder="Enter your password"
+          value={password}
+          onChange={(e) => handleChange("password", e.target.value)}
+          error={fieldErrors.password}
+          reserveErrorSpace
+          className="h-[52px] [@media(max-height:680px)]:h-[44px] focus:border-accent"
+          endAdornment={
+            <button
+              type="button"
+              onClick={() => setShowPassword((prev) => !prev)}
+              aria-label={showPassword ? "Hide password" : "Show password"}
+              aria-pressed={showPassword}
+              className="p-2 rounded-lg text-muted hover:text-ink focus-visible:outline-2 focus-visible:outline-focus transition-colors cursor-pointer"
+            >
+              {showPassword ? (
+                <EyeOff size={16} aria-hidden="true" />
+              ) : (
+                <Eye size={16} aria-hidden="true" />
+              )}
+            </button>
+          }
+        />
+
+        {formError && (
+          <p role="alert" className="text-xs text-error leading-tight -mt-1">
+            {formError}
+          </p>
         )}
 
-        <div>
-          <label htmlFor="login-email" className="block text-xs font-medium text-muted mb-1.5">
-            Email
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            autoComplete="email"
-            required
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            placeholder="you@example.com"
-            className="w-full rounded-xl bg-surface border border-rule px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:outline-none focus:border-accent/60 transition-colors"
-          />
-        </div>
-
-        <div>
-          <div className="flex items-center justify-between mb-1.5">
-            <label htmlFor="login-password" className="text-xs font-medium text-muted">
-              Password
-            </label>
-            <Link to="/forgot-password" className="text-xs text-accent hover:underline">
-              Forgot password?
-            </Link>
-          </div>
-          <input
-            id="login-password"
-            type="password"
-            autoComplete="current-password"
-            required
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            placeholder="Enter your password"
-            className="w-full rounded-xl bg-surface border border-rule px-3.5 py-2.5 text-sm text-ink placeholder:text-muted/60 focus:outline-none focus:border-accent/60 transition-colors"
-          />
-        </div>
-
-        <button
+        <Button
           type="submit"
-          disabled={submitting || !isConfigured}
-          className="w-full mt-2 inline-flex items-center justify-center gap-2 rounded-xl bg-accent text-accent-ink font-semibold text-sm px-4 py-2.5 hover:opacity-90 disabled:opacity-50 disabled:cursor-not-allowed transition-opacity cursor-pointer"
+          variant="primary"
+          size="lg"
+          pill
+          disabled={submitting}
+          className="w-full h-[50px] [@media(max-height:680px)]:h-[44px] mt-1"
         >
-          {submitting ? (
-            <>
-              <Loader2 size={16} className="animate-spin" aria-hidden="true" />
-              Signing in...
-            </>
-          ) : (
-            <>
-              <LogIn size={16} aria-hidden="true" />
-              Sign in
-            </>
-          )}
-        </button>
+          {submitting && <Loader2 size={15} className="animate-spin" aria-hidden="true" />}
+          <span>{submitting ? "Signing in..." : "Sign in"}</span>
+        </Button>
       </form>
-    </AuthShell>
+
+      <p className="mt-4 [@media(max-height:680px)]:mt-3 text-xs text-muted text-center">
+        New here?{" "}
+        <Link
+          to="/signup"
+          className="text-accent hover:underline font-medium focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 rounded-sm"
+        >
+          Create account
+        </Link>
+      </p>
+    </div>
   );
 }

@@ -96,6 +96,17 @@ export default function Settings() {
   const [isDirty, setIsDirty] = useState(false);
   const fileInputRef = useRef(null);
 
+  // Keep Settings identity synced with the signed-in AuthContext user
+  useEffect(() => {
+    if (!user) return;
+    const syncedName = user.name || user.user_metadata?.full_name || profile.name || "";
+    const syncedEmail = user.email || profile.email || "";
+    setProfile((prev) => ({ ...prev, name: syncedName, email: syncedEmail }));
+    if (!isDirty) {
+      setEditForm((prev) => ({ ...prev, name: syncedName, email: syncedEmail }));
+    }
+  }, [user, isDirty]);
+
   // Synchronize profile changes from external events
   useEffect(() => {
     const handleProfileUpdate = (e) => {

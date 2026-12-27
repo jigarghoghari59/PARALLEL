@@ -1,56 +1,96 @@
 // FrontEnd/src/components/auth/AuthShell.jsx
 import React from "react";
 import { Link } from "react-router-dom";
-import { AlertCircle } from "lucide-react";
-import { useAuth } from "../../context/AuthContext";
+import { ParallelLogo } from "../common/ParallelLogo";
+import { TimelineFork } from "./TimelineFork";
 
-export function AuthShell({ title, subtitle, children, footer }) {
-  const { isConfigured } = useAuth();
+/**
+ * Full-viewport, non-scrolling split layout for /login and /signup.
+ * Desktop: 55% left (logo, timeline fork SVG, headline, note) | 1px rule | 45% right (form).
+ * Mobile / short screens: single column, compact logo, form only.
+ */
+export function AuthShell({
+  mode = "login",
+  headline,
+  title,
+  formTitle,
+  subtitle,
+  demoNote,
+  children,
+  footer,
+}) {
+  const effectiveHeadline = headline || title || "Pick up where you left off.";
+  const effectiveNote = demoNote ?? subtitle ?? "Demo sign-in. Passwords are not stored.";
 
   return (
-    <div className="min-h-[calc(100dvh-76px)] flex items-center justify-center px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl bg-card border border-rule p-7 sm:p-8 shadow-xl">
-        <Link to="/" className="inline-flex items-center gap-2.5 mb-6 group">
-          <svg
-            className="w-5 h-5 text-ink"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.5"
-            aria-hidden="true"
+    <div className="h-dvh w-full overflow-hidden bg-paper text-ink font-sans flex flex-col lg:flex-row">
+      {/* Left column (desktop 55%) */}
+      <section
+        aria-label="Choose your timeline"
+        className="hidden lg:flex lg:w-[55%] h-full flex-col justify-between px-12 xl:px-16 py-8 xl:py-12 [@media(max-height:660px)]:py-6 border-r border-rule bg-paper"
+      >
+        <div className="shrink-0">
+          <Link
+            to="/"
+            className="inline-flex items-center group focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-4 rounded-md"
           >
-            <path d="M12 3v18M3 12h18" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.4" />
-            <circle cx="12" cy="12" r="3" stroke="var(--color-accent)" strokeWidth="1.5" />
-            <circle cx="12" cy="3" r="2" fill="var(--color-ink)" />
-            <circle cx="12" cy="21" r="2" fill="var(--color-ink)" />
-            <circle cx="3" cy="12" r="2" fill="var(--color-ink)" />
-            <circle cx="21" cy="12" r="2" fill="var(--color-ink)" />
-          </svg>
-          <span className="text-sm font-semibold text-ink tracking-normal">Parallel</span>
-        </Link>
+            <ParallelLogo size="md" />
+          </Link>
+        </div>
 
-        <h1 className="text-2xl font-semibold text-ink tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1.5 text-sm text-muted leading-relaxed">{subtitle}</p>}
-
-        {!isConfigured && (
-          <div className="mt-5 flex items-start gap-2.5 rounded-xl border border-amber-500/30 bg-amber-500/10 px-3.5 py-3 text-xs text-amber-200">
-            <AlertCircle size={16} className="shrink-0 mt-0.5" aria-hidden="true" />
-            <span>
-              Supabase Auth env vars are missing. Add{" "}
-              <code className="font-mono">VITE_SUPABASE_URL</code> and{" "}
-              <code className="font-mono">VITE_SUPABASE_PUBLISHABLE_KEY</code> to enable sign-in.
-            </span>
+        <div className="flex flex-col justify-center gap-8 [@media(max-height:660px)]:gap-4 min-h-0">
+          {/* Fork SVG — hidden only on very short viewports so headline always fits */}
+          <div className="[@media(max-height:540px)]:hidden">
+            <TimelineFork active={mode} />
           </div>
-        )}
 
-        <div className="mt-6">{children}</div>
+          <h1 className="font-syne text-3xl xl:text-5xl [@media(max-height:660px)]:text-3xl font-semibold tracking-tight leading-[1.08] text-ink max-w-[16ch]">
+            {effectiveHeadline}
+          </h1>
+        </div>
 
-        {footer && (
-          <div className="mt-6 pt-5 border-t border-rule text-center text-xs text-muted">
-            {footer}
+        <p className="shrink-0 text-xs text-muted">
+          Speculative fiction, not prediction.
+        </p>
+      </section>
+
+      {/* Right column (desktop 45%, mobile 100%) */}
+      <main className="flex-1 lg:w-[45%] h-full flex flex-col justify-center px-6 sm:px-10 lg:px-12 xl:px-16 py-4 [@media(max-height:680px)]:py-3">
+        <div className="w-full max-w-[360px] mx-auto lg:mx-0 flex flex-col">
+          {/* Mobile / tablet logo */}
+          <div className="lg:hidden mb-4 [@media(max-height:680px)]:mb-2.5 shrink-0">
+            <Link
+              to="/"
+              className="inline-flex items-center group focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-4 rounded-md"
+            >
+              <ParallelLogo size="sm" />
+            </Link>
           </div>
-        )}
-      </div>
+
+          {/* Mobile headline + demo label */}
+          <div className="mb-5 [@media(max-height:680px)]:mb-3 shrink-0">
+            <h2 className="lg:hidden font-syne text-xl sm:text-2xl font-semibold tracking-tight text-ink leading-tight mb-1">
+              {effectiveHeadline}
+            </h2>
+            {(formTitle || title) && (
+              <h2 className="hidden lg:block font-syne text-2xl font-semibold tracking-tight text-ink leading-tight">
+                {formTitle || title}
+              </h2>
+            )}
+            <p className="text-xs text-muted mt-1 leading-snug">
+              {effectiveNote}
+            </p>
+          </div>
+
+          <div className="w-full">{children}</div>
+
+          {footer && (
+            <div className="mt-4 [@media(max-height:680px)]:mt-3 text-xs text-muted">
+              {footer}
+            </div>
+          )}
+        </div>
+      </main>
     </div>
   );
 }

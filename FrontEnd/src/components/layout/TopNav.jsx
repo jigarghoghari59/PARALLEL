@@ -5,6 +5,7 @@ import { Search, Bell, ChevronDown, Menu, X, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
 import { settingsService } from "../../services/settingsService";
 import { useAuth } from "../../context/AuthContext";
+import { ParallelLogo } from "../common/ParallelLogo";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
@@ -40,26 +41,9 @@ export const TopNav = () => {
 
   return (
     <header className="relative flex items-center justify-between px-6 py-4 bg-transparent z-50">
-      {/* Left: Constellation logo + PARALLEL title */}
-      <Link to="/" className="flex items-center gap-3 group">
-        <svg
-          className="w-6 h-6 text-ink transition-transform duration-200"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          aria-hidden="true"
-        >
-          <path d="M12 3v18M3 12h18" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.4" />
-          <circle cx="12" cy="12" r="3" stroke="var(--color-accent)" strokeWidth="1.5" />
-          <circle cx="12" cy="3" r="2" fill="var(--color-ink)" />
-          <circle cx="12" cy="21" r="2" fill="var(--color-ink)" />
-          <circle cx="3" cy="12" r="2" fill="var(--color-ink)" />
-          <circle cx="21" cy="12" r="2" fill="var(--color-ink)" />
-        </svg>
-        <span className="text-ink text-sm font-semibold tracking-normal">
-          Parallel
-        </span>
+      {/* Left: Official Parallel logo */}
+      <Link to="/" className="flex items-center group">
+        <ParallelLogo size="sm" />
       </Link>
 
       {/* Center: Navigation Bar */}
