@@ -10,6 +10,7 @@ process.env.PORT = "0"; // Dynamic OS-assigned free port
 
 const VALID_TOKEN = "valid-test-access-token";
 const INVALID_TOKEN = "invalid-or-expired-token";
+const TEST_USER_ID = "00000000-0000-0000-0000-000000000001";
 
 const authHeaders = {
   "Content-Type": "application/json",
@@ -20,18 +21,49 @@ let server;
 let baseUrl;
 let mockAuthServer;
 
+// Recorded mock PostgREST operations & configurable fault injection
+let dbOps = [];
+let failTable = null;
+
+function resetMockDb() {
+  dbOps = [];
+  failTable = null;
+}
+
+function readRequestBody(req) {
+  return new Promise((resolve) => {
+    let raw = "";
+    req.on("data", (chunk) => {
+      raw += chunk;
+    });
+    req.on("end", () => {
+      if (!raw) {
+        resolve(null);
+        return;
+      }
+      try {
+        resolve(JSON.parse(raw));
+      } catch {
+        resolve(raw);
+      }
+    });
+  });
+}
+
 before(async () => {
-  // Start a local mock Supabase Auth server so requireAuth executes its full
-  // verifier.auth.getUser(token) path without external network calls.
+  // Start a local mock Supabase server (Auth + PostgREST) so requireAuth and
+  // repository calls execute their real code paths without external network calls.
   await new Promise((resolve) => {
-    mockAuthServer = http.createServer((req, res) => {
-      if (req.url?.startsWith("/auth/v1/user") && req.method === "GET") {
+    mockAuthServer = http.createServer(async (req, res) => {
+      const urlObj = new URL(req.url || "/", "http://127.0.0.1");
+
+      if (urlObj.pathname === "/auth/v1/user" && req.method === "GET") {
         const auth = req.headers.authorization || "";
         if (auth === `Bearer ${VALID_TOKEN}`) {
           res.writeHead(200, { "Content-Type": "application/json" });
           res.end(
             JSON.stringify({
-              id: "00000000-0000-0000-0000-000000000001",
+              id: TEST_USER_ID,
               aud: "authenticated",
               role: "authenticated",
               email: "test@example.com",
@@ -43,6 +75,42 @@ before(async () => {
         res.writeHead(401, { "Content-Type": "application/json" });
         res.end(JSON.stringify({ message: "Invalid JWT", error_description: "Token is invalid or expired" }));
         return;
+      }
+
+      if (urlObj.pathname.startsWith("/rest/v1/")) {
+        const table = urlObj.pathname.slice("/rest/v1/".length);
+        const body = await readRequestBody(req);
+        dbOps.push({
+          method: req.method,
+          table,
+          search: urlObj.search,
+          auth: req.headers.authorization || "",
+          body,
+        });
+
+        if (req.method === "POST" && failTable === table) {
+          res.writeHead(500, { "Content-Type": "application/json" });
+          res.end(JSON.stringify({ code: "XX000", message: `Sensitive DB error on ${table}` }));
+          return;
+        }
+
+        if (req.method === "POST") {
+          const accept = req.headers.accept || "";
+          const wantsSingle = accept.includes("application/vnd.pgrst.object+json");
+          res.writeHead(201, { "Content-Type": "application/json" });
+          if (wantsSingle) {
+            res.end(JSON.stringify(Array.isArray(body) ? body[0] : body));
+          } else {
+            res.end(JSON.stringify(Array.isArray(body) ? body : [body]));
+          }
+          return;
+        }
+
+        if (req.method === "DELETE") {
+          res.writeHead(204);
+          res.end();
+          return;
+        }
       }
 
       res.writeHead(404, { "Content-Type": "application/json" });
@@ -133,6 +201,91 @@ for (const endpoint of protectedEndpoints) {
 /* 2. Universe Generation Endpoint                                    */
 /* ================================================================== */
 test("POST /api/universe/generate with valid input succeeds", async () => {
+  resetMockDb();
+  const res = await fetch(`${baseUrl}/api/universe/generate`, {
+    method: "POST",
+    headers: authHeaders,
+    body: JSON.stringify({
+      originalDecision: "What if I chose Robotics instead of Web Development?",
+      category: "Career",
+      durationYears: 10,
+      realitiesCount: 2,
+      user_id: "spoofed-attacker-user-id",
+    }),
+  });
+
+  assert.equal(res.status, 200);
+  const data = await res.json();
+  assert.ok(data.id, "Should assign generated universe ID");
+  assert.equal(data.originalDecision, "What if I chose Robotics instead of Web Development?");
+  assert.equal(data.title, "What if I chose Robotics instead of Web Developm");
+  assert.ok(data.pathText && data.pathText.includes("→"), "Should include computed pathText");
+  assert.equal(data.status, "original");
+  assert.equal(data.badgeColor, "sage");
+  assert.ok(Array.isArray(data.realities), "Should contain realities array");
+  assert.ok(data.realities.length >= 2, "Should have at least 2 realities");
+
+  // Verify first reality is original
+  const orig = data.realities[0];
+  assert.equal(orig.type, "original");
+  assert.ok(orig.events.length > 0, "Reality must contain sequential events");
+  assert.ok(orig.events[0].title);
+  assert.ok(orig.events[0].year);
+
+  // Verify persistence order: universes -> realities -> timeline_events
+  assert.deepEqual(
+    dbOps.map((op) => `${op.method} ${op.table}`),
+    ["POST universes", "POST realities", "POST timeline_events"]
+  );
+
+  // Verify every DB operation carries the authenticated user's Bearer JWT
+  for (const op of dbOps) {
+    assert.equal(op.auth, `Bearer ${VALID_TOKEN}`);
+  }
+
+  // Verify universe mapping & verified user_id (spoofed user_id ignored)
+  const uniRow = dbOps[0].body;
+  assert.equal(uniRow.id, data.id);
+  assert.equal(uniRow.user_id, TEST_USER_ID);
+  assert.equal(uniRow.original_decision, data.originalDecision);
+  assert.equal(uniRow.duration_years, data.durationYears);
+  assert.equal(uniRow.title, data.title);
+  assert.equal(uniRow.path_text, data.pathText);
+  assert.equal(uniRow.category, data.category);
+  assert.equal(uniRow.status, "original");
+  assert.equal(uniRow.badge_color, "sage");
+  assert.equal(uniRow.image, data.image);
+
+  // Verify realities FK & preserved IDs
+  const realityRows = Array.isArray(dbOps[1].body) ? dbOps[1].body : [dbOps[1].body];
+  assert.equal(realityRows.length, data.realities.length);
+  const realityIds = new Set(realityRows.map((r) => r.id));
+  for (let i = 0; i < realityRows.length; i++) {
+    assert.equal(realityRows[i].id, data.realities[i].id);
+    assert.equal(realityRows[i].universe_id, data.id);
+    assert.equal(realityRows[i].parent_reality_id, null);
+    assert.equal(realityRows[i].parent_event_id, null);
+  }
+
+  // Verify timeline_events FK, sort_order mapping, and unique server-side IDs
+  const eventRows = Array.isArray(dbOps[2].body) ? dbOps[2].body : [dbOps[2].body];
+  const expectedEventsCount = data.realities.reduce((sum, r) => sum + r.events.length, 0);
+  assert.equal(eventRows.length, expectedEventsCount);
+  const eventIds = new Set();
+  for (const evtRow of eventRows) {
+    assert.ok(realityIds.has(evtRow.reality_id), "event.reality_id must reference an inserted reality");
+    assert.match(evtRow.id, /^evt-[0-9a-f]{8}$/, "event ID must be server-generated evt-<hex>");
+    assert.ok(!eventIds.has(evtRow.id), "event IDs must be unique");
+    eventIds.add(evtRow.id);
+    assert.equal(typeof evtRow.sort_order, "number");
+    assert.ok(evtRow.sort_order >= 1);
+  }
+});
+
+test("POST /api/universe/generate rolls back universe when realities insert fails", async () => {
+  resetMockDb();
+  failTable = "realities";
+
   const res = await fetch(`${baseUrl}/api/universe/generate`, {
     method: "POST",
     headers: authHeaders,
@@ -144,19 +297,71 @@ test("POST /api/universe/generate with valid input succeeds", async () => {
     }),
   });
 
-  assert.equal(res.status, 200);
+  assert.equal(res.status, 500);
   const data = await res.json();
-  assert.ok(data.id, "Should assign generated universe ID");
-  assert.equal(data.originalDecision, "What if I chose Robotics instead of Web Development?");
-  assert.ok(Array.isArray(data.realities), "Should contain realities array");
-  assert.ok(data.realities.length >= 2, "Should have at least 2 realities");
+  assert.ok(!data.id, "Must not return generated universe when persistence fails");
+  assert.doesNotMatch(data.error?.message || "", /Sensitive DB error/i, "Must not leak DB internals");
 
-  // Verify first reality is original
-  const orig = data.realities[0];
-  assert.equal(orig.type, "original");
-  assert.ok(orig.events.length > 0, "Reality must contain sequential events");
-  assert.ok(orig.events[0].title);
-  assert.ok(orig.events[0].year);
+  assert.deepEqual(
+    dbOps.map((op) => `${op.method} ${op.table}`),
+    ["POST universes", "POST realities", "DELETE universes"]
+  );
+  const insertedId = dbOps[0].body.id;
+  assert.equal(dbOps[2].search, `?id=eq.${insertedId}`);
+  assert.equal(dbOps[2].auth, `Bearer ${VALID_TOKEN}`);
+});
+
+test("POST /api/universe/generate rolls back universe when timeline_events insert fails", async () => {
+  resetMockDb();
+  failTable = "timeline_events";
+
+  const res = await fetch(`${baseUrl}/api/universe/generate`, {
+    method: "POST",
+    headers: authHeaders,
+    body: JSON.stringify({
+      originalDecision: "What if I chose Robotics instead of Web Development?",
+      category: "Career",
+      durationYears: 10,
+      realitiesCount: 2,
+    }),
+  });
+
+  assert.equal(res.status, 500);
+  const data = await res.json();
+  assert.ok(!data.id, "Must not return generated universe when persistence fails");
+  assert.doesNotMatch(data.error?.message || "", /Sensitive DB error/i, "Must not leak DB internals");
+
+  assert.deepEqual(
+    dbOps.map((op) => `${op.method} ${op.table}`),
+    ["POST universes", "POST realities", "POST timeline_events", "DELETE universes"]
+  );
+  const insertedId = dbOps[0].body.id;
+  assert.equal(dbOps[3].search, `?id=eq.${insertedId}`);
+});
+
+test("POST /api/universe/generate returns 500 without rollback when universe insert fails", async () => {
+  resetMockDb();
+  failTable = "universes";
+
+  const res = await fetch(`${baseUrl}/api/universe/generate`, {
+    method: "POST",
+    headers: authHeaders,
+    body: JSON.stringify({
+      originalDecision: "What if I chose Robotics instead of Web Development?",
+      category: "Career",
+      durationYears: 10,
+      realitiesCount: 2,
+    }),
+  });
+
+  assert.equal(res.status, 500);
+  const data = await res.json();
+  assert.ok(!data.id);
+  assert.doesNotMatch(data.error?.message || "", /Sensitive DB error/i);
+  assert.deepEqual(
+    dbOps.map((op) => `${op.method} ${op.table}`),
+    ["POST universes"]
+  );
 });
 
 test("POST /api/universe/generate fails validation on decision < 10 characters", async () => {
