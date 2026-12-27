@@ -500,7 +500,7 @@ function notifyError(message) {
 function getRaw() {
   if (typeof window === "undefined" || !window.localStorage) {
     if (!memoryStore) {
-      memoryStore = JSON.parse(JSON.stringify(SAMPLE_UNIVERSES));
+      memoryStore = [];
     }
     return memoryStore;
   }
@@ -516,18 +516,18 @@ function getRaw() {
     console.error("[universeService] Failed to read from localStorage:", err);
     notifyError("Local storage is blocked or inaccessible.");
     if (!memoryStore) {
-      memoryStore = JSON.parse(JSON.stringify(SAMPLE_UNIVERSES));
+      memoryStore = [];
     }
     return memoryStore;
   }
 
-  // Seed SAMPLE_UNIVERSES only when no 'parallel.universes' entry exists at all (first visit)
+  // Initialize storage as an empty array when no 'parallel.universes' entry exists
   if (raw === null) {
-    setRaw(SAMPLE_UNIVERSES);
+    setRaw([]);
     try {
       window.localStorage.setItem(INITIALIZED_KEY, "true");
     } catch {}
-    return JSON.parse(JSON.stringify(SAMPLE_UNIVERSES));
+    return [];
   }
   
   try {
