@@ -19,6 +19,9 @@ import {
 } from "../services/promptBuilder.js";
 import { generateJson } from "../services/geminiService.js";
 import { resolveSubjectImage } from "../services/imageService.js";
+import { createUniverse, deleteUniverse } from "../repositories/universeRepository.js";
+import { createRealities } from "../repositories/realityRepository.js";
+import { createTimelineEvents } from "../repositories/timelineRepository.js";
 
 function makeId(prefix = "id") {
   return `${prefix}-${crypto.randomUUID().slice(0, 8)}`;
@@ -48,7 +51,7 @@ export async function generateUniverse(req, res, next) {
         }))
         .sort((a, b) => a.year - b.year)
         .map((evt, evtIdx) => ({
-          id: evt.id || makeId("evt"),
+          id: makeId("evt"),
           order: evtIdx + 1,
           year: evt.year,
           age: evt.age,
@@ -103,8 +106,104 @@ export async function generateUniverse(req, res, next) {
       }
     );
 
+    const uniTitle = validatedInput.originalDecision.slice(0, 48);
+    const primaryRealityName = normalizedRealities[0]?.name || "Original Path";
+    const altRealityName =
+      normalizedRealities[1]?.name || normalizedRealities[0]?.name || "Alternative Path";
+    const pathText = `${primaryRealityName} → ${altRealityName}`;
+    const status = "original";
+    const badgeColor = "sage";
+
+    // Persist generated universe -> realities -> timeline_events under the verified user's RLS client
+    let universeInserted = false;
+    try {
+      const universeRow = {
+        id: universeId,
+        user_id: req.user.id,
+        title: uniTitle,
+        original_decision: validatedInput.originalDecision,
+        path_text: pathText,
+        category: validatedInput.category,
+        status,
+        badge_color: badgeColor,
+        duration_years: validatedInput.durationYears,
+        image: universeImage,
+      };
+      await createUniverse(req.supabase, universeRow);
+      universeInserted = true;
+
+      if (normalizedRealities.length > 0) {
+        const realityRows = normalizedRealities.map((reality) => ({
+          id: reality.id,
+          universe_id: universeId,
+          parent_reality_id: reality.parentRealityId,
+          parent_event_id: reality.parentEventId,
+          name: reality.name,
+          type: reality.type,
+          summary: reality.summary,
+          career: reality.career,
+          industry: reality.industry,
+          location: reality.location,
+          skills: reality.skills,
+          opportunities: reality.opportunities,
+          challenges: reality.challenges,
+          outcome: reality.outcome,
+          image: reality.image,
+        }));
+        await createRealities(req.supabase, realityRows);
+      }
+
+      const eventRows = normalizedRealities.flatMap((reality) =>
+        reality.events.map((evt) => ({
+          id: evt.id,
+          reality_id: reality.id,
+          sort_order: evt.order,
+          year: evt.year,
+          age: evt.age ?? null,
+          title: evt.title,
+          description: evt.description,
+          category: evt.category,
+          skills: evt.skills,
+          opportunities: evt.opportunities,
+          challenges: evt.challenges,
+          consequences: evt.consequences,
+        }))
+      );
+      if (eventRows.length > 0) {
+        await createTimelineEvents(req.supabase, eventRows);
+      }
+    } catch (persistErr) {
+      console.error("[generateUniverse] Persistence failed:", {
+        requestId: req.id,
+        universeId,
+        code: persistErr?.code,
+        message: persistErr?.message,
+      });
+
+      if (universeInserted) {
+        try {
+          await deleteUniverse(req.supabase, universeId);
+        } catch (rollbackErr) {
+          console.error("[generateUniverse] Rollback failed:", {
+            requestId: req.id,
+            universeId,
+            code: rollbackErr?.code,
+            message: rollbackErr?.message,
+          });
+        }
+      }
+
+      const safeError = new Error("Failed to save generated universe. Please try again.");
+      safeError.statusCode = 500;
+      throw safeError;
+    }
+
     const universe = {
       id: universeId,
+      title: uniTitle,
+      pathText,
+      status,
+      badgeColor,
       originalDecision: validatedInput.originalDecision,
       category: validatedInput.category,
       durationYears: validatedInput.durationYears,
