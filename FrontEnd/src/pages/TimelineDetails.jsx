@@ -60,8 +60,7 @@ export default function TimelineDetails() {
 
   const universe = useMemo(() => {
     if (universeId) {
-      const found = universes.find((u) => u.id === universeId);
-      if (found) return found;
+      return universes.find((u) => u.id === universeId) || null;
     }
     return universes[0] || null;
   }, [universeId, universes]);
@@ -69,10 +68,9 @@ export default function TimelineDetails() {
   const reality = useMemo(() => {
     if (!universe || !universe.realities) return null;
     if (realityId) {
-      const found = universe.realities.find((r) => r.id === realityId);
-      if (found) return found;
+      return universe.realities.find((r) => r.id === realityId) || null;
     }
-    return universe.realities[1] || universe.realities[0] || null;
+    return universe.realities[0] || null;
   }, [universe, realityId]);
 
   const realityIndex = useMemo(() => {
@@ -117,20 +115,31 @@ export default function TimelineDetails() {
   };
 
   if (!universe || !reality) {
+    const noUniverses = !universes || universes.length === 0;
     return (
       <div className="min-h-[calc(100dvh-65px)] bg-paper text-ink flex items-center justify-center p-6">
         <div className="bg-card border border-rule rounded-card p-8 max-w-md text-center shadow-lg relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-accent/40 to-transparent pointer-events-none" />
           <AlertTriangle size={32} className="text-accent mx-auto mb-3" aria-hidden="true" />
-          <h2 className="text-xl font-bold mb-2">Reality not found</h2>
+          <h2 className="text-xl font-bold mb-2">
+            {noUniverses ? "Your parallel journey hasn't started yet." : "Reality not found"}
+          </h2>
           <p className="text-xs text-muted mb-6">
-            The requested alternate timeline could not be located in local storage.
+            {noUniverses
+              ? "Create your first universe to explore timeline milestones and branch points."
+              : "The requested alternate timeline could not be located in local storage."}
           </p>
           <Link
-            to="/explore"
+            to={noUniverses ? "/create" : "/explore"}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-muted text-accent-ink font-semibold text-xs transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
           >
-            <ArrowLeft size={14} aria-hidden="true" /> Back to explorer
+            {noUniverses ? (
+              <span>Create your first universe</span>
+            ) : (
+              <>
+                <ArrowLeft size={14} aria-hidden="true" /> Back to explorer
+              </>
+            )}
           </Link>
         </div>
       </div>
@@ -140,23 +149,21 @@ export default function TimelineDetails() {
   const skillsList =
     Array.isArray(reality.skills) && reality.skills.length > 0
       ? reality.skills.join(", ")
-      : "Robotics, AI, Engineering";
+      : "—";
 
   const opportunitiesList =
     Array.isArray(reality.opportunities) && reality.opportunities.length > 0
       ? reality.opportunities.join(", ")
-      : "Research, Startups, Innovation";
+      : "—";
 
   const challengesList =
     Array.isArray(reality.challenges) && reality.challenges.length > 0
       ? reality.challenges.join(", ")
-      : "High Technical Demands";
+      : "—";
 
-  const outcomeText = reality.outcome || "A Pioneer in Robotics Field";
+  const outcomeText = reality.outcome || "—";
 
-  const uniqueInsightText =
-    reality.summary ||
-    "You are not just a developer, you are a pioneer in building intelligent machines.";
+  const uniqueInsightText = reality.summary || "";
 
   return (
     <div className="relative min-h-[calc(100dvh-65px)] bg-paper text-ink overflow-x-clip select-none pb-12">
@@ -238,10 +245,10 @@ export default function TimelineDetails() {
               </div>
 
               <h2 className="text-xl sm:text-2xl font-bold text-ink tracking-tight leading-snug">
-                {reality.name || "Mechanical Engineering"}
+                {reality.name || "Untitled reality"}
               </h2>
               <p className="text-xs text-muted mt-1 leading-relaxed line-clamp-2">
-                {reality.summary || "A different path, a different you."}
+                {reality.summary || "No summary available yet."}
               </p>
 
               {/* Attributes List */}
@@ -255,7 +262,7 @@ export default function TimelineDetails() {
                       Career path
                     </div>
                     <div className="text-xs font-semibold text-ink mt-0.5">
-                      {reality.career || "Robotics Engineer"}
+                      {reality.career || "—"}
                     </div>
                   </div>
                 </div>
@@ -269,9 +276,9 @@ export default function TimelineDetails() {
                       Skills gained
                     </div>
                     <div className="text-xs font-semibold text-ink mt-0.5">
-                      {Array.isArray(reality.skills)
+                      {Array.isArray(reality.skills) && reality.skills.length > 0
                         ? reality.skills.slice(0, 3).join(", ")
-                        : "Mechanical Design, AI"}
+                        : "—"}
                     </div>
                   </div>
                 </div>
@@ -285,7 +292,7 @@ export default function TimelineDetails() {
                       Industry
                     </div>
                     <div className="text-xs font-semibold text-ink mt-0.5">
-                      {reality.industry || "Automation"}
+                      {reality.industry || "—"}
                     </div>
                   </div>
                 </div>
@@ -557,22 +564,24 @@ export default function TimelineDetails() {
             </div>
 
             {/* Bottom Card: Unique Insight */}
-            <div className="relative bg-card border border-rule rounded-card p-4.5 overflow-hidden shadow-sm">
-              <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
-              <div className="flex items-start gap-3">
-                <div className="w-8 h-8 rounded-lg bg-surface border border-rule flex items-center justify-center text-accent shrink-0 mt-0.5">
-                  <Lightbulb size={16} aria-hidden="true" />
-                </div>
-                <div>
-                  <h4 className="text-xs font-bold text-ink">
-                    What makes this reality unique?
-                  </h4>
-                  <p className="text-xs text-muted mt-1 leading-relaxed">
-                    {uniqueInsightText}
-                  </p>
+            {uniqueInsightText && (
+              <div className="relative bg-card border border-rule rounded-card p-4.5 overflow-hidden shadow-sm">
+                <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
+                <div className="flex items-start gap-3">
+                  <div className="w-8 h-8 rounded-lg bg-surface border border-rule flex items-center justify-center text-accent shrink-0 mt-0.5">
+                    <Lightbulb size={16} aria-hidden="true" />
+                  </div>
+                  <div>
+                    <h4 className="text-xs font-bold text-ink">
+                      What makes this reality unique?
+                    </h4>
+                    <p className="text-xs text-muted mt-1 leading-relaxed">
+                      {uniqueInsightText}
+                    </p>
+                  </div>
                 </div>
               </div>
-            </div>
+            )}
 
             <div className="text-[11px] text-muted/70 text-center pt-2 leading-relaxed">
               All universes, timelines, and outcomes are AI-generated speculative fiction and do not guarantee future predictions.

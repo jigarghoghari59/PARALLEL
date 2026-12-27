@@ -1,9 +1,11 @@
 // src/components/layout/TopNav.jsx
 import React, { useState, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Search, Bell, ChevronDown, Menu, X } from "lucide-react";
+import { Search, Bell, ChevronDown, Menu, X, LogOut } from "lucide-react";
 import { motion } from "framer-motion";
 import { settingsService } from "../../services/settingsService";
+import { useAuth } from "../../context/AuthContext";
+import { ParallelLogo } from "../common/ParallelLogo";
 
 const NAV_LINKS = [
   { to: "/", label: "Home" },
@@ -16,8 +18,18 @@ const NAV_LINKS = [
 export const TopNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, isAuthenticated, isConfigured, signOut } = useAuth();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [profile, setProfile] = useState(() => settingsService.getProfile());
+
+  const handleSignOut = async () => {
+    try {
+      await signOut();
+      navigate("/login");
+    } catch (err) {
+      console.error("Sign out failed:", err);
+    }
+  };
 
   useEffect(() => {
     const handleProfileUpdate = (e) => {
@@ -29,26 +41,9 @@ export const TopNav = () => {
 
   return (
     <header className="relative flex items-center justify-between px-6 py-4 bg-transparent z-50">
-      {/* Left: Constellation logo + PARALLEL title */}
-      <Link to="/" className="flex items-center gap-3 group">
-        <svg
-          className="w-6 h-6 text-ink transition-transform duration-200"
-          viewBox="0 0 24 24"
-          fill="none"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          aria-hidden="true"
-        >
-          <path d="M12 3v18M3 12h18" stroke="currentColor" strokeWidth="1.2" strokeOpacity="0.4" />
-          <circle cx="12" cy="12" r="3" stroke="var(--color-accent)" strokeWidth="1.5" />
-          <circle cx="12" cy="3" r="2" fill="var(--color-ink)" />
-          <circle cx="12" cy="21" r="2" fill="var(--color-ink)" />
-          <circle cx="3" cy="12" r="2" fill="var(--color-ink)" />
-          <circle cx="21" cy="12" r="2" fill="var(--color-ink)" />
-        </svg>
-        <span className="text-ink text-sm font-semibold tracking-normal">
-          Parallel
-        </span>
+      {/* Left: Official Parallel logo */}
+      <Link to="/" className="flex items-center group">
+        <ParallelLogo size="sm" />
       </Link>
 
       {/* Center: Navigation Bar */}
@@ -98,24 +93,53 @@ export const TopNav = () => {
           <span className="absolute top-2 right-2 w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
         </button>
 
-        <button
-          onClick={() => navigate("/settings")}
-          aria-label="User settings"
-          title="Open settings"
-          className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-surface hover:bg-card border border-rule hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-focus transition-colors ml-1 group shadow-sm active:scale-95 cursor-pointer"
-        >
-          <div className="w-7 h-7 rounded-full overflow-hidden bg-surface border border-rule">
-            <img
-              src={
-                profile.avatar ||
-                "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=85"
-              }
-              alt={profile.name || "User avatar"}
-              className="w-full h-full object-cover grayscale opacity-85"
-            />
+        {isConfigured && !isAuthenticated ? (
+          <div className="hidden sm:flex items-center gap-2 ml-1">
+            <Link
+              to="/login"
+              className="px-3.5 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink border border-rule bg-surface hover:bg-card transition-colors"
+            >
+              Sign in
+            </Link>
+            <Link
+              to="/signup"
+              className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-accent text-accent-ink hover:opacity-90 transition-opacity"
+            >
+              Sign up
+            </Link>
           </div>
-          <ChevronDown size={13} className="text-muted group-hover:text-ink transition-colors" aria-hidden="true" />
-        </button>
+        ) : (
+          <div className="flex items-center gap-1.5">
+            <button
+              onClick={() => navigate("/settings")}
+              aria-label="User settings"
+              title={user?.email || "Open settings"}
+              className="flex items-center gap-1.5 pl-1 pr-2 py-1 rounded-full bg-surface hover:bg-card border border-rule hover:border-accent/50 focus-visible:outline-2 focus-visible:outline-focus transition-colors ml-1 group shadow-sm active:scale-95 cursor-pointer"
+            >
+              <div className="w-7 h-7 rounded-full overflow-hidden bg-surface border border-rule">
+                <img
+                  src={
+                    profile.avatar ||
+                    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=200&q=85"
+                  }
+                  alt={user?.user_metadata?.full_name || profile.name || "User avatar"}
+                  className="w-full h-full object-cover grayscale opacity-85"
+                />
+              </div>
+              <ChevronDown size={13} className="text-muted group-hover:text-ink transition-colors" aria-hidden="true" />
+            </button>
+            {isConfigured && isAuthenticated && (
+              <button
+                onClick={handleSignOut}
+                aria-label="Sign out"
+                title="Sign out"
+                className="w-9 h-9 rounded-full bg-surface hover:bg-card border border-rule hover:border-red-500/40 flex items-center justify-center text-muted hover:text-red-300 transition-colors shadow-sm cursor-pointer"
+              >
+                <LogOut size={14} aria-hidden="true" />
+              </button>
+            )}
+          </div>
+        )}
 
         {/* Mobile menu button */}
         <button

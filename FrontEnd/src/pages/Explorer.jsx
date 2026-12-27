@@ -24,6 +24,7 @@ import { BranchView } from "../components/explorer/BranchView";
 import { TimelineView } from "../components/explorer/TimelineView";
 import { PerspectiveView } from "../components/explorer/PerspectiveView";
 import { TreeView } from "../components/explorer/TreeView";
+import { BranchModal } from "../components/timeline/BranchModal";
 
 const VIEWS = [
   { id: "perspective", label: "Perspective view", icon: Layers, desc: "Multi-dimensional vantage point" },
@@ -42,15 +43,16 @@ function ExplorerInner() {
   const navigate = useNavigate();
   const { universes, stats } = useUniverse();
 
-  // 1. Resolve active universe first
+  // 1. Resolve active universe (never silently fall back to another universe when an explicit ID is invalid)
   const universe = useMemo(() => {
     if (!universes || universes.length === 0) return null;
     if (universeId) {
-      const found = universes.find((u) => u.id === universeId);
-      if (found) return found;
+      return universes.find((u) => u.id === universeId) || null;
     }
     return universes[0];
   }, [universes, universeId]);
+
+  const isInvalidUniverseId = Boolean(universeId) && universes.length > 0 && !universe;
 
   // Active view: read from query param or default to "comparison" as shown in picture 1
   const initialView = searchParams.get("view") || "comparison";
@@ -60,6 +62,8 @@ function ExplorerInner() {
 
   const [selectedRealityId, setSelectedRealityId] = useState(null);
   const [universeDropdownOpen, setUniverseDropdownOpen] = useState(false);
+  const [branchModalOpen, setBranchModalOpen] = useState(false);
+  const [branchTargetReality, setBranchTargetReality] = useState(null);
   const dropdownRef = useRef(null);
 
   // Sync activeView when searchParam changes
@@ -115,6 +119,18 @@ function ExplorerInner() {
     if (id) setSelectedRealityId(id);
   }, []);
 
+  const onAddBranchClick = useCallback((reality) => {
+    setBranchTargetReality(reality || null);
+    setBranchModalOpen(true);
+  }, []);
+
+  const handleBranchSuccess = useCallback((childReality) => {
+    if (childReality?.id) {
+      setSelectedRealityId(childReality.id);
+    }
+    setActiveView("tree");
+  }, []);
+
   const { initialNodes, initialEdges } = useMemo(() => {
     if (!universe) {
       return { initialNodes: [], initialEdges: [] };
@@ -122,11 +138,11 @@ function ExplorerInner() {
     return generateTreeElements(universe, {
       selectedRealityId,
       onNodeClick,
-      onAddBranchClick: () => {},
+      onAddBranchClick,
       viewMode: activeView,
       selectedCategory,
     });
-  }, [universe, selectedRealityId, onNodeClick, activeView, selectedCategory]);
+  }, [universe, selectedRealityId, onNodeClick, onAddBranchClick, activeView, selectedCategory]);
 
   const [nodes, setNodes, onNodesChange] = useNodesState(initialNodes);
   const [edges, setEdges, onEdgesChange] = useEdgesState(initialEdges);
@@ -141,19 +157,43 @@ function ExplorerInner() {
     return universe.realities.find((r) => r.id === selectedRealityId) || universe.realities[0] || null;
   }, [universe, selectedRealityId]);
 
-  // Category counts matching the UI in screenshots
+  // Compute actual category counts from the active universe's realities and events
   const categoryCounts = useMemo(() => {
     const counts = {
-      All: 6,
-      Career: 1,
-      Education: 1,
-      Relationships: 1,
-      Location: 1,
-      Lifestyle: 1,
+      All: 0,
+      Career: 0,
+      Education: 0,
+      Relationships: 0,
+      Location: 0,
+      Lifestyle: 0,
     };
-    if (universe?.realities) {
-      counts.All = Math.max(universe.realities.length, 6);
-    }
+    const realities = universe?.realities || [];
+    counts.All = realities.length;
+
+    const matchCategory = (rawCategory) => {
+      const cat = String(rawCategory || "").trim().toLowerCase();
+      if (!cat) return null;
+      if (cat.includes("career") || cat.includes("work") || cat.includes("business")) return "Career";
+      if (cat.includes("education") || cat.includes("study") || cat.includes("academic")) return "Education";
+      if (cat.includes("relationship") || cat.includes("family") || cat.includes("social")) return "Relationships";
+      if (cat.includes("location") || cat.includes("relocat") || cat.includes("travel") || cat.includes("move")) return "Location";
+      if (cat.includes("lifestyle") || cat.includes("personal") || cat.includes("health")) return "Lifestyle";
+      return null;
+    };
+
+    realities.forEach((reality) => {
+      const matched = new Set();
+      const realityCat = matchCategory(reality.category || universe?.category);
+      if (realityCat) matched.add(realityCat);
+      (reality.events || []).forEach((evt) => {
+        const evtCat = matchCategory(evt.category);
+        if (evtCat) matched.add(evtCat);
+      });
+      matched.forEach((key) => {
+        counts[key] += 1;
+      });
+    });
+
     return counts;
   }, [universe]);
 
@@ -165,16 +205,32 @@ function ExplorerInner() {
   if (!universe) {
     return (
       <div className="min-h-[60vh] flex flex-col items-center justify-center text-center p-8">
-        <h2 className="text-xl font-bold text-ink mb-2">No Universe Found</h2>
+        <h2 className="text-xl font-bold text-ink mb-2">
+          {isInvalidUniverseId
+            ? "Universe not found"
+            : "Your parallel journey hasn't started yet."}
+        </h2>
         <p className="text-sm text-muted max-w-md mb-6">
-          The requested universe could not be located in your quantum memory.
+          {isInvalidUniverseId
+            ? `No saved universe matches ID "${universeId}". It may have been deleted or the link is invalid.`
+            : "Create your first universe to explore alternate realities, branches, and timelines."}
         </p>
-        <button
-          onClick={() => navigate("/create")}
-          className="px-6 py-2.5 rounded-full bg-accent text-accent-ink font-semibold text-xs transition-colors hover:bg-accent-muted cursor-pointer"
-        >
-          Create a Universe
-        </button>
+        <div className="flex flex-wrap items-center justify-center gap-3">
+          {isInvalidUniverseId && (
+            <button
+              onClick={() => navigate("/saved")}
+              className="px-6 py-2.5 rounded-full bg-surface border border-rule hover:border-accent/40 text-ink font-semibold text-xs transition-colors cursor-pointer"
+            >
+              View saved universes
+            </button>
+          )}
+          <button
+            onClick={() => navigate("/create")}
+            className="px-6 py-2.5 rounded-full bg-accent text-accent-ink font-semibold text-xs transition-colors hover:bg-accent-muted cursor-pointer"
+          >
+            {isInvalidUniverseId ? "Create a universe" : "Create your first universe"}
+          </button>
+        </div>
       </div>
     );
   }
@@ -412,6 +468,16 @@ function ExplorerInner() {
           </AnimatePresence>
         </main>
       </div>
+
+      {universe && (
+        <BranchModal
+          open={branchModalOpen}
+          onClose={() => setBranchModalOpen(false)}
+          universe={universe}
+          initialReality={branchTargetReality || selectedReality}
+          onSuccess={handleBranchSuccess}
+        />
+      )}
     </div>
   );
 }

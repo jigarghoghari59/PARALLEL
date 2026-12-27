@@ -15,7 +15,10 @@ import cors from "cors";
 import helmet from "helmet";
 import { rateLimit } from "express-rate-limit";
 import universeRoutes from "./routes/universeRoutes.js";
+import accountRoutes from "./routes/accountRoutes.js";
 import { errorHandler } from "./middleware/errorHandler.js";
+import { requestLogger } from "./middleware/requestLogger.js";
+import { DEFAULT_GEMINI_MODEL } from "./services/geminiService.js";
 
 const IS_PROD = process.env.NODE_ENV === "production";
 const PORT = process.env.PORT || 5000;
@@ -30,17 +33,35 @@ if (process.env.GEMINI_API_KEY) {
 }
 
 // --- CORS origins ---
-let corsOrigins;
-if (IS_PROD) {
-  if (!process.env.CLIENT_ORIGIN) {
-    console.error("[PARALLEL] FATAL: CLIENT_ORIGIN is required in production. Exiting.");
-    process.exit(1);
-  }
-  corsOrigins = process.env.CLIENT_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean);
-} else {
-  corsOrigins = process.env.CLIENT_ORIGIN
-    ? process.env.CLIENT_ORIGIN.split(",").map((o) => o.trim()).filter(Boolean)
-    : ["http://localhost:5173", "http://localhost:3000"];
+const parseOrigins = (raw) =>
+  (raw || "")
+    .split(",")
+    .map((o) => o.trim().replace(/\/+$/, ""))
+    .filter(Boolean);
+
+const envOrigins = parseOrigins(process.env.CLIENT_ORIGIN);
+
+const allowedOrigins = new Set([
+  "http://localhost:5173",
+  "https://parallell.vercel.app",
+  ...(IS_PROD ? [] : ["http://localhost:3000"]),
+  ...envOrigins,
+]);
+
+// Optional strict Vercel preview-origin validator (never allows all *.vercel.app)
+// Example: VERCEL_PREVIEW_PREFIX=parallel-app matches https://parallel-app-<hash>.vercel.app
+const vercelPreviewPrefix = (process.env.VERCEL_PREVIEW_PREFIX || "").trim();
+const vercelPreviewRegex = vercelPreviewPrefix
+  ? new RegExp(
+      `^https://${vercelPreviewPrefix.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}-[a-z0-9-]+\\.vercel\\.app$`
+    )
+  : null;
+
+function isOriginAllowed(origin) {
+  const normalized = origin.replace(/\/+$/, "");
+  if (allowedOrigins.has(normalized)) return true;
+  if (vercelPreviewRegex && vercelPreviewRegex.test(normalized)) return true;
+  return false;
 }
 
 const app = express();
@@ -51,6 +72,9 @@ app.set("trust proxy", 1);
 // Security headers
 app.use(helmet());
 
+// Request ID + structured JSON logs
+app.use(requestLogger);
+
 // CORS
 app.use(
   cors({
@@ -59,41 +83,23 @@ app.use(
       if (!origin) {
         return callback(null, !IS_PROD);
       }
-      if (corsOrigins.includes(origin)) {
+      if (isOriginAllowed(origin)) {
         return callback(null, true);
       }
-      return callback(new Error("Not allowed by CORS"));
+      const corsError = new Error("Origin not allowed by CORS");
+      corsError.statusCode = 403;
+      corsError.code = "CORS_FORBIDDEN";
+      return callback(corsError);
     },
-    methods: ["GET", "POST", "OPTIONS"],
-    allowedHeaders: ["Content-Type", "Authorization"],
+    credentials: true,
+    methods: ["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
+    allowedHeaders: ["Content-Type", "Authorization", "X-Request-Id"],
+    exposedHeaders: ["X-Request-Id"],
   })
 );
 
 // Body parser — 100kb limit (inputs are short text)
 app.use(express.json({ limit: "100kb" }));
-
-// --- Daily AI cap (in-memory, resets at 00:00 UTC) ---
-const DAILY_AI_LIMIT = parseInt(process.env.DAILY_AI_LIMIT, 10) || 300;
-let dailyCounter = 0;
-let dailyResetDate = new Date().toISOString().slice(0, 10); // YYYY-MM-DD UTC
-
-function dailyCapMiddleware(req, res, next) {
-  const todayUtc = new Date().toISOString().slice(0, 10);
-  if (todayUtc !== dailyResetDate) {
-    dailyCounter = 0;
-    dailyResetDate = todayUtc;
-  }
-  if (dailyCounter >= DAILY_AI_LIMIT) {
-    return res.status(429).json({
-      error: {
-        code: "AI_CAPACITY",
-        message: "The multiverse engine has reached its daily capacity. Please try again tomorrow.",
-      },
-    });
-  }
-  dailyCounter++;
-  next();
-}
 
 // --- General limiter (all /api/ routes; generous limit) ---
 const generalLimiter = rateLimit({
@@ -127,7 +133,7 @@ const aiLimiter = rateLimit({
 app.get("/api/health", generalLimiter, (req, res) => {
   res.json({
     status: "ok",
-    model: process.env.GEMINI_MODEL || "gemini-3.5-flash-lite",
+    model: process.env.GEMINI_MODEL || DEFAULT_GEMINI_MODEL,
     timestamp: new Date().toISOString(),
   });
 });
@@ -135,8 +141,11 @@ app.get("/api/health", generalLimiter, (req, res) => {
 // Apply general limiter to remaining /api/ routes
 app.use("/api/", generalLimiter);
 
-// AI Universe Routes — with AI limiter + daily cap
-app.use("/api/universe", aiLimiter, dailyCapMiddleware, universeRoutes);
+// AI Universe Routes — daily quota is applied per route AFTER crisis check & input validation
+app.use("/api/universe", aiLimiter, universeRoutes);
+
+// Authenticated account management routes (JWT verified via requireAuth)
+app.use("/api/account", accountRoutes);
 
 // Centralized error handler
 app.use(errorHandler);

@@ -11,7 +11,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: GEMINI_MODEL
-        value: gemini-3.8-flash
+        value: gemini-3.5-flash-lite
       - key: MOCK_AI
         value: "false"
       - key: DAILY_AI_LIMIT

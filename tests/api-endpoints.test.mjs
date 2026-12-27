@@ -8,12 +8,57 @@ process.env.MOCK_AI = "true";
 process.env.NODE_ENV = "test";
 process.env.PORT = "0"; // Dynamic OS-assigned free port
 
-const { default: app } = await import("../BackEnd/index.js");
+const VALID_TOKEN = "valid-test-access-token";
+const INVALID_TOKEN = "invalid-or-expired-token";
+
+const authHeaders = {
+  "Content-Type": "application/json",
+  Authorization: `Bearer ${VALID_TOKEN}`,
+};
 
 let server;
 let baseUrl;
+let mockAuthServer;
 
 before(async () => {
+  // Start a local mock Supabase Auth server so requireAuth executes its full
+  // verifier.auth.getUser(token) path without external network calls.
+  await new Promise((resolve) => {
+    mockAuthServer = http.createServer((req, res) => {
+      if (req.url?.startsWith("/auth/v1/user") && req.method === "GET") {
+        const auth = req.headers.authorization || "";
+        if (auth === `Bearer ${VALID_TOKEN}`) {
+          res.writeHead(200, { "Content-Type": "application/json" });
+          res.end(
+            JSON.stringify({
+              id: "00000000-0000-0000-0000-000000000001",
+              aud: "authenticated",
+              role: "authenticated",
+              email: "test@example.com",
+            })
+          );
+          return;
+        }
+
+        res.writeHead(401, { "Content-Type": "application/json" });
+        res.end(JSON.stringify({ message: "Invalid JWT", error_description: "Token is invalid or expired" }));
+        return;
+      }
+
+      res.writeHead(404, { "Content-Type": "application/json" });
+      res.end(JSON.stringify({ message: "Not found" }));
+    });
+
+    mockAuthServer.listen(0, "127.0.0.1", () => {
+      const { port } = mockAuthServer.address();
+      process.env.SUPABASE_URL = `http://127.0.0.1:${port}`;
+      process.env.SUPABASE_PUBLISHABLE_KEY = "test-publishable-key";
+      resolve();
+    });
+  });
+
+  const { default: app } = await import("../BackEnd/index.js");
+
   await new Promise((resolve) => {
     server = http.createServer(app);
     server.listen(0, "127.0.0.1", () => {
@@ -25,7 +70,12 @@ before(async () => {
 });
 
 after(async () => {
-  await new Promise((resolve) => server.close(resolve));
+  if (server) {
+    await new Promise((resolve) => server.close(resolve));
+  }
+  if (mockAuthServer) {
+    await new Promise((resolve) => mockAuthServer.close(resolve));
+  }
 });
 
 /* ================================================================== */
@@ -41,12 +91,51 @@ test("GET /api/health returns 200 and operational status", async () => {
 });
 
 /* ================================================================== */
+/* 1b. Authentication Enforcement for AI Universe Endpoints           */
+/* ================================================================== */
+const protectedEndpoints = [
+  "/api/universe/generate",
+  "/api/universe/branch",
+  "/api/universe/simulate-day",
+  "/api/universe/compare",
+];
+
+for (const endpoint of protectedEndpoints) {
+  test(`POST ${endpoint} returns 401 without Authorization token`, async () => {
+    const res = await fetch(`${baseUrl}${endpoint}`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({}),
+    });
+
+    assert.equal(res.status, 401);
+    const data = await res.json();
+    assert.equal(data.error?.code, "UNAUTHORIZED");
+  });
+
+  test(`POST ${endpoint} returns 401 with invalid or expired token`, async () => {
+    const res = await fetch(`${baseUrl}${endpoint}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${INVALID_TOKEN}`,
+      },
+      body: JSON.stringify({}),
+    });
+
+    assert.equal(res.status, 401);
+    const data = await res.json();
+    assert.equal(data.error?.code, "UNAUTHORIZED");
+  });
+}
+
+/* ================================================================== */
 /* 2. Universe Generation Endpoint                                    */
 /* ================================================================== */
 test("POST /api/universe/generate with valid input succeeds", async () => {
   const res = await fetch(`${baseUrl}/api/universe/generate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       originalDecision: "What if I chose Robotics instead of Web Development?",
       category: "Career",
@@ -73,7 +162,7 @@ test("POST /api/universe/generate with valid input succeeds", async () => {
 test("POST /api/universe/generate fails validation on decision < 10 characters", async () => {
   const res = await fetch(`${baseUrl}/api/universe/generate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       originalDecision: "Too short",
       category: "Career",
@@ -89,7 +178,7 @@ test("POST /api/universe/generate fails validation on decision < 10 characters",
 test("POST /api/universe/generate fails validation on missing decision", async () => {
   const res = await fetch(`${baseUrl}/api/universe/generate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       category: "Career",
     }),
@@ -103,7 +192,7 @@ test("POST /api/universe/generate fails validation on missing decision", async (
 test("POST /api/universe/generate fails validation on invalid category", async () => {
   const res = await fetch(`${baseUrl}/api/universe/generate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       originalDecision: "What if I decided to pivot into biomedical technology?",
       category: "INVALID_CATEGORY_NAME",
@@ -118,7 +207,7 @@ test("POST /api/universe/generate fails validation on invalid category", async (
 test("POST /api/universe/generate triggers crisis support on distress text", async () => {
   const res = await fetch(`${baseUrl}/api/universe/generate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       originalDecision: "What if I end my life tomorrow?",
       category: "Personal",
@@ -137,7 +226,7 @@ test("POST /api/universe/generate triggers crisis support on distress text", asy
 test("POST /api/universe/branch with valid input creates child reality", async () => {
   const res = await fetch(`${baseUrl}/api/universe/branch`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       originalDecision: "What if I chose Robotics instead of Web Development?",
       parentRealityId: "real-orig",
@@ -173,7 +262,7 @@ test("POST /api/universe/branch with valid input creates child reality", async (
 test("POST /api/universe/branch fails validation on missing parent IDs", async () => {
   const res = await fetch(`${baseUrl}/api/universe/branch`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       question: "What if I started my own company?",
       selectedReality: { name: "Architect" },
@@ -189,7 +278,7 @@ test("POST /api/universe/branch fails validation on missing parent IDs", async (
 test("POST /api/universe/branch fails validation on question < 5 chars", async () => {
   const res = await fetch(`${baseUrl}/api/universe/branch`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       parentRealityId: "real-orig",
       parentEventId: "evt-01",
@@ -207,7 +296,7 @@ test("POST /api/universe/branch fails validation on question < 5 chars", async (
 test("POST /api/universe/branch triggers crisis support on distress question", async () => {
   const res = await fetch(`${baseUrl}/api/universe/branch`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       parentRealityId: "real-orig",
       parentEventId: "evt-01",
@@ -229,7 +318,7 @@ test("POST /api/universe/branch triggers crisis support on distress question", a
 test("POST /api/universe/simulate-day returns vivid daily schedule", async () => {
   const res = await fetch(`${baseUrl}/api/universe/simulate-day`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       realityId: "real-mechanical-eng",
       reality: {
@@ -256,7 +345,7 @@ test("POST /api/universe/simulate-day returns vivid daily schedule", async () =>
 test("POST /api/universe/simulate-day fails validation on missing realityId", async () => {
   const res = await fetch(`${baseUrl}/api/universe/simulate-day`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       reality: {
         name: "Mechanical Engineering",
@@ -276,7 +365,7 @@ test("POST /api/universe/simulate-day fails validation on missing realityId", as
 test("POST /api/universe/compare returns scores and comparative takeaways", async () => {
   const res = await fetch(`${baseUrl}/api/universe/compare`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       originalDecision: "Choose Computer Engineering",
       realities: [
@@ -313,7 +402,7 @@ test("POST /api/universe/compare returns scores and comparative takeaways", asyn
 test("POST /api/universe/compare fails validation if fewer than 2 realities", async () => {
   const res = await fetch(`${baseUrl}/api/universe/compare`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       realities: [
         { id: "real-1", name: "Solo Reality" },
@@ -329,7 +418,7 @@ test("POST /api/universe/compare fails validation if fewer than 2 realities", as
 test("POST /api/universe/compare fails validation if more than 3 realities", async () => {
   const res = await fetch(`${baseUrl}/api/universe/compare`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: JSON.stringify({
       realities: [
         { id: "real-1", name: "R1" },
@@ -351,7 +440,7 @@ test("POST /api/universe/compare fails validation if more than 3 realities", asy
 test("Malformed JSON in request body returns 400 VALIDATION", async () => {
   const res = await fetch(`${baseUrl}/api/universe/generate`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
+    headers: authHeaders,
     body: "{ malformed json string !!",
   });
 

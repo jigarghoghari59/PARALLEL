@@ -134,22 +134,41 @@ export default function CreateUniverse() {
       const hasOriginal = realities.some((r) => r.type === "original");
 
       if (!hasOriginal) {
+        const rootRealityId = `real-orig-${Date.now()}`;
         const rootReality = {
-          id: `real-orig-${Date.now()}`,
+          id: rootRealityId,
           universeId,
           name: "Original Timeline",
           type: "original",
-          status: "Baseline reality",
-          description: `Baseline path proceeding with decision: ${trimmedDecision}`,
+          parentRealityId: null,
+          parentEventId: null,
+          summary: `Baseline path proceeding with decision: ${trimmedDecision}`,
+          career: "",
+          industry: "",
+          location: "",
+          skills: [],
+          opportunities: [],
+          challenges: [],
+          outcome: "",
+          image: getSubjectImage(
+            { name: "Original Timeline", summary: trimmedDecision },
+            { originalDecision: trimmedDecision, category }
+          ),
           events: [
             {
               id: `evt-${Date.now()}-1`,
+              order: 1,
               year: new Date().getFullYear(),
               title: "Divergence Point",
               description: `Initial turning point: ${trimmedDecision}`,
-              impact: "neutral",
+              category: category || "Milestone",
+              skills: [],
+              opportunities: [],
+              challenges: [],
+              consequences: "",
             },
           ],
+          simulations: [],
         };
         realities = [rootReality, ...realities];
       }

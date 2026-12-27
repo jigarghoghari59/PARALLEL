@@ -7,12 +7,47 @@ import {
   Bell,
   X,
   Menu,
+  LogOut,
+  LayoutDashboard,
+  Settings as SettingsIcon,
 } from "lucide-react";
 import { settingsService } from "../../services/settingsService";
+import { useAuth } from "../../context/AuthContext";
+
+function getInitials(name, email) {
+  const source = (name || "").trim();
+  if (source) {
+    const parts = source.split(/\s+/).filter(Boolean);
+    if (parts.length >= 2) return `${parts[0][0]}${parts[parts.length - 1][0]}`.toUpperCase();
+    return source.slice(0, 2).toUpperCase();
+  }
+  const cleanEmail = (email || "").trim();
+  if (cleanEmail) return cleanEmail.slice(0, 2).toUpperCase();
+  return "P";
+}
 
 export const LandingNav = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const { user, isAuthenticated, logout } = useAuth();
+
+  const displayName = user?.name || user?.user_metadata?.full_name || user?.email?.split("@")[0] || "Explorer";
+  const displayEmail = user?.email || "";
+  const initials = getInitials(displayName, displayEmail);
+
+  const [profileMenuOpen, setProfileMenuOpen] = useState(false);
+  const profileMenuRef = useRef(null);
+
+  const handleSignOut = async () => {
+    try {
+      await logout();
+      setProfileMenuOpen(false);
+      setMobileMenuOpen(false);
+      navigate("/", { replace: true });
+    } catch (err) {
+      console.error("Sign out failed:", err);
+    }
+  };
 
   // Scroll detection for dynamic navigation styling
   const [isScrolled, setIsScrolled] = useState(false);
@@ -80,6 +115,7 @@ export const LandingNav = () => {
       }
       if (e.key === "Escape") {
         setShowNotifications(false);
+        setProfileMenuOpen(false);
         setMobileMenuOpen(false);
       }
     };
@@ -87,10 +123,23 @@ export const LandingNav = () => {
     return () => window.removeEventListener("keydown", handleKeyDown);
   }, []);
 
+  // Close profile dropdown on outside click
+  useEffect(() => {
+    if (!profileMenuOpen) return undefined;
+    const handleClickOutside = (e) => {
+      if (profileMenuRef.current && !profileMenuRef.current.contains(e.target)) {
+        setProfileMenuOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", handleClickOutside);
+    return () => document.removeEventListener("mousedown", handleClickOutside);
+  }, [profileMenuOpen]);
+
   // Close menus on route change
   useEffect(() => {
     setMobileMenuOpen(false);
     setShowNotifications(false);
+    setProfileMenuOpen(false);
   }, [location.pathname]);
 
   const handleSearchSubmit = (e) => {
@@ -295,21 +344,96 @@ export const LandingNav = () => {
               </AnimatePresence>
             </div>
 
-            {/* Profile Avatar & Drawer Link */}
-            <Link
-              to="/settings"
-              aria-label="Settings and profile"
-              className="relative w-8 h-8 rounded-full border border-rule overflow-hidden group shrink-0 hover:border-accent/60 transition-colors"
-            >
-              <img
-                src={
-                  profile.avatar ||
-                  "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85"
-                }
-                alt={profile.name || "User profile"}
-                className="w-full h-full object-cover grayscale opacity-90"
-              />
-            </Link>
+            {/* Auth Controls / Profile Avatar Menu */}
+            {!isAuthenticated ? (
+              <div className="hidden sm:flex items-center gap-2 shrink-0">
+                <Link
+                  to="/login"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-medium text-muted hover:text-ink border border-rule bg-surface hover:bg-card whitespace-nowrap transition-colors"
+                >
+                  Sign in
+                </Link>
+                <Link
+                  to="/signup"
+                  className="px-3.5 py-1.5 rounded-full text-xs font-semibold bg-accent text-accent-ink hover:opacity-90 whitespace-nowrap transition-opacity"
+                >
+                  Sign up
+                </Link>
+              </div>
+            ) : (
+              <div ref={profileMenuRef} className="relative shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setProfileMenuOpen((prev) => !prev)}
+                  aria-label="Open profile menu"
+                  aria-expanded={profileMenuOpen}
+                  aria-haspopup="menu"
+                  title={displayEmail || displayName}
+                  className="relative w-8 h-8 rounded-full border border-rule overflow-hidden shrink-0 hover:border-accent/60 focus-visible:outline-2 focus-visible:outline-focus transition-colors cursor-pointer flex items-center justify-center bg-surface text-[11px] font-semibold text-accent"
+                >
+                  {profile.avatar ? (
+                    <img
+                      src={profile.avatar}
+                      alt={displayName}
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <span aria-hidden="true">{initials}</span>
+                  )}
+                </button>
+
+                <AnimatePresence>
+                  {profileMenuOpen && (
+                    <motion.div
+                      role="menu"
+                      aria-label="Profile menu"
+                      initial={{ opacity: 0, y: 8, scale: 0.96 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: 8, scale: 0.96 }}
+                      transition={{ duration: 0.16 }}
+                      className="absolute right-0 mt-3 w-60 rounded-card bg-card border border-rule p-2 shadow-2xl z-50"
+                    >
+                      <div className="px-3 py-2.5 border-b border-rule mb-1.5">
+                        <p className="text-xs font-semibold text-ink truncate">{displayName}</p>
+                        {displayEmail && (
+                          <p className="text-[11px] text-muted truncate mt-0.5">{displayEmail}</p>
+                        )}
+                      </div>
+
+                      <Link
+                        role="menuitem"
+                        to="/dashboard"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-ink hover:bg-surface transition-colors"
+                      >
+                        <LayoutDashboard size={14} className="text-muted shrink-0" aria-hidden="true" />
+                        <span>Dashboard</span>
+                      </Link>
+
+                      <Link
+                        role="menuitem"
+                        to="/settings"
+                        onClick={() => setProfileMenuOpen(false)}
+                        className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-ink hover:bg-surface transition-colors"
+                      >
+                        <SettingsIcon size={14} className="text-muted shrink-0" aria-hidden="true" />
+                        <span>Settings</span>
+                      </Link>
+
+                      <button
+                        type="button"
+                        role="menuitem"
+                        onClick={handleSignOut}
+                        className="w-full flex items-center gap-2.5 px-3 py-2 rounded-lg text-xs text-red-300 hover:bg-red-500/10 transition-colors cursor-pointer mt-1 border-t border-rule pt-2.5"
+                      >
+                        <LogOut size={14} className="shrink-0" aria-hidden="true" />
+                        <span>Log out</span>
+                      </button>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+              </div>
+            )}
 
             {/* Mobile Menu Trigger Button */}
             <button
@@ -367,6 +491,69 @@ export const LandingNav = () => {
                   })}
                 </div>
               </div>
+            </div>
+
+            <div className="pt-6 border-t border-rule flex flex-col gap-2.5">
+              {!isAuthenticated ? (
+                <>
+                  <Link
+                    to="/login"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full text-center py-2.5 rounded-full border border-rule bg-surface text-sm font-medium text-ink hover:bg-card transition-colors"
+                  >
+                    Sign in
+                  </Link>
+                  <Link
+                    to="/signup"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full text-center py-2.5 rounded-full bg-accent text-accent-ink text-sm font-semibold hover:opacity-90 transition-opacity"
+                  >
+                    Sign up
+                  </Link>
+                </>
+              ) : (
+                <div className="flex flex-col gap-2">
+                  <div className="flex items-center gap-3 px-3 py-2.5 rounded-xl bg-surface border border-rule mb-1">
+                    <div className="w-9 h-9 rounded-full border border-rule bg-card flex items-center justify-center text-xs font-semibold text-accent overflow-hidden shrink-0">
+                      {profile.avatar ? (
+                        <img src={profile.avatar} alt={displayName} className="w-full h-full object-cover" />
+                      ) : (
+                        <span aria-hidden="true">{initials}</span>
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <p className="text-sm font-semibold text-ink truncate">{displayName}</p>
+                      {displayEmail && (
+                        <p className="text-xs text-muted truncate">{displayEmail}</p>
+                      )}
+                    </div>
+                  </div>
+                  <Link
+                    to="/dashboard"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full border border-rule bg-surface text-sm font-medium text-ink hover:bg-card transition-colors"
+                  >
+                    <LayoutDashboard size={15} aria-hidden="true" />
+                    <span>Dashboard</span>
+                  </Link>
+                  <Link
+                    to="/settings"
+                    onClick={() => setMobileMenuOpen(false)}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full border border-rule bg-surface text-sm font-medium text-ink hover:bg-card transition-colors"
+                  >
+                    <SettingsIcon size={15} aria-hidden="true" />
+                    <span>Settings</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-full border border-red-500/40 bg-red-500/10 text-sm font-medium text-red-300 cursor-pointer"
+                  >
+                    <LogOut size={15} aria-hidden="true" />
+                    <span>Log out</span>
+                  </button>
+                </div>
+              )}
             </div>
           </motion.div>
         )}

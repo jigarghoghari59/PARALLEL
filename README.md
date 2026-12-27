@@ -109,7 +109,7 @@ Deploy the Express API server to [Render](https://render.com) using the included
    - **Health Check Path**: `/api/health`
 3. **Environment Variables** (set in the Render dashboard under **Environment**):
    - `NODE_ENV`: `production`
-   - `GEMINI_MODEL`: `gemini-3.8-flash`
+   - `GEMINI_MODEL`: `gemini-3.5-flash-lite`
    - `MOCK_AI`: `false` (set `true` only for mock testing)
    - `DAILY_AI_LIMIT`: `300`
    - `GEMINI_API_KEY`: Your secret Google Gemini API key
