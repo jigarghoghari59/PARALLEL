@@ -34,19 +34,18 @@ test("SAMPLE_UNIVERSES contains exactly two seed universes", () => {
   assert.equal(SAMPLE_UNIVERSES[1].id, "uni-tech-ent-02");
 });
 
-test("Idempotent seeding on empty storage", () => {
+test("Initializes empty array on empty storage", () => {
   globalThis.window.localStorage.clear();
   const initial = universeService.getAll();
-  assert.equal(initial.length, 2, "Should initialize exactly 2 demo universes");
+  assert.deepEqual(initial, [], "Should initialize as an empty array");
 
-  // Call again — must remain 2
+  // Call again — must remain empty
   const second = universeService.getAll();
-  assert.equal(second.length, 2, "Second read must not duplicate demo universes");
-  assert.equal(second[0].id, "uni-computer-eng-01");
-  assert.equal(second[1].id, "uni-tech-ent-02");
+  assert.deepEqual(second, [], "Second read must remain empty");
+  assert.equal(globalThis.window.localStorage.getItem("parallel.universes"), "[]");
 });
 
-test("save() persists new universe without altering demo seeds", () => {
+test("save() persists new universe into empty storage", () => {
   const newUni = universeService.save({
     title: "New AI Researcher Path",
     originalDecision: "Pursue AI Research",
@@ -56,7 +55,7 @@ test("save() persists new universe without altering demo seeds", () => {
 
   assert.ok(newUni.id.startsWith("u-"), "Should assign generated universe ID");
   const all = universeService.getAll();
-  assert.equal(all.length, 3, "Total universes should now be 3");
+  assert.equal(all.length, 1, "Total universes should now be 1");
   assert.equal(all[0].id, newUni.id, "Newly created universe should be prepended");
 });
 
