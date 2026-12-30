@@ -201,10 +201,10 @@ export const BranchModal = ({
       onClose={loading ? undefined : onClose}
       title=""
       maxWidth="max-w-xl"
-      className="p-0 overflow-hidden bg-card border border-rule"
+      className="bg-card border border-rule"
     >
       {/* Header Banner */}
-      <div className="relative px-6 pt-6 pb-4 border-b border-rule bg-gradient-to-b from-white/[0.04] to-transparent overflow-hidden">
+      <div className="relative px-4 pt-4 pb-3 sm:px-6 sm:pt-6 sm:pb-4 border-b border-rule bg-gradient-to-b from-white/[0.04] to-transparent overflow-hidden">
         <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-accent/40 to-transparent pointer-events-none" />
         <div className="flex items-center gap-2 mb-2">
           <div className="w-7 h-7 rounded-full bg-surface border border-accent/30 flex items-center justify-center text-accent">
@@ -222,9 +222,9 @@ export const BranchModal = ({
         </p>
       </div>
 
-      <div className="p-6 space-y-5">
+      <div className="p-4 sm:p-6 space-y-4 sm:space-y-5">
         {/* Branch Origin Anchor Card */}
-        <div className="bg-surface border border-rule rounded-card p-4 space-y-3 relative overflow-hidden">
+        <div className="bg-surface border border-rule rounded-card p-3 sm:p-4 space-y-3 relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
           <div className="text-xs font-semibold text-muted flex items-center gap-1.5">
             <Clock size={12} className="text-accent" aria-hidden="true" />
@@ -232,7 +232,7 @@ export const BranchModal = ({
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
+            <div className="min-w-0">
               <label htmlFor="parent-reality-select" className="block text-xs text-muted mb-1 font-medium">
                 Parent reality:
               </label>
@@ -241,7 +241,7 @@ export const BranchModal = ({
                 disabled={loading}
                 value={selectedRealityId}
                 onChange={handleRealityChange}
-                className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 text-xs text-ink outline-none transition-colors"
+                className="w-full min-w-0 min-h-[44px] md:min-h-0 bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 text-base md:text-xs text-ink outline-none transition-colors"
               >
                 {realities.map((r, i) => (
                   <option key={r.id} value={r.id} className="bg-paper text-ink">
@@ -251,7 +251,7 @@ export const BranchModal = ({
               </select>
             </div>
 
-            <div>
+            <div className="min-w-0">
               <label htmlFor="starting-event-select" className="block text-xs text-muted mb-1 font-medium">
                 Starting event (year):
               </label>
@@ -260,7 +260,7 @@ export const BranchModal = ({
                 disabled={loading}
                 value={selectedEventId}
                 onChange={(e) => setSelectedEventId(e.target.value)}
-                className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 text-xs text-ink outline-none transition-colors"
+                className="w-full min-w-0 min-h-[44px] md:min-h-0 bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 text-base md:text-xs text-ink outline-none transition-colors"
               >
                 {activeEvents.map((evt) => (
                   <option key={evt.id} value={evt.id} className="bg-paper text-ink">
@@ -272,9 +272,9 @@ export const BranchModal = ({
           </div>
 
           {activeEvent && (
-            <div className="pt-2 border-t border-rule text-xs text-muted flex items-center gap-1.5">
-              <span className="text-accent font-medium">Point of divergence:</span>
-              <span className="text-ink font-semibold truncate">
+            <div className="pt-2 border-t border-rule text-xs text-muted flex items-center gap-1.5 min-w-0">
+              <span className="text-accent font-medium shrink-0">Point of divergence:</span>
+              <span className="text-ink font-semibold truncate min-w-0">
                 {activeEvent.year}: {activeEvent.title}
               </span>
             </div>
@@ -283,7 +283,7 @@ export const BranchModal = ({
 
         {/* What If Question Input */}
         <div>
-          <div className="flex items-center justify-between mb-1.5">
+          <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
             <label htmlFor="branch-question-input" className="text-xs font-bold text-ink flex items-center gap-1.5">
               <GitFork size={13} className="text-accent" aria-hidden="true" />
               <span>What if…? (The turning question)</span>
@@ -309,25 +309,25 @@ export const BranchModal = ({
             value={question}
             onChange={(e) => setQuestion(e.target.value)}
             placeholder="e.g. What if I accepted an international fellowship in bio-robotics? or What if I joined an early AI startup instead?"
-            className="w-full bg-card border border-rule focus:border-accent rounded-card px-4 py-3 text-xs text-ink placeholder:text-muted/50 outline-none resize-none transition-colors"
+            className="w-full min-h-[44px] md:min-h-0 bg-card border border-rule focus:border-accent rounded-card px-4 py-3 text-base md:text-xs text-ink placeholder:text-muted/50 outline-none resize-none transition-colors"
           />
         </div>
 
         {/* Duration selector */}
-        <div className="flex items-center justify-between bg-surface border border-rule rounded-card px-4 py-3 relative overflow-hidden">
+        <div className="flex flex-col items-start sm:flex-row sm:items-center justify-between gap-3 bg-surface border border-rule rounded-card px-4 py-3 relative overflow-hidden">
           <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
           <div>
             <div className="text-xs font-semibold text-ink">Branch horizon</div>
             <div className="text-xs text-muted">How many years into this alternate path to simulate</div>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             {[5, 10, 20].map((yrs) => (
               <button
                 key={yrs}
                 type="button"
                 disabled={loading}
                 onClick={() => setDurationYears(yrs)}
-                className={`px-3 py-1 rounded-md text-xs font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus ${
+                className={`px-3 py-1 min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 flex items-center justify-center rounded-md text-xs font-medium transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus ${
                   durationYears === yrs
                     ? "bg-accent text-accent-ink font-semibold"
                     : "bg-card border border-rule hover:border-white/20 text-muted hover:text-ink"
@@ -369,17 +369,17 @@ export const BranchModal = ({
         {error && (
           <div className="p-3 rounded-card bg-error/10 border border-error/30 text-xs text-ink flex items-start gap-2.5">
             <AlertCircle size={15} className="text-error shrink-0 mt-0.5" aria-hidden="true" />
-            <div className="flex-1 leading-relaxed">{error}</div>
+            <div className="flex-1 min-w-0 break-words leading-relaxed">{error}</div>
           </div>
         )}
 
         {/* Action Buttons */}
-        <div className="flex items-center justify-end gap-3 pt-2">
+        <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
           <button
             type="button"
             disabled={loading}
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-surface border border-rule hover:border-accent/40 text-xs text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+            className="px-4 py-2 min-h-[44px] md:min-h-0 rounded-lg bg-surface border border-rule hover:border-accent/40 text-xs text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
           >
             Cancel
           </button>
@@ -388,7 +388,7 @@ export const BranchModal = ({
             type="button"
             disabled={loading}
             onClick={handleSubmit}
-            className="px-5 py-2 rounded-lg bg-accent hover:bg-accent-muted text-accent-ink font-semibold text-xs flex items-center gap-2 transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-nowrap focus-visible:outline-2 focus-visible:outline-focus"
+            className="px-5 py-2 min-h-[44px] md:min-h-0 rounded-lg bg-accent hover:bg-accent-muted text-accent-ink font-semibold text-xs flex items-center justify-center gap-2 transition-colors active:scale-95 disabled:opacity-40 disabled:cursor-not-allowed cursor-pointer whitespace-normal sm:whitespace-nowrap text-center focus-visible:outline-2 focus-visible:outline-focus"
           >
             {loading ? (
               <>

@@ -16,7 +16,7 @@ export const Textarea = React.forwardRef(
             ref={ref}
             rows={rows}
             className={cn(
-              "w-full bg-card border border-rule focus:border-accent rounded-card px-4 py-3 text-sm text-ink placeholder-muted/50 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-1 transition-colors resize-y leading-relaxed",
+              "w-full bg-card border border-rule focus:border-accent rounded-card px-4 py-3 text-base md:text-sm text-ink placeholder-muted/50 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-1 transition-colors resize-y leading-relaxed",
               error && "border-error/60 focus:border-error",
               className
             )}

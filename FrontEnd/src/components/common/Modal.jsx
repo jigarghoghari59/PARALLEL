@@ -24,7 +24,7 @@ export const Modal = ({
   if (!open) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4">
       {/* Backdrop */}
       <div
         className="fixed inset-0 bg-black/85 transition-opacity"
@@ -38,27 +38,27 @@ export const Modal = ({
         aria-modal="true"
         aria-label={title || "Dialog window"}
         className={cn(
-          "relative z-10 w-full bg-card border border-rule rounded-card p-6 sm:p-7 shadow-2xl text-ink overflow-hidden",
+          "relative z-10 w-full bg-card border border-rule rounded-card p-4 sm:p-7 shadow-2xl text-ink overflow-hidden max-h-[90dvh] flex flex-col",
           maxWidth,
           className
         )}
       >
         <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
 
-        <div className="flex items-center justify-between pb-3.5 border-b border-rule mb-5">
+        <div className="flex items-center justify-between gap-2 pb-3.5 border-b border-rule mb-4 sm:mb-5 shrink-0">
           <h3 className="text-base font-bold text-ink">
             {title}
           </h3>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-full bg-surface border border-rule hover:border-accent/50 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-1"
+            className="w-11 h-11 md:w-8 md:h-8 shrink-0 rounded-full bg-surface border border-rule hover:border-accent/50 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-1"
             aria-label="Close dialog"
           >
             <X size={15} aria-hidden="true" />
           </button>
         </div>
 
-        <div>{children}</div>
+        <div className="overflow-y-auto overscroll-contain min-h-0 min-w-0 flex-1">{children}</div>
       </div>
     </div>
   );

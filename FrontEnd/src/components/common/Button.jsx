@@ -15,10 +15,10 @@ export const Button = ({
     "inline-flex items-center justify-center gap-2 font-medium transition-colors transition-transform duration-150 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 select-none cursor-pointer disabled:opacity-50 disabled:pointer-events-none active:scale-[0.98]";
 
   const sizes = {
-    sm: cn("px-3 py-1.5 text-xs", pill ? "rounded-full" : "rounded-md"),
-    md: cn("px-4 py-2 text-sm", pill ? "rounded-full" : "rounded-lg"),
-    lg: cn("px-5 py-2.5 text-sm", pill ? "rounded-full" : "rounded-xl"),
-    icon: "w-8 h-8 p-0 rounded-full",
+    sm: cn("px-3 py-1.5 min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 text-xs", pill ? "rounded-full" : "rounded-md"),
+    md: cn("px-4 py-2 min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 text-sm", pill ? "rounded-full" : "rounded-lg"),
+    lg: cn("px-5 py-2.5 min-h-[44px] min-w-[44px] md:min-h-0 md:min-w-0 text-sm", pill ? "rounded-full" : "rounded-xl"),
+    icon: "w-8 h-8 min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 p-0 rounded-full",
   };
 
   const variants = {

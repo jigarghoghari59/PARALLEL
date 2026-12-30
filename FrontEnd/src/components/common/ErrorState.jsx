@@ -26,7 +26,7 @@ export const ErrorState = ({
       {onRetry && (
         <button
           onClick={onRetry}
-          className="inline-flex items-center gap-2 px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:bg-accent/80 text-accent-ink font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+          className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] md:min-h-0 rounded-btn bg-accent hover:bg-accent/90 active:bg-accent/80 text-accent-ink font-semibold text-xs transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
         >
           <RotateCcw size={13} aria-hidden="true" />
           <span>Retry operation</span>

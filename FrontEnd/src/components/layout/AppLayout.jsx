@@ -70,13 +70,13 @@ export const AppLayout = ({ children }) => {
       <LandingNav />
 
       {/* 4. Main Page Content Container */}
-      <main className="w-full flex-1 flex flex-col relative z-10 pt-20 sm:pt-24 min-h-[calc(100dvh-160px)]">
+      <main className="w-full min-w-0 max-w-full flex-1 flex flex-col relative z-10 pt-20 sm:pt-24 min-h-[calc(100dvh-160px)]">
         <motion.div
           key={location.pathname}
           initial={{ opacity: 0, y: 6 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-          className="w-full flex-1 flex flex-col"
+          className="w-full min-w-0 max-w-full flex-1 flex flex-col"
         >
           {children}
         </motion.div>

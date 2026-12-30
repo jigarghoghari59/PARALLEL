@@ -15,7 +15,7 @@ export const Input = React.forwardRef(
           <input
             ref={ref}
             className={cn(
-              "w-full bg-card border border-rule focus:border-accent rounded-card px-4 py-2.5 text-sm text-ink placeholder-muted/50 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-1 transition-colors",
+              "w-full bg-card border border-rule focus:border-accent rounded-card px-4 py-2.5 text-base md:text-sm text-ink placeholder-muted/50 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-1 transition-colors",
               error && "border-error/60 focus:border-error",
               className
             )}

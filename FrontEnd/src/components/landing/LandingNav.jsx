@@ -97,8 +97,8 @@ export const LandingNav = () => {
   // Lock background & Lenis scroll while mobile drawer is open, auto-close at >=768px
   useEffect(() => {
     if (!mobileMenuOpen) return;
-    const prevBodyOverflow = document.body.style.overflow;
-    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverflow = document.body.style.overflow === "hidden" ? "" : document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow === "hidden" ? "" : document.documentElement.style.overflow;
     const prevBodyOverscroll = document.body.style.overscrollBehavior;
     const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
 
@@ -186,7 +186,7 @@ export const LandingNav = () => {
             : "py-3.5 md:py-5 bg-transparent border-b border-transparent"
         } px-4 sm:px-6 lg:px-12`}
       >
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-2 md:gap-4">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between lg:grid lg:grid-cols-[1fr_auto_1fr] gap-2 lg:gap-4">
           {/* Left: Brand Logo */}
           <Link to="/" data-page-logo="" className="flex items-center gap-2.5 group shrink-0 justify-self-start min-h-[44px] md:min-h-0">
             <motion.div
@@ -228,7 +228,7 @@ export const LandingNav = () => {
                     key={item.to}
                     to={item.to}
                     data-page-voce=""
-                    className={`relative px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap select-none transition-colors duration-200 ease-out group ${
+                    className={`relative px-2.5 lg:px-4 py-1.5 rounded-full text-xs font-medium whitespace-nowrap select-none transition-colors duration-200 ease-out group ${
                       isActive ? "text-accent-ink" : "text-muted hover:text-ink"
                     }`}
                   >
@@ -248,7 +248,7 @@ export const LandingNav = () => {
                       }`}
                     />
                     <span
-                      className={`absolute bottom-1 left-4 right-4 h-[1.5px] bg-accent/80 origin-left transition-transform duration-200 ease-out pointer-events-none ${
+                      className={`absolute bottom-1 left-2.5 right-2.5 lg:left-4 lg:right-4 h-[1.5px] bg-accent/80 origin-left transition-transform duration-200 ease-out pointer-events-none ${
                         isActive ? "scale-x-0 opacity-0" : "scale-x-0 group-hover:scale-x-100"
                       }`}
                     />
@@ -263,14 +263,14 @@ export const LandingNav = () => {
           {/* Right: Search + Notifications + Profile */}
           <div data-page-nav-right="" className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 justify-self-end">
             {/* Search Pill: Fixed container prevents layout shifts, while form expands cleanly to the left */}
-            <div className="hidden sm:block relative w-44 lg:w-48 h-11 md:h-8">
+            <div className="hidden sm:block relative w-44 md:w-32 lg:w-48 h-11 md:h-8">
               <form
                 onSubmit={handleSearchSubmit}
                 onClick={() => searchInputRef.current?.focus()}
                 className={`absolute right-0 top-0 h-11 md:h-8 rounded-full bg-card border flex items-center gap-2 px-3 transition-[width,border-color,box-shadow] duration-200 ease-out cursor-text ${
                   searchFocused
                     ? "w-64 lg:w-72 border-accent shadow-md shadow-accent/5 z-20"
-                    : "w-44 lg:w-48 border-rule hover:border-white/20 z-10"
+                    : "w-44 md:w-32 lg:w-48 border-rule hover:border-white/20 z-10"
                 }`}
               >
                 <Search
