@@ -68,6 +68,7 @@ export const LandingNav = () => {
 
   // Notifications state
   const [showNotifications, setShowNotifications] = useState(false);
+  const notificationsRef = useRef(null);
   const [notifications] = useState([
     {
       id: "n1",
@@ -144,6 +145,11 @@ export const LandingNav = () => {
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
+    setMobileMenuOpen(false);
+    setShowNotifications(false);
+    if (document.activeElement instanceof HTMLElement) {
+      document.activeElement.blur();
+    }
     if (searchQuery.trim()) {
       navigate(`/explore?search=${encodeURIComponent(searchQuery.trim())}`);
     } else {
@@ -163,15 +169,16 @@ export const LandingNav = () => {
     <>
       <header
         data-page-nav=""
+        data-lenis-prevent={mobileMenuOpen ? "" : undefined}
         className={`fixed top-0 inset-x-0 z-50 transition-[padding,background-color,border-color,box-shadow] duration-200 ease-out ${
           isScrolled
-            ? "py-3 bg-paper/95 border-b border-rule shadow-lg backdrop-blur-sm"
-            : "py-5 bg-transparent border-b border-transparent"
+            ? "py-2.5 md:py-3 bg-paper/95 border-b border-rule shadow-lg backdrop-blur-sm"
+            : "py-3.5 md:py-5 bg-transparent border-b border-transparent"
         } px-4 sm:px-6 lg:px-12`}
       >
-        <div className="max-w-[1440px] mx-auto flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-4">
+        <div className="max-w-[1440px] mx-auto flex items-center justify-between md:grid md:grid-cols-[1fr_auto_1fr] gap-2 md:gap-4">
           {/* Left: Brand Logo */}
-          <Link to="/" data-page-logo="" className="flex items-center gap-2.5 group shrink-0 justify-self-start">
+          <Link to="/" data-page-logo="" className="flex items-center gap-2.5 group shrink-0 justify-self-start min-h-[44px] md:min-h-0">
             <motion.div
               initial={{ opacity: 0, scale: 0.9 }}
               animate={{ opacity: 1, scale: 1 }}
@@ -244,13 +251,13 @@ export const LandingNav = () => {
           </LayoutGroup>
 
           {/* Right: Search + Notifications + Profile */}
-          <div data-page-nav-right="" className="flex items-center gap-2.5 shrink-0 justify-self-end">
+          <div data-page-nav-right="" className="flex items-center gap-1.5 sm:gap-2.5 shrink-0 justify-self-end">
             {/* Search Pill: Fixed container prevents layout shifts, while form expands cleanly to the left */}
-            <div className="hidden sm:block relative w-44 lg:w-48 h-8">
+            <div className="hidden sm:block relative w-44 lg:w-48 h-11 md:h-8">
               <form
                 onSubmit={handleSearchSubmit}
                 onClick={() => searchInputRef.current?.focus()}
-                className={`absolute right-0 top-0 h-8 rounded-full bg-card border flex items-center gap-2 px-3 transition-[width,border-color,box-shadow] duration-200 ease-out cursor-text ${
+                className={`absolute right-0 top-0 h-11 md:h-8 rounded-full bg-card border flex items-center gap-2 px-3 transition-[width,border-color,box-shadow] duration-200 ease-out cursor-text ${
                   searchFocused
                     ? "w-64 lg:w-72 border-accent shadow-md shadow-accent/5 z-20"
                     : "w-44 lg:w-48 border-rule hover:border-white/20 z-10"
@@ -271,24 +278,24 @@ export const LandingNav = () => {
                   onChange={(e) => setSearchQuery(e.target.value)}
                   onFocus={() => setSearchFocused(true)}
                   onBlur={() => setSearchFocused(false)}
-                  className="bg-transparent text-xs text-ink placeholder:text-muted/60 focus:outline-none w-full"
+                  className="bg-transparent text-base md:text-xs text-ink placeholder:text-muted/60 focus:outline-none w-full"
                 />
               </form>
             </div>
 
             {/* Notification Bell */}
-            <div className="relative">
+            <div ref={notificationsRef} className="relative">
               <button
-                onClick={() => setShowNotifications((prev) => !prev)}
+                onClick={toggleNotifications}
                 aria-label="Notifications"
-                className={`relative w-8 h-8 rounded-full border flex items-center justify-center transition-colors duration-150 cursor-pointer ${
+                className={`relative w-11 h-11 md:w-8 md:h-8 rounded-full border flex items-center justify-center transition-colors duration-150 cursor-pointer ${
                   showNotifications
                     ? "bg-accent text-accent-ink border-accent"
                     : "bg-surface hover:bg-card text-muted hover:text-ink border-rule"
                 }`}
               >
                 <Bell size={13} aria-hidden="true" />
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
+                <span className="absolute top-2.5 right-2.5 md:top-1.5 md:right-1.5 w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
               </button>
 
               {/* Notification Popover */}
@@ -299,7 +306,9 @@ export const LandingNav = () => {
                     animate={{ opacity: 1, y: 0, scale: 1 }}
                     exit={{ opacity: 0, y: 8, scale: 0.96 }}
                     transition={{ duration: 0.18 }}
-                    className="absolute right-0 mt-3 w-80 sm:w-88 rounded-card bg-card border border-rule p-4 shadow-2xl z-50"
+                    className={`fixed left-4 right-4 ${
+                      isScrolled ? "top-[72px]" : "top-[80px]"
+                    } sm:absolute sm:left-auto sm:right-0 sm:top-auto sm:mt-3 w-auto sm:w-88 max-h-[calc(100dvh-96px)] overflow-y-auto sm:max-h-none sm:overflow-visible rounded-card bg-card border border-rule p-4 shadow-2xl z-50`}
                   >
                     <div className="flex items-center justify-between pb-3 mb-3 border-b border-rule">
                       <div className="flex items-center gap-2">
@@ -310,7 +319,7 @@ export const LandingNav = () => {
                       </div>
                       <button
                         onClick={() => setShowNotifications(false)}
-                        className="text-muted hover:text-ink text-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+                        className="min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center -mr-2.5 -my-2 md:m-0 text-muted hover:text-ink text-xs cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
                         aria-label="Close notifications"
                       >
                         <X size={13} aria-hidden="true" />
@@ -335,7 +344,7 @@ export const LandingNav = () => {
                     <Link
                       to="/explore"
                       onClick={() => setShowNotifications(false)}
-                      className="mt-3 block text-center py-2 rounded-lg bg-surface hover:bg-card text-xs font-medium text-accent border border-rule transition-colors"
+                      className="mt-3 flex items-center justify-center min-h-[44px] md:min-h-0 md:block md:text-center md:py-2 rounded-lg bg-surface hover:bg-card text-xs font-medium text-accent border border-rule transition-colors"
                     >
                       View multiverse telemetry
                     </Link>
@@ -437,9 +446,9 @@ export const LandingNav = () => {
 
             {/* Mobile Menu Trigger Button */}
             <button
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
+              onClick={toggleMobileMenu}
               aria-label="Toggle mobile menu"
-              className="md:hidden w-8 h-8 rounded-full border border-rule bg-surface flex items-center justify-center text-ink hover:border-white/20 transition-colors cursor-pointer"
+              className="md:hidden w-11 h-11 rounded-full border border-rule bg-surface flex items-center justify-center text-ink hover:border-white/20 transition-colors cursor-pointer"
             >
               {mobileMenuOpen ? <X size={15} aria-hidden="true" /> : <Menu size={15} aria-hidden="true" />}
             </button>
@@ -455,9 +464,31 @@ export const LandingNav = () => {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="fixed inset-0 z-40 bg-paper md:hidden flex flex-col justify-between pt-20 pb-8 px-6 overflow-y-auto"
+            data-lenis-prevent=""
+            className="fixed inset-0 z-40 bg-paper md:hidden flex flex-col justify-between pt-22 pb-8 px-6 overflow-y-auto overscroll-contain"
           >
             <div className="space-y-6">
+              <form
+                onSubmit={handleSearchSubmit}
+                className="h-11 rounded-full bg-card border border-rule focus-within:border-accent flex items-center gap-2.5 px-4 transition-colors"
+              >
+                <input
+                  type="text"
+                  placeholder="Search realities..."
+                  aria-label="Search realities"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  className="bg-transparent text-base text-ink placeholder:text-muted/60 focus:outline-none w-full min-w-0"
+                />
+                <button
+                  type="submit"
+                  aria-label="Search realities"
+                  className="min-w-[44px] min-h-[44px] -mr-2.5 flex items-center justify-center text-muted hover:text-accent transition-colors cursor-pointer shrink-0"
+                >
+                  <Search size={15} aria-hidden="true" />
+                </button>
+              </form>
+
               <div>
                 <p className="text-xs font-medium text-accent mb-2">
                   Navigation index
@@ -477,7 +508,7 @@ export const LandingNav = () => {
                         <Link
                           to={item.to}
                           onClick={() => setMobileMenuOpen(false)}
-                          className={`flex items-center justify-between py-2.5 border-b border-rule text-base font-semibold transition-colors ${
+                          className={`flex items-center justify-between min-h-[44px] py-3 border-b border-rule text-base font-semibold transition-colors ${
                             isActive ? "text-accent" : "text-ink hover:text-accent"
                           }`}
                         >

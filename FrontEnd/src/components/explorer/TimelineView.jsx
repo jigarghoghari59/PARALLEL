@@ -1,5 +1,5 @@
 // src/components/explorer/TimelineView.jsx
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   Clock,
@@ -24,6 +24,7 @@ export function TimelineView({
   const navigate = useNavigate();
   const [timeDropdownOpen, setTimeDropdownOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const detailPanelRef = useRef(null);
 
   // Derive milestones dynamically from universe
   const buildMilestones = () => {
@@ -135,6 +136,17 @@ export function TimelineView({
   // Selected event / reality on the right panel
   const [selectedMilestoneId, setSelectedMilestoneId] = useState(milestones[0]?.id || "milestone-0");
 
+  const handleSelectMilestone = (id) => {
+    setSelectedMilestoneId(id);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      detailPanelRef.current?.scrollIntoView({
+        behavior: prefersReduced ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  };
+
   // Filter milestones by category if selected
   const filteredMilestones = milestones.filter((m) => {
     if (!selectedCategory || selectedCategory === "All") return true;
@@ -165,11 +177,11 @@ export function TimelineView({
         </div>
 
         {/* Time Filter Pill */}
-        <div className="relative">
+        <div className="relative self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setTimeDropdownOpen(!timeDropdownOpen)}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 lg:py-1.5 min-h-[44px] lg:min-h-0 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
           >
             <Clock size={13} className="text-muted" aria-hidden="true" />
             <span>{timeFilter}</span>
@@ -183,7 +195,7 @@ export function TimelineView({
           </button>
 
           {timeDropdownOpen && (
-            <div className="absolute right-0 mt-1.5 w-44 rounded-xl bg-card border border-rule shadow-xl p-1.5 z-50">
+            <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 rounded-xl bg-card border border-rule shadow-xl p-1.5 z-50">
               {timeOptions.map((opt) => (
                 <button
                   key={opt}
@@ -192,7 +204,7 @@ export function TimelineView({
                     onTimeFilterChange?.(opt);
                     setTimeDropdownOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`w-full text-left px-3 py-2.5 lg:py-1.5 min-h-[44px] lg:min-h-0 flex items-center rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     timeFilter === opt
                       ? "bg-accent/15 text-accent"
                       : "text-muted hover:text-ink hover:bg-surface"
@@ -209,10 +221,10 @@ export function TimelineView({
       {/* Main Grid: Vertical Timeline (7-8 cols) + Detail Panel (4-5 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Vertical Timeline Track & Cards (8 Cols) */}
-        <div className="lg:col-span-8 bg-card/80 backdrop-blur-sm border border-rule rounded-2xl p-5 sm:p-7 relative shadow-lg">
-          <div className="relative pl-16 sm:pl-24">
+        <div className="lg:col-span-8 bg-card/80 backdrop-blur-sm border border-rule rounded-2xl p-4 sm:p-7 relative shadow-lg">
+          <div className="relative pl-7 md:pl-28 lg:pl-24">
             {/* Vertical Spine Line */}
-            <div className="absolute left-[39px] sm:left-[55px] top-4 bottom-8 w-[1.5px] bg-gradient-to-b from-accent/80 via-white/20 to-purple" />
+            <div className="absolute left-[11px] md:left-[63px] lg:left-[55px] top-4 bottom-8 w-[1.5px] bg-gradient-to-b from-accent/80 via-white/20 to-purple" />
 
             {/* Milestones List */}
             <div className="space-y-6">
@@ -222,7 +234,7 @@ export function TimelineView({
                 return (
                   <div key={m.id} className="relative flex items-center">
                     {/* Left Year Label & Spine Node */}
-                    <div className="absolute -left-16 sm:-left-24 flex items-center gap-2">
+                    <div className="hidden md:flex absolute md:-left-28 lg:-left-24 items-center gap-2">
                       <span className="text-xs font-semibold text-muted font-mono tracking-tight">
                         • {m.year}
                       </span>
@@ -230,7 +242,7 @@ export function TimelineView({
 
                     {/* Circular Node on Spine */}
                     <div
-                      className={`absolute -left-[30px] sm:-left-[46px] w-4 h-4 rounded-full border-2 border-card flex items-center justify-center transition-colors ${
+                      className={`absolute -left-[24px] md:-left-[56px] lg:-left-[46px] w-4 h-4 rounded-full border-2 border-card flex items-center justify-center transition-colors ${
                         isSelected
                           ? "bg-accent shadow-[0_0_10px_rgba(200,233,169,0.8)] scale-110"
                           : "bg-surface hover:bg-accent/50"
@@ -243,16 +255,16 @@ export function TimelineView({
                     <motion.button
                       layout
                       type="button"
-                      onClick={() => setSelectedMilestoneId(m.id)}
-                      className={`w-full text-left p-3.5 sm:p-4 rounded-xl border bg-surface/90 backdrop-blur-sm flex items-center justify-between gap-4 transition-colors cursor-pointer group shadow-sm ${
+                      onClick={() => handleSelectMilestone(m.id)}
+                      className={`w-full text-left p-3 sm:p-4 rounded-xl border bg-surface/90 backdrop-blur-sm flex items-center justify-between gap-2.5 sm:gap-4 transition-colors cursor-pointer group shadow-sm ${
                         isSelected
                           ? "border-accent ring-1 ring-accent shadow-[0_0_18px_rgba(200,233,169,0.18)]"
                           : "border-rule hover:border-rule/80 hover:bg-surface"
                       }`}
                     >
-                      <div className="flex items-center gap-3.5 min-w-0">
+                      <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
                         {/* Thumbnail */}
-                        <div className="w-14 h-14 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-paper shrink-0 border border-rule/50">
+                        <div className="w-12 h-12 sm:w-16 sm:h-16 rounded-lg overflow-hidden bg-paper shrink-0 border border-rule/50">
                           <img
                             src={m.image}
                             alt={m.title}
@@ -262,12 +274,15 @@ export function TimelineView({
 
                         {/* Text */}
                         <div className="min-w-0">
-                          <div className="flex items-center gap-2 mb-0.5">
+                          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 mb-0.5">
                             <span className="text-[11px] font-semibold text-accent">
                               {m.category}
                             </span>
                             <span className="text-[11px] text-muted font-mono">
                               {m.date}
+                            </span>
+                            <span className="md:hidden text-[11px] text-muted font-mono">
+                              • {m.year}
                             </span>
                           </div>
                           <h4 className="text-sm sm:text-base font-bold text-ink truncate leading-tight">
@@ -297,7 +312,7 @@ export function TimelineView({
               {/* End of Timeline marker */}
               <div className="relative flex items-center pt-2">
                 {/* Purple Glowing End Flag Node */}
-                <div className="absolute -left-[32px] sm:-left-[48px] w-6 h-6 rounded-full bg-purple/20 border border-purple flex items-center justify-center text-purple shadow-[0_0_12px_rgba(150,120,201,0.5)]">
+                <div className="absolute -left-[28px] md:-left-[60px] lg:-left-[48px] w-6 h-6 rounded-full bg-purple/20 border border-purple flex items-center justify-center text-purple shadow-[0_0_12px_rgba(150,120,201,0.5)]">
                   <Flag size={11} aria-hidden="true" />
                 </div>
 
@@ -311,33 +326,34 @@ export function TimelineView({
         </div>
 
         {/* Right Detail Panel matching Image 3 (4 Cols) */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeMilestone.id}
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            transition={{ duration: 0.2 }}
-            className="lg:col-span-4 bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between shadow-lg"
-          >
-            <div>
-              {/* Large Image Preview with Astronaut visual & Expand button */}
-              <div className="relative w-full h-48 rounded-xl overflow-hidden bg-surface border border-rule/60 mb-4 group">
-                <img
-                  src={activePanel.image}
-                  alt={activePanel.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => setPreviewModalOpen(true)}
-                  className="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
-                  aria-label="Expand preview"
-                >
-                  <Maximize2 size={13} aria-hidden="true" />
-                </button>
-                <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent pointer-events-none" />
-              </div>
+        <div ref={detailPanelRef} className="lg:col-span-4 scroll-mt-24">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeMilestone.id}
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.2 }}
+              className="bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between shadow-lg"
+            >
+              <div>
+                {/* Large Image Preview with Astronaut visual & Expand button */}
+                <div className="relative w-full h-48 rounded-xl overflow-hidden bg-surface border border-rule/60 mb-4 group">
+                  <img
+                    src={activePanel.image}
+                    alt={activePanel.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPreviewModalOpen(true)}
+                    className="absolute top-2.5 right-2.5 w-11 h-11 lg:w-7 lg:h-7 rounded-lg bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+                    aria-label="Expand preview"
+                  >
+                    <Maximize2 size={13} aria-hidden="true" />
+                  </button>
+                  <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent pointer-events-none" />
+                </div>
 
               {/* Path Badge */}
               <div className="mb-2">
@@ -420,7 +436,7 @@ export function TimelineView({
                     `/universe/${universe?.id || "uni-computer-eng-01"}/reality/${activePanel.realityId}`
                   );
                 }}
-                className="w-full py-2.5 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
+                className="w-full py-3 min-h-[44px] lg:py-2.5 lg:min-h-0 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
               >
                 <span>View Full Details</span>
                 <ArrowRight size={13} className="text-accent" aria-hidden="true" />
@@ -432,13 +448,14 @@ export function TimelineView({
                     `/simulate/${universe?.id || "uni-computer-eng-01"}/${activePanel.realityId}`
                   );
                 }}
-                className="w-full py-2 px-3 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-xs font-medium text-accent transition-colors cursor-pointer text-center"
+                className="w-full py-3 min-h-[44px] lg:py-2 lg:min-h-0 px-3 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-xs font-medium text-accent transition-colors cursor-pointer text-center"
               >
                 Simulate A Day in this Timeline
               </button>
             </div>
           </motion.div>
         </AnimatePresence>
+        </div>
       </div>
 
       {/* Full Preview Modal */}

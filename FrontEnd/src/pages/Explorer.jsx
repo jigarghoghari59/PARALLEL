@@ -254,12 +254,14 @@ function ExplorerInner() {
       {/* Main Container: Left Sidebar + Center View Content */}
       <div className="relative z-10 flex flex-col lg:flex-row gap-6 items-start">
         {/* LEFT SIDEBAR matching Images 1, 2, 3 */}
-        <aside className="w-full lg:w-[230px] shrink-0 bg-paper/90 backdrop-blur-md rounded-2xl border border-rule/70 p-4 space-y-6 shadow-xl relative overflow-hidden">
+        <aside className="w-full min-w-0 lg:w-[230px] shrink-0 bg-paper/90 backdrop-blur-md rounded-2xl border border-rule/70 p-4 space-y-4 lg:space-y-6 shadow-xl relative z-30 lg:z-auto">
           {/* Subtle Ambient Radial Arc */}
-          <div className="absolute -top-12 -left-12 w-28 h-28 rounded-full bg-accent/5 blur-2xl pointer-events-none" />
+          <div className="absolute inset-0 overflow-hidden rounded-2xl pointer-events-none" aria-hidden="true">
+            <div className="absolute -top-12 -left-12 w-28 h-28 rounded-full bg-accent/5 blur-2xl pointer-events-none" />
+          </div>
 
           {/* Group 1: Perspective / Tree / Timeline / Branch / Comparison Views */}
-          <div className="space-y-1.5">
+          <div className="flex flex-row lg:flex-col gap-1.5 lg:gap-0 lg:space-y-1.5 overflow-x-auto lg:overflow-x-visible py-1 -my-1 lg:py-0 lg:my-0">
             {VIEWS.map((v) => {
               const IconComponent = v.icon;
               const isActive = activeView === v.id;
@@ -270,17 +272,17 @@ function ExplorerInner() {
                   type="button"
                   onClick={() => handleViewChange(v.id)}
                   title={v.desc}
-                  className={`w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer relative group ${
+                  className={`w-auto shrink-0 whitespace-nowrap lg:w-full min-h-[44px] lg:min-h-0 flex items-center gap-2.5 lg:gap-3 px-3.5 py-2.5 rounded-xl text-xs font-medium transition-colors cursor-pointer relative group ${
                     isActive
                       ? "bg-surface/95 text-white font-semibold border border-accent/40 shadow-[0_0_18px_rgba(200,233,169,0.14)]"
                       : "text-muted hover:text-ink hover:bg-surface/50 border border-transparent"
                   }`}
                 >
-                  {/* Glowing left edge marker for active view */}
+                  {/* Glowing edge marker for active view */}
                   {isActive && (
                     <motion.div
                       layoutId="activeViewIndicator"
-                      className="absolute left-1.5 top-1/2 -translate-y-1/2 w-1 h-3.5 rounded-full bg-accent"
+                      className="absolute bottom-1 left-1/2 -translate-x-1/2 h-0.5 w-6 lg:bottom-auto lg:left-1.5 lg:top-1/2 lg:-translate-y-1/2 lg:translate-x-0 lg:w-1 lg:h-3.5 rounded-full bg-accent"
                       transition={{ type: "spring", stiffness: 400, damping: 30 }}
                     />
                   )}
@@ -299,7 +301,7 @@ function ExplorerInner() {
           </div>
 
           {/* Group 2: Category Filter matching Images 1, 2, 3 */}
-          <div className="pt-4 border-t border-rule/60 space-y-2.5">
+          <div className="pt-3 lg:pt-4 border-t border-rule/60 space-y-2 lg:space-y-2.5">
             <div className="flex items-center justify-between px-1 text-xs font-semibold text-muted">
               <div className="flex items-center gap-1.5">
                 <Filter size={13} aria-hidden="true" />
@@ -309,14 +311,14 @@ function ExplorerInner() {
                 <button
                   type="button"
                   onClick={() => setSelectedCategory("All")}
-                  className="text-[11px] text-accent hover:underline cursor-pointer"
+                  className="text-[11px] text-accent hover:underline cursor-pointer min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 inline-flex items-center justify-end -my-2 lg:my-0"
                 >
                   Reset
                 </button>
               )}
             </div>
 
-            <div className="space-y-1 pt-1">
+            <div className="flex flex-row lg:flex-col gap-1.5 lg:gap-0 lg:space-y-1 pt-1 overflow-x-auto lg:overflow-x-visible pb-1 lg:pb-0">
               {CATEGORIES.map((cat) => {
                 const isSelected = selectedCategory === cat;
                 const count = categoryCounts[cat] || 0;
@@ -326,16 +328,16 @@ function ExplorerInner() {
                     key={cat}
                     type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`w-full flex items-center justify-between px-2.5 py-2 rounded-lg text-xs cursor-pointer transition-colors text-left ${
+                    className={`w-auto shrink-0 whitespace-nowrap lg:w-full min-h-[44px] lg:min-h-0 flex items-center justify-between gap-2 lg:gap-0 px-3 lg:px-2.5 py-2 rounded-lg text-xs cursor-pointer transition-colors text-left ${
                       isSelected
                         ? "bg-surface/80 text-ink font-semibold border border-rule/60"
                         : "text-muted hover:text-ink hover:bg-surface/40 font-normal border border-transparent"
                     }`}
                   >
-                    <div className="flex items-center gap-2.5">
+                    <div className="flex items-center gap-2 lg:gap-2.5">
                       {/* Radio dot with glowing accent */}
                       <div
-                        className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors ${
+                        className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center transition-colors shrink-0 ${
                           isSelected
                             ? "border-accent bg-accent/20 shadow-[0_0_8px_rgba(200,233,169,0.5)]"
                             : "border-rule/80"
@@ -348,7 +350,7 @@ function ExplorerInner() {
                       <span>{cat}</span>
                     </div>
 
-                    <span className="text-[11px] font-mono text-muted tabular-nums">
+                    <span className="text-[11px] font-mono text-muted tabular-nums shrink-0">
                       {count}
                     </span>
                   </button>
@@ -358,11 +360,11 @@ function ExplorerInner() {
           </div>
 
           {/* Active Universe Pill / Switcher at Bottom of Sidebar */}
-          <div className="pt-4 border-t border-rule/60" ref={dropdownRef}>
+          <div className="pt-3 lg:pt-4 border-t border-rule/60 relative lg:static" ref={dropdownRef}>
             <button
               type="button"
               onClick={() => setUniverseDropdownOpen(!universeDropdownOpen)}
-              className="w-full flex items-center justify-between p-2 rounded-xl bg-surface/60 hover:bg-surface border border-rule hover:border-accent/40 text-xs font-semibold text-ink transition-colors cursor-pointer"
+              className="w-full min-h-[44px] lg:min-h-0 flex items-center justify-between p-2 rounded-xl bg-surface/60 hover:bg-surface border border-rule hover:border-accent/40 text-xs font-semibold text-ink transition-colors cursor-pointer"
             >
               <div className="flex items-center gap-2 min-w-0">
                 <Globe size={13} className="text-accent shrink-0" aria-hidden="true" />
@@ -372,7 +374,7 @@ function ExplorerInner() {
             </button>
 
             {universeDropdownOpen && (
-              <div className="absolute left-4 right-4 bottom-16 bg-card border border-rule rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
+              <div className="absolute left-0 right-0 top-full mt-2 max-h-60 overflow-y-auto lg:left-4 lg:right-4 lg:top-auto lg:bottom-16 lg:mt-0 lg:max-h-none lg:overflow-visible bg-card border border-rule rounded-xl shadow-2xl p-1.5 z-50 space-y-1">
                 <div className="px-2 py-1 text-[11px] font-semibold text-muted border-b border-rule">
                   Switch Multiverse Timeline
                 </div>
@@ -381,19 +383,19 @@ function ExplorerInner() {
                     key={u.id}
                     type="button"
                     onClick={() => handleSelectUniverse(u.id)}
-                    className={`w-full flex items-center justify-between px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer text-left ${
+                    className={`w-full min-h-[44px] lg:min-h-0 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg text-xs transition-colors cursor-pointer text-left ${
                       u.id === universe?.id
                         ? "bg-accent/15 text-accent font-semibold"
                         : "text-ink hover:bg-surface"
                     }`}
                   >
                     <span className="truncate">{u.name || u.title || u.originalDecision || "Timeline"}</span>
-                    {u.id === universe?.id && <Check size={12} className="text-accent" />}
+                    {u.id === universe?.id && <Check size={12} className="text-accent shrink-0" />}
                   </button>
                 ))}
                 <Link
                   to="/create"
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-accent hover:bg-accent/10 transition-colors"
+                  className="min-h-[44px] lg:min-h-0 flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-semibold text-accent hover:bg-accent/10 transition-colors"
                 >
                   <Plus size={12} />
                   <span>Create Reality</span>

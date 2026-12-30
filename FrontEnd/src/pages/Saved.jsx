@@ -182,9 +182,9 @@ export default function Saved() {
         </div>
 
         {/* SEARCH & FILTER CONTROLS BAR */}
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+        <div className="flex flex-col md:flex-row items-center justify-between gap-4 pt-2">
           {/* Search Box */}
-          <div className="relative w-full sm:w-80">
+          <div className="relative w-full md:w-72 lg:w-80">
             <Search
               size={14}
               className="absolute left-3.5 top-1/2 -translate-y-1/2 text-muted"
@@ -199,12 +199,12 @@ export default function Saved() {
               }}
               placeholder="Search realities, paths, industries…"
               aria-label="Search saved universes"
-              className="w-full bg-surface border border-rule focus:border-accent rounded-full pl-9 pr-4 py-2 text-xs text-ink placeholder:text-muted outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
+              className="w-full bg-surface border border-rule focus:border-accent rounded-full pl-9 pr-4 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs text-ink placeholder:text-muted outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
             />
           </div>
 
           {/* Filter Pills */}
-          <div className="flex items-center gap-2 self-start sm:self-auto overflow-x-auto pb-1 sm:pb-0 w-full sm:w-auto">
+          <div className="flex items-center gap-2 self-start md:self-auto overflow-x-auto pb-1 md:pb-0 w-full md:w-auto max-w-full">
             {[
               { id: "all", label: "All realities" },
               { id: "original", label: "Original" },
@@ -219,7 +219,7 @@ export default function Saved() {
                     setSelectedFilter(f.id);
                     setCurrentPage(1);
                   }}
-                  className={`px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+                  className={`inline-flex items-center shrink-0 whitespace-nowrap min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-full text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
                     active
                       ? "bg-accent text-accent-ink font-semibold"
                       : "bg-surface text-muted hover:text-ink border border-rule hover:border-rule/80"
@@ -248,7 +248,7 @@ export default function Saved() {
             </p>
             <Link
               to="/create"
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] md:min-h-0 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               <GitFork size={13} className="stroke-[2.5]" aria-hidden="true" /> Create a universe
             </Link>
@@ -421,12 +421,12 @@ export default function Saved() {
                         </p>
 
                         {/* Meta: Date & Branch Count */}
-                        <div className="flex items-center gap-3 mt-1.5 text-xs text-muted">
-                          <div className="flex items-center gap-1">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-1.5 text-xs text-muted">
+                          <div className="flex items-center gap-1 whitespace-nowrap">
                             <Calendar size={11} className="text-muted" aria-hidden="true" />
                             <span>{dateString}</span>
                           </div>
-                          <div className="flex items-center gap-1">
+                          <div className="flex items-center gap-1 whitespace-nowrap">
                             <GitBranch size={11} className="text-muted" aria-hidden="true" />
                             <span>
                               {branchesCount}{" "}
@@ -439,11 +439,11 @@ export default function Saved() {
                   </div>
 
                   {/* Card Bottom Action Row */}
-                  <div className="flex items-center justify-between pt-2.5 border-t border-rule gap-2">
+                  <div className="flex flex-wrap items-center justify-between pt-2.5 border-t border-rule gap-2">
                     {/* Left: Explore Button */}
                     <button
                       onClick={() => navigate(`/explore/${uni.id}`)}
-                      className="px-3 py-1.5 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs text-ink font-medium flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                      className="px-3 py-1.5 min-h-[44px] md:min-h-0 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs text-ink font-medium flex items-center gap-1.5 transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                     >
                       <Play
                         size={10}
@@ -454,7 +454,7 @@ export default function Saved() {
                     </button>
 
                     {/* Right: Compare, Bookmark, Delete Icons */}
-                    <div className="flex items-center gap-1.5">
+                    <div className="flex items-center gap-1 md:gap-1.5">
                       <button
                         onClick={() => {
                           const relA = uni.realities?.[0]?.id;
@@ -467,9 +467,11 @@ export default function Saved() {
                           navigate(targetUrl);
                         }}
                         aria-label="Compare realities"
-                        className="w-7 h-7 rounded-full bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                        className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 rounded-full text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                       >
-                        <Scale size={12} aria-hidden="true" />
+                        <span className="w-7 h-7 rounded-full bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 flex items-center justify-center">
+                          <Scale size={12} aria-hidden="true" />
+                        </span>
                       </button>
 
                       <button
@@ -477,25 +479,35 @@ export default function Saved() {
                         aria-label={
                           uni.bookmarked ? "Remove bookmark" : "Bookmark universe"
                         }
-                        className={`w-7 h-7 rounded-full bg-surface hover:bg-surface/80 active:bg-paper-2 border transition-colors flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+                        className={`inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 rounded-full transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
                           uni.bookmarked
-                            ? "border-accent/40 text-accent"
-                            : "border-rule hover:border-accent/40 text-muted hover:text-ink"
+                            ? "text-accent"
+                            : "text-muted hover:text-ink"
                         }`}
                       >
-                        <Bookmark
-                          size={12}
-                          className={uni.bookmarked ? "fill-accent" : ""}
-                          aria-hidden="true"
-                        />
+                        <span
+                          className={`w-7 h-7 rounded-full bg-surface hover:bg-surface/80 active:bg-paper-2 border flex items-center justify-center transition-colors ${
+                            uni.bookmarked
+                              ? "border-accent/40"
+                              : "border-rule hover:border-accent/40"
+                          }`}
+                        >
+                          <Bookmark
+                            size={12}
+                            className={uni.bookmarked ? "fill-accent" : ""}
+                            aria-hidden="true"
+                          />
+                        </span>
                       </button>
 
                       <button
                         onClick={() => setUniverseToDelete(uni)}
                         aria-label="Delete universe"
-                        className="w-7 h-7 rounded-full bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-rule/80 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                        className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 rounded-full text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                       >
-                        <Trash2 size={12} aria-hidden="true" />
+                        <span className="w-7 h-7 rounded-full bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-rule/80 flex items-center justify-center">
+                          <Trash2 size={12} aria-hidden="true" />
+                        </span>
                       </button>
                     </div>
                   </div>
@@ -509,30 +521,33 @@ export default function Saved() {
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-4 border-t border-rule">
           <Link
             to="/create"
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs text-muted hover:text-ink transition-colors group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 min-h-[44px] md:min-h-0 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs text-muted hover:text-ink transition-colors group focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
             <Lightbulb
               size={13}
-              className="text-accent"
+              className="text-accent shrink-0"
               aria-hidden="true"
             />
-            <span>Tip: Generate more universes to discover alternate paths.</span>
+            <span className="min-w-0">Tip: Generate more universes to discover alternate paths.</span>
             <ArrowRight
               size={12}
+              className="shrink-0"
               aria-hidden="true"
             />
           </Link>
 
           {/* Pagination Controls */}
           {totalPages > 1 && (
-            <div className="flex items-center gap-1.5 self-center sm:self-auto">
+            <div className="flex flex-wrap items-center justify-center gap-1.5 self-center sm:self-auto">
               <button
                 disabled={currentPage === 1}
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 aria-label="Previous page"
-                className="w-7 h-7 rounded-full bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 rounded-full disabled:opacity-30 disabled:cursor-not-allowed text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
               >
-                <ChevronLeft size={13} aria-hidden="true" />
+                <span className="w-7 h-7 rounded-full bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 flex items-center justify-center">
+                  <ChevronLeft size={13} aria-hidden="true" />
+                </span>
               </button>
 
               {Array.from({ length: totalPages }).map((_, pIdx) => {
@@ -543,13 +558,17 @@ export default function Saved() {
                   <button
                     key={pageNum}
                     onClick={() => setCurrentPage(pageNum)}
-                    className={`w-7 h-7 rounded-full text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
-                      isActive
-                        ? "bg-accent text-accent-ink font-semibold"
-                        : "bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 text-muted hover:text-ink"
-                    }`}
+                    className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 rounded-full text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                   >
-                    {pageNum}
+                    <span
+                      className={`w-7 h-7 rounded-full flex items-center justify-center transition-colors ${
+                        isActive
+                          ? "bg-accent text-accent-ink font-semibold"
+                          : "bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 text-muted hover:text-ink"
+                      }`}
+                    >
+                      {pageNum}
+                    </span>
                   </button>
                 );
               })}
@@ -558,9 +577,11 @@ export default function Saved() {
                 disabled={currentPage === totalPages}
                 onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
                 aria-label="Next page"
-                className="w-7 h-7 rounded-full bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 disabled:opacity-30 disabled:cursor-not-allowed flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                className="inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 rounded-full disabled:opacity-30 disabled:cursor-not-allowed text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
               >
-                <ChevronRight size={13} aria-hidden="true" />
+                <span className="w-7 h-7 rounded-full bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 flex items-center justify-center">
+                  <ChevronRight size={13} aria-hidden="true" />
+                </span>
               </button>
             </div>
           )}
@@ -591,16 +612,16 @@ export default function Saved() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
             <button
               onClick={() => setUniverseToDelete(null)}
-              className="px-4 py-2 rounded-btn bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 text-xs text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-4 py-2 rounded-btn bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 text-xs text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               Cancel
             </button>
             <button
               onClick={handleDeleteConfirm}
-              className="px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               Delete universe
             </button>

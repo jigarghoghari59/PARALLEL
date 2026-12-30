@@ -10,7 +10,7 @@ export default function Legal() {
         {/* Navigation back */}
         <Link
           to="/"
-          className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink transition-colors w-fit focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-sm"
+          className="inline-flex items-center gap-1.5 min-h-[44px] md:min-h-0 text-xs text-muted hover:text-ink transition-colors w-fit focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-sm"
         >
           <ArrowLeft size={14} aria-hidden="true" />
           <span>Back to Home</span>
@@ -37,7 +37,7 @@ export default function Legal() {
             <ShieldAlert size={18} className="text-accent shrink-0" aria-hidden="true" />
             <h2 className="text-base sm:text-lg font-bold tracking-tight">Disclaimer</h2>
           </div>
-          <p className="text-xs sm:text-sm text-muted leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted leading-relaxed break-words">
             PARALLEL generates speculative fiction. Results are not predictions, advice or guarantees, and must not be used for medical, legal, financial or major life decisions.
           </p>
         </section>
@@ -48,7 +48,7 @@ export default function Legal() {
             <Lock size={18} className="text-accent shrink-0" aria-hidden="true" />
             <h2 className="text-base sm:text-lg font-bold tracking-tight">Privacy</h2>
           </div>
-          <p className="text-xs sm:text-sm text-muted leading-relaxed">
+          <p className="text-xs sm:text-sm text-muted leading-relaxed break-words">
             Text you enter is sent to our server and then to Google's Gemini API to generate results. No account is required. Your universes are stored only in your own browser (localStorage) and are not stored on our server. Clearing browser data deletes them. We do not use advertising trackers. Connect with us on GitHub (github.com/jigarghoghari59) or Discord (discord.gg/ngcxtrhuF2).
           </p>
         </section>

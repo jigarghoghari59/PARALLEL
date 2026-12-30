@@ -239,13 +239,13 @@ export default function CreateUniverse() {
                 className="flex items-start gap-3 p-3.5 rounded-card bg-error/10 border border-error/30 text-ink text-xs shadow-lg"
               >
                 <AlertCircle size={16} className="text-error shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="flex-1">
+                <div className="flex-1 min-w-0">
                   <p className="font-semibold text-error">Generation failed</p>
-                  <p className="text-muted mt-0.5 leading-relaxed">{errorMessage}</p>
+                  <p className="text-muted mt-0.5 leading-relaxed break-words">{errorMessage}</p>
                 </div>
                 <button
                   onClick={() => handleGenerate()}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-lg bg-surface hover:bg-card border border-rule text-ink font-medium text-xs transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-focus"
+                  className="flex items-center gap-1.5 px-3 py-1 min-h-[44px] md:min-h-0 rounded-lg bg-surface hover:bg-card border border-rule text-ink font-medium text-xs transition-colors shrink-0 focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   <RotateCcw size={12} aria-hidden="true" />
                   <span>Retry</span>
@@ -271,10 +271,10 @@ export default function CreateUniverse() {
               placeholder="e.g. What if I had chosen Mechanical Engineering instead of Computer Engineering?"
               rows={3}
               maxLength={500}
-              className="w-full bg-transparent text-ink text-sm placeholder-muted/40 focus:outline-none resize-none leading-relaxed"
+              className="w-full bg-transparent text-ink text-base md:text-sm placeholder-muted/40 focus:outline-none resize-none leading-relaxed"
             />
 
-            <div className="flex items-center justify-between pt-2 border-t border-rule mt-1 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-rule mt-1 text-xs">
               <span className={trimmedDecision.length > 0 && trimmedDecision.length < 10 ? "text-accent" : "text-transparent"}>
                 Minimum 10 characters required
               </span>
@@ -287,7 +287,7 @@ export default function CreateUniverse() {
           {/* CARD 2: SELECTORS ROW */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
             {/* Category Selector */}
-            <div className="relative">
+            <div className={`relative ${categoryOpen ? "z-40" : "z-20"}`}>
               <button
                 type="button"
                 onClick={(e) => {
@@ -295,22 +295,22 @@ export default function CreateUniverse() {
                   setCategoryOpen(!categoryOpen);
                   setDurationOpen(false);
                 }}
-                className="w-full bg-card hover:bg-surface border border-rule hover:border-white/20 rounded-card p-3.5 flex items-center justify-between text-left transition-colors shadow-sm group cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+                className="w-full min-h-[44px] bg-card hover:bg-surface border border-rule hover:border-white/20 rounded-card p-3.5 flex items-center justify-between text-left transition-colors shadow-sm group cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-8 h-8 rounded-lg bg-surface border border-rule flex items-center justify-center text-muted group-hover:text-accent transition-colors shrink-0">
                     <Layers size={15} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="block text-xs text-muted font-medium">
                       Category
                     </span>
-                    <span className="block text-xs font-semibold text-ink mt-0.5">
+                    <span className="block text-xs font-semibold text-ink mt-0.5 truncate">
                       {category}
                     </span>
                   </div>
                 </div>
-                <ChevronDown size={14} className={`text-muted transition-transform ${categoryOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                <ChevronDown size={14} className={`text-muted shrink-0 transition-transform ${categoryOpen ? "rotate-180" : ""}`} aria-hidden="true" />
               </button>
 
               <AnimatePresence>
@@ -320,7 +320,8 @@ export default function CreateUniverse() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     onClick={(e) => e.stopPropagation()}
-                    className="absolute left-0 right-0 top-full mt-2 bg-surface border border-rule rounded-card p-1.5 shadow-2xl z-40"
+                    data-lenis-prevent
+                    className="absolute left-0 right-0 top-full mt-2 bg-surface border border-rule rounded-card p-1.5 shadow-2xl z-40 max-h-64 overflow-y-auto"
                   >
                     {CATEGORIES.map((cat) => (
                       <button
@@ -330,7 +331,7 @@ export default function CreateUniverse() {
                           setCategory(cat);
                           setCategoryOpen(false);
                         }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        className={`w-full flex items-center justify-between px-3 py-2 min-h-[44px] md:min-h-0 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                           category === cat
                             ? "bg-accent/10 text-accent border border-accent/30"
                             : "text-muted hover:text-ink hover:bg-card"
@@ -346,7 +347,7 @@ export default function CreateUniverse() {
             </div>
 
             {/* Timeline Duration Selector */}
-            <div className="relative">
+            <div className={`relative ${durationOpen ? "z-40" : "z-20"}`}>
               <button
                 type="button"
                 onClick={(e) => {
@@ -354,22 +355,22 @@ export default function CreateUniverse() {
                   setDurationOpen(!durationOpen);
                   setCategoryOpen(false);
                 }}
-                className="w-full bg-card hover:bg-surface border border-rule hover:border-white/20 rounded-card p-3.5 flex items-center justify-between text-left transition-colors shadow-sm group cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+                className="w-full min-h-[44px] bg-card hover:bg-surface border border-rule hover:border-white/20 rounded-card p-3.5 flex items-center justify-between text-left transition-colors shadow-sm group cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
               >
-                <div className="flex items-center gap-3">
+                <div className="flex items-center gap-3 min-w-0">
                   <div className="w-8 h-8 rounded-lg bg-surface border border-rule flex items-center justify-center text-muted group-hover:text-accent transition-colors shrink-0">
                     <Clock size={15} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="block text-xs text-muted font-medium">
                       Timeline duration
                     </span>
-                    <span className="block text-xs font-semibold text-ink mt-0.5">
+                    <span className="block text-xs font-semibold text-ink mt-0.5 truncate">
                       {durationYears} Years
                     </span>
                   </div>
                 </div>
-                <ChevronDown size={14} className={`text-muted transition-transform ${durationOpen ? "rotate-180" : ""}`} aria-hidden="true" />
+                <ChevronDown size={14} className={`text-muted shrink-0 transition-transform ${durationOpen ? "rotate-180" : ""}`} aria-hidden="true" />
               </button>
 
               <AnimatePresence>
@@ -379,7 +380,8 @@ export default function CreateUniverse() {
                     animate={{ opacity: 1, y: 0 }}
                     exit={{ opacity: 0, y: -6 }}
                     onClick={(e) => e.stopPropagation()}
-                    className="absolute left-0 right-0 top-full mt-2 bg-surface border border-rule rounded-card p-1.5 shadow-2xl z-40"
+                    data-lenis-prevent
+                    className="absolute left-0 right-0 top-full mt-2 bg-surface border border-rule rounded-card p-1.5 shadow-2xl z-40 max-h-64 overflow-y-auto"
                   >
                     {DURATIONS.map((dur) => (
                       <button
@@ -390,7 +392,7 @@ export default function CreateUniverse() {
                           setShowCustomDurationInput(false);
                           setDurationOpen(false);
                         }}
-                        className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                        className={`w-full flex items-center justify-between px-3 py-2 min-h-[44px] md:min-h-0 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                           durationYears === dur.value && !showCustomDurationInput
                             ? "bg-accent/10 text-accent border border-accent/30"
                             : "text-muted hover:text-ink hover:bg-card"
@@ -413,7 +415,7 @@ export default function CreateUniverse() {
                             value={customDuration}
                             placeholder="Years (1 to 50)"
                             onChange={(e) => setCustomDuration(e.target.value)}
-                            className="w-full bg-card border border-rule rounded-lg px-2.5 py-1 text-xs text-ink focus:border-accent focus:outline-none transition-colors"
+                            className="w-full min-w-0 flex-1 bg-card border border-rule rounded-lg px-2.5 py-2 md:py-1 min-h-[44px] md:min-h-0 text-base md:text-xs text-ink focus:border-accent focus:outline-none transition-colors"
                           />
                           <button
                             type="button"
@@ -424,7 +426,7 @@ export default function CreateUniverse() {
                                 setDurationOpen(false);
                               }
                             }}
-                            className="px-2.5 py-1 bg-accent text-accent-ink rounded-lg text-xs font-semibold cursor-pointer"
+                            className="px-3.5 md:px-2.5 py-2 md:py-1 min-h-[44px] md:min-h-0 shrink-0 bg-accent text-accent-ink rounded-lg text-xs font-semibold cursor-pointer"
                           >
                             Set
                           </button>
@@ -433,7 +435,7 @@ export default function CreateUniverse() {
                         <button
                           type="button"
                           onClick={() => setShowCustomDurationInput(true)}
-                          className="w-full text-left px-3 py-1.5 text-xs text-muted hover:text-ink rounded-lg hover:bg-card cursor-pointer"
+                          className="w-full text-left px-3 py-2.5 md:py-1.5 min-h-[44px] md:min-h-0 text-xs text-muted hover:text-ink rounded-lg hover:bg-card cursor-pointer"
                         >
                           Custom duration…
                         </button>
@@ -459,11 +461,11 @@ export default function CreateUniverse() {
               {[1, 2, 3, 4].map((num) => {
                 const isSelected = realitiesCount === num;
                 return (
-                  <button
-                    key={num}
-                    type="button"
-                    onClick={() => setRealitiesCount(num)}
-                    className={`py-2 rounded-lg text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus ${
+                    <button
+                      key={num}
+                      type="button"
+                      onClick={() => setRealitiesCount(num)}
+                      className={`py-2 min-h-[44px] md:min-h-0 rounded-lg text-xs font-semibold transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus ${
                       isSelected
                         ? "nav-pill-active text-accent"
                         : "bg-surface border border-rule hover:border-white/20 text-muted hover:text-ink"
@@ -477,12 +479,12 @@ export default function CreateUniverse() {
           </div>
 
           {/* ACTION BUTTON & ESTIMATED TIME */}
-          <div className="flex items-center gap-4 mt-2">
+          <div className="flex flex-wrap items-center gap-4 mt-2">
             <button
               type="button"
               onClick={handleGenerate}
               disabled={!isDecisionValid || isGenerating}
-              className={`flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
+              className={`max-w-full flex items-center justify-center gap-2.5 px-8 py-3.5 rounded-full font-semibold text-xs transition-colors focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2 ${
                 isDecisionValid && !isGenerating
                   ? "bg-accent text-accent-ink hover:bg-accent-muted active:scale-95 cursor-pointer"
                   : "bg-surface text-muted/50 border border-rule cursor-not-allowed"
@@ -503,7 +505,7 @@ export default function CreateUniverse() {
           <p className="text-[11px] sm:text-xs text-muted leading-relaxed mt-1">
             <Link
               to="/legal"
-              className="text-muted hover:text-ink underline underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-sm"
+              className="inline-block min-h-[44px] py-2 md:inline md:min-h-0 md:py-0 text-muted hover:text-ink underline underline-offset-2 transition-colors focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent rounded-sm"
             >
               AI-generated speculative fiction. Your text is sent to Google Gemini to generate results.
             </Link>
@@ -539,7 +541,8 @@ export default function CreateUniverse() {
               initial={{ scale: 0.95, opacity: 0 }}
               animate={{ scale: 1, opacity: 1 }}
               exit={{ scale: 0.95, opacity: 0 }}
-              className="bg-card border border-rule rounded-card p-6 sm:p-7 max-w-lg w-full text-ink shadow-2xl relative overflow-hidden"
+              data-lenis-prevent
+              className="bg-card border border-rule rounded-card p-6 sm:p-7 max-w-lg w-full max-h-[90dvh] overflow-y-auto text-ink shadow-2xl relative"
             >
               <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/20 to-transparent pointer-events-none" />
               <div className="flex items-center justify-between pb-3 border-b border-rule mb-4">
@@ -551,7 +554,7 @@ export default function CreateUniverse() {
                 </div>
                 <button
                   onClick={() => setCrisisData(null)}
-                  className="w-7 h-7 rounded-full bg-surface border border-rule flex items-center justify-center text-muted hover:text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+                  className="w-11 h-11 md:w-7 md:h-7 shrink-0 rounded-full bg-surface border border-rule flex items-center justify-center text-muted hover:text-ink cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
                   aria-label="Close crisis support"
                 >
                   <X size={14} aria-hidden="true" />
@@ -565,7 +568,7 @@ export default function CreateUniverse() {
               <div className="flex justify-end">
                 <button
                   onClick={() => setCrisisData(null)}
-                  className="px-5 py-2.5 rounded-lg bg-surface border border-rule hover:border-accent/60 text-xs font-semibold text-ink cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
+                  className="px-5 py-2.5 min-h-[44px] md:min-h-0 rounded-lg bg-surface border border-rule hover:border-accent/60 text-xs font-semibold text-ink cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   I understand
                 </button>

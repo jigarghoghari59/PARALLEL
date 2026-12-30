@@ -131,11 +131,11 @@ export function ComparisonView({
         </div>
 
         {/* Time Filter Pill */}
-        <div className="relative">
+        <div className="relative self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setTimeDropdownOpen(!timeDropdownOpen)}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 min-h-[44px] lg:min-h-0 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
           >
             <Clock size={13} className="text-muted" aria-hidden="true" />
             <span>{timeFilter}</span>
@@ -149,7 +149,7 @@ export function ComparisonView({
           </button>
 
           {timeDropdownOpen && (
-            <div className="absolute right-0 mt-1.5 w-44 rounded-xl bg-card border border-rule shadow-xl p-1.5 z-50">
+            <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 rounded-xl bg-card border border-rule shadow-xl p-1.5 z-50">
               {timeOptions.map((opt) => (
                 <button
                   key={opt}
@@ -158,7 +158,7 @@ export function ComparisonView({
                     onTimeFilterChange?.(opt);
                     setTimeDropdownOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`w-full text-left px-3 py-1.5 min-h-[44px] lg:min-h-0 flex items-center rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     timeFilter === opt
                       ? "bg-accent/15 text-accent"
                       : "text-muted hover:text-ink hover:bg-surface"
@@ -175,17 +175,17 @@ export function ComparisonView({
       {/* Main Row: Side-by-Side Comparison Cards + Insights Panel */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
         {/* Left & Middle: Two Reality Cards with Central VS divider (8 Cols) */}
-        <div className="lg:col-span-8 relative">
+        <div className="lg:col-span-8 relative min-w-0">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 h-full relative">
             {/* Reality A Card (or Swapped) */}
             <motion.div
               layout
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between hover:border-rule/80 transition-colors shadow-lg relative overflow-hidden group"
+              className="min-w-0 bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between hover:border-rule/80 transition-colors shadow-lg relative overflow-hidden group"
             >
-              <div>
+              <div className="min-w-0">
                 {/* Top Header inside Card */}
-                <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center justify-between gap-2 mb-2.5">
                   <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-2/90 border border-rule text-[11px] font-medium tracking-[0.16em] uppercase text-ink/90">
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
@@ -199,7 +199,7 @@ export function ComparisonView({
                     <button
                       type="button"
                       onClick={() => setActiveMenu(activeMenu === "A" ? null : "A")}
-                      className="w-7 h-7 rounded-lg hover:bg-surface flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer"
+                      className="w-11 h-11 lg:w-7 lg:h-7 rounded-lg hover:bg-surface flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer"
                       aria-label="Reality options"
                     >
                       <MoreVertical size={14} aria-hidden="true" />
@@ -213,7 +213,7 @@ export function ComparisonView({
                             setActiveMenu(null);
                             navigate(`/universe/${universe?.id || "uni-computer-eng-01"}/reality/${leftData.realityId}`);
                           }}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg text-ink hover:bg-surface cursor-pointer"
+                          className="w-full text-left px-2.5 py-1.5 min-h-[44px] lg:min-h-0 flex items-center rounded-lg text-ink hover:bg-surface cursor-pointer"
                         >
                           View Reality Details
                         </button>
@@ -223,7 +223,7 @@ export function ComparisonView({
                             setActiveMenu(null);
                             navigate(`/simulate/${universe?.id || "uni-computer-eng-01"}/${leftData.realityId}`);
                           }}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg text-ink hover:bg-surface cursor-pointer"
+                          className="w-full text-left px-2.5 py-1.5 min-h-[44px] lg:min-h-0 flex items-center rounded-lg text-ink hover:bg-surface cursor-pointer"
                         >
                           Simulate A Day
                         </button>
@@ -257,7 +257,7 @@ export function ComparisonView({
                     return (
                       <div key={idx} className="flex items-center gap-2.5 text-xs text-muted">
                         <IconComp size={13} className="text-muted shrink-0" aria-hidden="true" />
-                        <span>{m.label}</span>
+                        <span className="min-w-0 break-words">{m.label}</span>
                       </div>
                     );
                   })}
@@ -268,16 +268,16 @@ export function ComparisonView({
                   <h4 className="text-xs font-semibold text-ink mb-2">Key Events</h4>
                   <div className="space-y-2">
                     {leftData.keyEvents.map((evt, idx) => (
-                      <div key={idx} className="flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-2">
+                      <div key={idx} className="flex items-center justify-between gap-3 text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                               leftData.badgeColor === "sage" ? "bg-accent" : "bg-purple"
                             }`}
                           />
-                          <span className="text-ink/90 font-medium">{evt.title}</span>
+                          <span className="text-ink/90 font-medium break-words">{evt.title}</span>
                         </div>
-                        <span className="text-muted text-[11px] font-mono">{evt.date}</span>
+                        <span className="text-muted text-[11px] font-mono shrink-0">{evt.date}</span>
                       </div>
                     ))}
                   </div>
@@ -294,11 +294,11 @@ export function ComparisonView({
             <motion.div
               layout
               transition={{ duration: 0.35, ease: [0.16, 1, 0.3, 1] }}
-              className="bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between hover:border-rule/80 transition-colors shadow-lg relative overflow-hidden group"
+              className="min-w-0 bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between hover:border-rule/80 transition-colors shadow-lg relative overflow-hidden group"
             >
-              <div>
+              <div className="min-w-0">
                 {/* Top Header inside Card */}
-                <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center justify-between gap-2 mb-2.5">
                   <span className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-paper-2/90 border border-rule text-[11px] font-medium tracking-[0.16em] uppercase text-ink/90">
                     <span
                       className={`w-1.5 h-1.5 rounded-full ${
@@ -312,7 +312,7 @@ export function ComparisonView({
                     <button
                       type="button"
                       onClick={() => setActiveMenu(activeMenu === "B" ? null : "B")}
-                      className="w-7 h-7 rounded-lg hover:bg-surface flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer"
+                      className="w-11 h-11 lg:w-7 lg:h-7 rounded-lg hover:bg-surface flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer"
                       aria-label="Reality options"
                     >
                       <MoreVertical size={14} aria-hidden="true" />
@@ -326,7 +326,7 @@ export function ComparisonView({
                             setActiveMenu(null);
                             navigate(`/universe/${universe?.id || "uni-computer-eng-01"}/reality/${rightData.realityId}`);
                           }}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg text-ink hover:bg-surface cursor-pointer"
+                          className="w-full text-left px-2.5 py-1.5 min-h-[44px] lg:min-h-0 flex items-center rounded-lg text-ink hover:bg-surface cursor-pointer"
                         >
                           View Reality Details
                         </button>
@@ -336,7 +336,7 @@ export function ComparisonView({
                             setActiveMenu(null);
                             navigate(`/simulate/${universe?.id || "uni-computer-eng-01"}/${rightData.realityId}`);
                           }}
-                          className="w-full text-left px-2.5 py-1.5 rounded-lg text-ink hover:bg-surface cursor-pointer"
+                          className="w-full text-left px-2.5 py-1.5 min-h-[44px] lg:min-h-0 flex items-center rounded-lg text-ink hover:bg-surface cursor-pointer"
                         >
                           Simulate A Day
                         </button>
@@ -370,7 +370,7 @@ export function ComparisonView({
                     return (
                       <div key={idx} className="flex items-center gap-2.5 text-xs text-muted">
                         <IconComp size={13} className="text-muted shrink-0" aria-hidden="true" />
-                        <span>{m.label}</span>
+                        <span className="min-w-0 break-words">{m.label}</span>
                       </div>
                     );
                   })}
@@ -381,16 +381,16 @@ export function ComparisonView({
                   <h4 className="text-xs font-semibold text-ink mb-2">Key Events</h4>
                   <div className="space-y-2">
                     {rightData.keyEvents.map((evt, idx) => (
-                      <div key={idx} className="flex items-center justify-between text-xs">
-                        <div className="flex items-center gap-2">
+                      <div key={idx} className="flex items-center justify-between gap-3 text-xs">
+                        <div className="flex items-center gap-2 min-w-0">
                           <span
-                            className={`w-1.5 h-1.5 rounded-full ${
+                            className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                               rightData.badgeColor === "sage" ? "bg-accent" : "bg-purple"
                             }`}
                           />
-                          <span className="text-ink/90 font-medium">{evt.title}</span>
+                          <span className="text-ink/90 font-medium break-words">{evt.title}</span>
                         </div>
-                        <span className="text-muted text-[11px] font-mono">{evt.date}</span>
+                        <span className="text-muted text-[11px] font-mono shrink-0">{evt.date}</span>
                       </div>
                     ))}
                   </div>
@@ -401,8 +401,8 @@ export function ComparisonView({
         </div>
 
         {/* Rightmost Column: Comparison Insights (4 Cols) */}
-        <div className="lg:col-span-4 bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between shadow-lg">
-          <div className="space-y-5">
+        <div className="lg:col-span-4 min-w-0 bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between shadow-lg">
+          <div className="space-y-5 min-w-0">
             {/* Header: BarChart3 + Title */}
             <div>
               <div className="flex items-center gap-2 text-xs font-semibold text-ink mb-3">
@@ -428,21 +428,21 @@ export function ComparisonView({
             </div>
 
             {/* Key Differences */}
-            <div>
+            <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-ink mb-2.5">
                 <Layers size={13} className="text-accent" aria-hidden="true" />
                 <span>Key Differences</span>
               </div>
-              <div className="space-y-2 text-xs">
-                <div className="flex items-center gap-2.5 text-muted">
+              <div className="space-y-2 text-xs min-w-0">
+                <div className="flex items-center gap-2.5 text-muted min-w-0">
                   <Briefcase size={12} className="text-muted shrink-0" aria-hidden="true" />
                   <span className="truncate">{leftData.career} vs {rightData.career}</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-muted">
+                <div className="flex items-center gap-2.5 text-muted min-w-0">
                   <MapPin size={12} className="text-muted shrink-0" aria-hidden="true" />
                   <span className="truncate">Location: {leftData.location || "Origin"} vs {rightData.location || "Branch"}</span>
                 </div>
-                <div className="flex items-center gap-2.5 text-muted">
+                <div className="flex items-center gap-2.5 text-muted min-w-0">
                   <Star size={12} className="text-muted shrink-0" aria-hidden="true" />
                   <span className="truncate">Focus: {leftData.skills?.[0] || "Core"} vs {rightData.skills?.[0] || "Exploration"}</span>
                 </div>
@@ -450,7 +450,7 @@ export function ComparisonView({
             </div>
 
             {/* Common Ground */}
-            <div className="pt-3 border-t border-rule/60">
+            <div className="pt-3 border-t border-rule/60 min-w-0">
               <div className="flex items-center gap-1.5 text-xs font-semibold text-ink mb-2.5">
                 <svg
                   viewBox="0 0 24 24"
@@ -467,12 +467,12 @@ export function ComparisonView({
                 </svg>
                 <span>Common Ground</span>
               </div>
-              <div className="space-y-2 text-xs">
-                <div className="flex items-center gap-2 text-muted">
+              <div className="space-y-2 text-xs min-w-0">
+                <div className="flex items-center gap-2 text-muted min-w-0">
                   <Check size={12} className="text-accent shrink-0" aria-hidden="true" />
                   <span className="truncate">Origin: {universe?.originalDecision || "Shared Origin"}</span>
                 </div>
-                <div className="flex items-center gap-2 text-muted">
+                <div className="flex items-center gap-2 text-muted min-w-0">
                   <Check size={12} className="text-accent shrink-0" aria-hidden="true" />
                   <span className="truncate">Sector: {universe?.category || "Multi-Branch Path"}</span>
                 </div>
@@ -489,7 +489,7 @@ export function ComparisonView({
             <button
               type="button"
               onClick={handleSwap}
-              className="w-full py-2.5 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
+              className="w-full py-2.5 min-h-[44px] lg:min-h-0 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
             >
               <ArrowLeftRight size={13} className="text-accent" aria-hidden="true" />
               <span>Swap Realities</span>
@@ -501,7 +501,7 @@ export function ComparisonView({
                   `/compare?universe=${universe?.id || "uni-computer-eng-01"}&a=${leftData.realityId}&b=${rightData.realityId}`
                 );
               }}
-              className="w-full py-2 px-4 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-xs font-semibold text-accent flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98]"
+              className="w-full py-2 min-h-[44px] lg:min-h-0 px-4 rounded-xl border border-accent/40 bg-accent/10 hover:bg-accent/20 text-xs font-semibold text-accent flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98]"
             >
               <ExternalLink size={13} className="text-accent" aria-hidden="true" />
               <span>Compare in Studio</span>
@@ -511,11 +511,11 @@ export function ComparisonView({
       </div>
 
       {/* Bottom Timeline Scrubber */}
-      <div className="w-full bg-card/60 border border-rule/60 rounded-xl px-5 py-3 flex items-center justify-between gap-4">
-        <span className="text-xs font-mono font-medium text-muted">2026</span>
+      <div className="w-full bg-card/60 border border-rule/60 rounded-xl px-4 sm:px-5 py-4 lg:py-3 flex items-center justify-between gap-3 sm:gap-4">
+        <span className="text-xs font-mono font-medium text-muted shrink-0">2026</span>
 
         {/* Timeline track with nodes */}
-        <div className="relative flex-1 h-1.5 bg-surface rounded-full flex items-center mx-2">
+        <div className="relative flex-1 min-w-0 h-1.5 bg-surface rounded-full flex items-center mx-2">
           {/* Progress fill */}
           <div
             className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-accent to-purple rounded-full"
@@ -527,19 +527,25 @@ export function ComparisonView({
             type="button"
             onClick={() => setActiveScrubber(30)}
             title="Jul 2026: Started at Google / Travel blogging"
-            className="absolute left-[30%] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-accent border-2 border-card shadow-sm cursor-pointer hover:scale-125 transition-transform"
-          />
+            aria-label="Jul 2026 milestone"
+            className="absolute left-[30%] -translate-x-1/2 w-11 h-11 lg:w-3.5 lg:h-3.5 flex items-center justify-center cursor-pointer group"
+          >
+            <span className="w-3.5 h-3.5 rounded-full bg-accent border-2 border-card shadow-sm group-hover:scale-125 transition-transform" />
+          </button>
 
           {/* Interactive node: Dec 2026 (purple) */}
           <button
             type="button"
             onClick={() => setActiveScrubber(70)}
             title="Dec 2026: Published 100+ photos / Promoted"
-            className="absolute left-[70%] -translate-x-1/2 w-3.5 h-3.5 rounded-full bg-purple border-2 border-card shadow-sm cursor-pointer hover:scale-125 transition-transform"
-          />
+            aria-label="Dec 2026 milestone"
+            className="absolute left-[70%] -translate-x-1/2 w-11 h-11 lg:w-3.5 lg:h-3.5 flex items-center justify-center cursor-pointer group"
+          >
+            <span className="w-3.5 h-3.5 rounded-full bg-purple border-2 border-card shadow-sm group-hover:scale-125 transition-transform" />
+          </button>
         </div>
 
-        <span className="text-xs font-mono font-medium text-muted">Present</span>
+        <span className="text-xs font-mono font-medium text-muted shrink-0">Present</span>
       </div>
     </div>
   );
