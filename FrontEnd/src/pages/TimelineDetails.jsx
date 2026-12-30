@@ -128,7 +128,7 @@ export default function TimelineDetails() {
           </p>
           <Link
             to="/explore"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-lg bg-accent hover:bg-accent-muted text-accent-ink font-semibold text-xs transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
+            className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] md:min-h-0 rounded-lg bg-accent hover:bg-accent-muted text-accent-ink font-semibold text-xs transition-colors active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
           >
             <ArrowLeft size={14} aria-hidden="true" /> Back to explorer
           </Link>
@@ -204,7 +204,7 @@ export default function TimelineDetails() {
           <div className="flex items-center gap-3">
             <Link
               to={universeId ? `/explore/${universeId}` : "/explore"}
-              className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs text-ink transition-colors shadow-sm group active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+              className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] md:min-h-0 whitespace-nowrap rounded-full bg-surface border border-rule hover:border-accent/40 text-xs text-ink transition-colors shadow-sm group active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
             >
               <ArrowLeft size={13} className="text-accent" aria-hidden="true" />
               <span>Back to explorer</span>
@@ -250,11 +250,11 @@ export default function TimelineDetails() {
                   <div className="w-7 h-7 rounded-lg bg-surface border border-rule flex items-center justify-center text-muted shrink-0">
                     <Briefcase size={14} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs font-medium text-muted">
                       Career path
                     </div>
-                    <div className="text-xs font-semibold text-ink mt-0.5">
+                    <div className="text-xs font-semibold text-ink mt-0.5 break-words">
                       {reality.career || "Robotics Engineer"}
                     </div>
                   </div>
@@ -264,11 +264,11 @@ export default function TimelineDetails() {
                   <div className="w-7 h-7 rounded-lg bg-surface border border-rule flex items-center justify-center text-muted shrink-0">
                     <GraduationCap size={14} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs font-medium text-muted">
                       Skills gained
                     </div>
-                    <div className="text-xs font-semibold text-ink mt-0.5">
+                    <div className="text-xs font-semibold text-ink mt-0.5 break-words">
                       {Array.isArray(reality.skills)
                         ? reality.skills.slice(0, 3).join(", ")
                         : "Mechanical Design, AI"}
@@ -280,11 +280,11 @@ export default function TimelineDetails() {
                   <div className="w-7 h-7 rounded-lg bg-surface border border-rule flex items-center justify-center text-muted shrink-0">
                     <Building2 size={14} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs font-medium text-muted">
                       Industry
                     </div>
-                    <div className="text-xs font-semibold text-ink mt-0.5">
+                    <div className="text-xs font-semibold text-ink mt-0.5 break-words">
                       {reality.industry || "Automation"}
                     </div>
                   </div>
@@ -294,11 +294,11 @@ export default function TimelineDetails() {
                   <div className="w-7 h-7 rounded-lg bg-surface border border-rule flex items-center justify-center text-accent shrink-0">
                     <Target size={14} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs font-medium text-muted">
                       Overall outlook
                     </div>
-                    <div className="text-xs font-semibold text-ink mt-0.5">
+                    <div className="text-xs font-semibold text-ink mt-0.5 break-words">
                       {outcomeText}
                     </div>
                   </div>
@@ -311,7 +311,7 @@ export default function TimelineDetails() {
                   onClick={() =>
                     navigate(`/simulate/${universe.id}/${reality.id}`)
                   }
-                  className="w-full py-2.5 rounded-full bg-accent hover:bg-accent-muted text-xs font-semibold text-accent-ink flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
+                  className="w-full py-2.5 min-h-[44px] md:min-h-0 rounded-full bg-accent hover:bg-accent-muted text-xs font-semibold text-accent-ink flex items-center justify-center gap-2 transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
                 >
                   <Play size={11} className="fill-current text-accent-ink" aria-hidden="true" />
                   <span>Explore this reality</span>
@@ -322,7 +322,7 @@ export default function TimelineDetails() {
                     onClick={() =>
                       navigate(`/simulate/${universe.id}/${reality.id}`)
                     }
-                    className="py-2 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs text-muted hover:text-ink transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
+                    className="py-2 px-2 md:px-0 min-h-[44px] md:min-h-0 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs text-muted hover:text-ink transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
                   >
                     Experience day
                   </button>
@@ -334,7 +334,7 @@ export default function TimelineDetails() {
                         : `/compare?universe=${universe?.id}&a=${reality?.id}`;
                       navigate(targetUrl);
                     }}
-                    className="py-2 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs text-muted hover:text-ink transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
+                    className="py-2 px-2 md:px-0 min-h-[44px] md:min-h-0 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs text-muted hover:text-ink transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus"
                   >
                     Compare realities
                   </button>
@@ -345,8 +345,8 @@ export default function TimelineDetails() {
 
           {/* CENTER COLUMN: VERTICAL TIMELINE PATH */}
           <div className="lg:col-span-5 relative">
-            <div className="relative pl-2 sm:pl-4 space-y-6">
-              <div className="absolute top-6 bottom-6 left-[88px] sm:left-[98px] w-[2px] bg-gradient-to-b from-accent via-accent to-accent/30 pointer-events-none z-0" />
+            <div className="relative pl-1 md:pl-4 space-y-6">
+              <div className="absolute top-6 bottom-6 left-[23px] md:left-[98px] w-[2px] bg-gradient-to-b from-accent via-accent to-accent/30 pointer-events-none z-0" />
 
               {events.map((evt, idx) => {
                 const isExpanded = activeExpandedId === evt.id;
@@ -354,9 +354,9 @@ export default function TimelineDetails() {
                 return (
                   <div
                     key={evt.id || idx}
-                    className="relative z-10 flex items-start gap-3 sm:gap-4 group"
+                    className="relative z-10 flex items-start gap-3 md:gap-4 group"
                   >
-                    <div className="w-16 sm:w-18 pt-2.5 text-right shrink-0">
+                    <div className="hidden md:block w-18 pt-2.5 text-right shrink-0">
                       <div className="text-sm sm:text-base font-bold text-ink tracking-tight group-hover:text-accent transition-colors">
                         {evt.year}
                       </div>
@@ -368,27 +368,33 @@ export default function TimelineDetails() {
                     </div>
 
                     <div className="relative pt-2 shrink-0">
-                      <span className="absolute -left-1.5 top-5 w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
-                      <div className="w-10 h-10 sm:w-11 sm:h-11 rounded-full bg-surface border border-rule group-hover:border-accent/60 flex items-center justify-center text-ink transition-colors">
+                      <span className="hidden md:block absolute -left-1.5 top-5 w-2 h-2 rounded-full bg-accent" aria-hidden="true" />
+                      <div className="w-10 h-10 md:w-11 md:h-11 rounded-full bg-surface border border-rule group-hover:border-accent/60 flex items-center justify-center text-ink transition-colors">
                         {getEventIcon(evt.category, idx)}
                       </div>
                     </div>
 
                     {/* Right: Event Card Container */}
-                    <div
-                      onClick={() => toggleEventExpand(evt.id)}
-                      className={`flex-1 bg-card border rounded-card p-4 sm:p-5 transition-colors duration-150 cursor-pointer overflow-hidden ${
-                        isExpanded
-                          ? "border-accent"
-                          : "border-rule hover:border-white/20"
-                      }`}
-                    >
-                      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
+                    <div className="flex-1 min-w-0">
+                      <div className="md:hidden flex items-baseline gap-2 mb-1.5">
+                        <span className="text-sm font-bold text-ink tracking-tight">{evt.year}</span>
+                        {evt.age && <span className="text-xs text-muted font-normal">Age {evt.age}</span>}
+                      </div>
 
-                      <div className="flex items-start justify-between gap-3">
-                        <h3 className="text-xs sm:text-sm font-bold text-ink leading-snug group-hover:text-white transition-colors">
-                          {evt.title}
-                        </h3>
+                      <div
+                        onClick={() => toggleEventExpand(evt.id)}
+                        className={`w-full bg-card border rounded-card p-4 sm:p-5 transition-colors duration-150 cursor-pointer overflow-hidden ${
+                          isExpanded
+                            ? "border-accent"
+                            : "border-rule hover:border-white/20"
+                        }`}
+                      >
+                        <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none" />
+
+                        <div className="flex items-start justify-between gap-3">
+                          <h3 className="min-w-0 text-xs sm:text-sm font-bold text-ink leading-snug group-hover:text-white transition-colors">
+                            {evt.title}
+                          </h3>
                         <span className="px-2.5 py-0.5 rounded-full bg-surface border border-rule text-accent text-xs font-medium shrink-0">
                           {evt.category || "Milestone"}
                         </span>
@@ -458,7 +464,7 @@ export default function TimelineDetails() {
                             </div>
                           )}
 
-                          <div className="pt-1 flex items-center justify-between">
+                          <div className="pt-1 flex flex-wrap items-center justify-between gap-2">
                             <span className="text-xs text-muted italic">
                               Speculative scenario
                             </span>
@@ -466,7 +472,7 @@ export default function TimelineDetails() {
                             <button
                               type="button"
                               onClick={() => handleOpenBranchModal(evt)}
-                              className="px-3.5 py-1.5 rounded-lg bg-accent hover:bg-accent-muted text-accent-ink text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+                              className="px-3.5 py-1.5 min-h-[44px] md:min-h-0 rounded-lg bg-accent hover:bg-accent-muted text-accent-ink text-xs font-semibold flex items-center gap-1.5 transition-colors whitespace-nowrap active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
                             >
                               <GitBranch size={13} aria-hidden="true" />
                               <span>Create branch</span>
@@ -474,6 +480,7 @@ export default function TimelineDetails() {
                           </div>
                         </div>
                       )}
+                      </div>
                     </div>
                   </div>
                 );
@@ -563,11 +570,11 @@ export default function TimelineDetails() {
                 <div className="w-8 h-8 rounded-lg bg-surface border border-rule flex items-center justify-center text-accent shrink-0 mt-0.5">
                   <Lightbulb size={16} aria-hidden="true" />
                 </div>
-                <div>
+                <div className="min-w-0">
                   <h4 className="text-xs font-bold text-ink">
                     What makes this reality unique?
                   </h4>
-                  <p className="text-xs text-muted mt-1 leading-relaxed">
+                  <p className="text-xs text-muted mt-1 leading-relaxed break-words">
                     {uniqueInsightText}
                   </p>
                 </div>

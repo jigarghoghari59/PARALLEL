@@ -1,5 +1,5 @@
 // src/components/explorer/TreeView.jsx
-import React, { useState, useMemo } from "react";
+import React, { useState, useMemo, useEffect } from "react";
 import {
   ReactFlow,
   Background,
@@ -65,74 +65,78 @@ function ZoomToolbar({ zoomLevel, onZoomChange, showMiniMap, onToggleMiniMap }) 
   };
 
   return (
-    <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface border border-rule shadow-sm text-xs text-muted select-none">
+    <div className="flex flex-wrap sm:flex-nowrap items-center gap-1.5 lg:gap-2 px-2.5 lg:px-3 py-1 lg:py-1.5 rounded-2xl sm:rounded-full bg-surface border border-rule shadow-sm text-xs text-muted select-none max-w-full">
       <span className="text-xs font-medium text-muted hidden sm:inline">Zoom:</span>
-      <button
-        type="button"
-        onClick={handleZoomOut}
-        className="w-5 h-5 rounded flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
-        aria-label="Zoom out"
-      >
-        <ZoomOut size={13} aria-hidden="true" />
-      </button>
+      <div className="flex items-center gap-1 lg:gap-2">
+        <button
+          type="button"
+          onClick={handleZoomOut}
+          className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 lg:w-5 lg:h-5 rounded flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+          aria-label="Zoom out"
+        >
+          <ZoomOut size={13} aria-hidden="true" />
+        </button>
 
-      <div className="w-16 sm:w-20 flex items-center">
-        <input
-          type="range"
-          min="0.4"
-          max="2.0"
-          step="0.05"
-          value={zoomLevel}
-          onChange={handleSliderChange}
-          aria-label="Zoom level"
-          className="w-full h-1 bg-white/10 rounded-full appearance-none cursor-pointer accent-accent"
-        />
+        <div className="w-16 sm:w-20 flex items-center">
+          <input
+            type="range"
+            min="0.4"
+            max="2.0"
+            step="0.05"
+            value={zoomLevel}
+            onChange={handleSliderChange}
+            aria-label="Zoom level"
+            className="w-full h-11 py-[20px] box-border bg-clip-content lg:h-1 lg:py-0 bg-white/10 rounded-full appearance-none cursor-pointer accent-accent"
+          />
+        </div>
+
+        <button
+          type="button"
+          onClick={handleZoomIn}
+          className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 lg:w-5 lg:h-5 rounded flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+          aria-label="Zoom in"
+        >
+          <ZoomIn size={13} aria-hidden="true" />
+        </button>
       </div>
 
-      <button
-        type="button"
-        onClick={handleZoomIn}
-        className="w-5 h-5 rounded flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
-        aria-label="Zoom in"
-      >
-        <ZoomIn size={13} aria-hidden="true" />
-      </button>
+      <div className="hidden sm:block w-px h-3.5 bg-rule mx-0.5" />
 
-      <div className="w-px h-3.5 bg-rule mx-0.5" />
+      <div className="flex items-center gap-1 lg:gap-2">
+        <button
+          type="button"
+          onClick={handleResetZoom}
+          className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 lg:w-6 lg:h-6 rounded-md bg-paper border border-rule hover:border-accent/40 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+          title="Reset zoom to 100%"
+          aria-label="Reset zoom"
+        >
+          <RotateCcw size={11} aria-hidden="true" />
+        </button>
 
-      <button
-        type="button"
-        onClick={handleResetZoom}
-        className="w-6 h-6 rounded-md bg-paper border border-rule hover:border-accent/40 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
-        title="Reset zoom to 100%"
-        aria-label="Reset zoom"
-      >
-        <RotateCcw size={11} aria-hidden="true" />
-      </button>
+        <button
+          type="button"
+          onClick={handleFitView}
+          className="min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 lg:w-6 lg:h-6 rounded-md bg-paper border border-rule hover:border-accent/40 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+          title="Fit all realities into view"
+          aria-label="Fit view"
+        >
+          <Maximize2 size={11} aria-hidden="true" />
+        </button>
 
-      <button
-        type="button"
-        onClick={handleFitView}
-        className="w-6 h-6 rounded-md bg-paper border border-rule hover:border-accent/40 flex items-center justify-center text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
-        title="Fit all realities into view"
-        aria-label="Fit view"
-      >
-        <Maximize2 size={11} aria-hidden="true" />
-      </button>
-
-      <button
-        type="button"
-        onClick={onToggleMiniMap}
-        className={`w-6 h-6 rounded-md border flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus ${
-          showMiniMap
-            ? "bg-accent/20 border-accent text-accent"
-            : "bg-paper border-rule text-muted hover:text-ink hover:border-accent/40"
-        }`}
-        title={showMiniMap ? "Hide minimap" : "Show minimap overview"}
-        aria-label="Toggle minimap"
-      >
-        <MapIcon size={11} aria-hidden="true" />
-      </button>
+        <button
+          type="button"
+          onClick={onToggleMiniMap}
+          className={`min-w-[44px] min-h-[44px] lg:min-w-0 lg:min-h-0 lg:w-6 lg:h-6 rounded-md border flex items-center justify-center transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus ${
+            showMiniMap
+              ? "bg-accent/20 border-accent text-accent"
+              : "bg-paper border-rule text-muted hover:text-ink hover:border-accent/40"
+          }`}
+          title={showMiniMap ? "Hide minimap" : "Show minimap overview"}
+          aria-label="Toggle minimap"
+        >
+          <MapIcon size={11} aria-hidden="true" />
+        </button>
+      </div>
     </div>
   );
 }
@@ -153,8 +157,18 @@ export function TreeView({
   const [showMiniMap, setShowMiniMap] = useState(false);
   const [timeDropdownOpen, setTimeDropdownOpen] = useState(false);
   const [branchModalNode, setBranchModalNode] = useState(null);
+  const [mobileSheetOpen, setMobileSheetOpen] = useState(false);
 
   const timeOptions = ["All Time", "2026 - 2030", "Past 5 Years", "Milestones Only"];
+
+  useEffect(() => {
+    if (!mobileSheetOpen || branchModalNode) return;
+    const handleKeyDown = (e) => {
+      if (e.key === "Escape") setMobileSheetOpen(false);
+    };
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [mobileSheetOpen, branchModalNode]);
 
   const enhancedNodes = useMemo(() => {
     return (nodes || []).map((node) => {
@@ -164,7 +178,21 @@ export function TreeView({
           data: {
             ...node.data,
             onClick: () => {
+              setMobileSheetOpen(false);
               setBranchModalNode({ reality: selectedReality });
+            },
+          },
+        };
+      }
+      if (node.type === "realityCard") {
+        const origOnSelect = node.data?.onSelect;
+        return {
+          ...node,
+          data: {
+            ...node.data,
+            onSelect: (arg) => {
+              origOnSelect?.(arg);
+              setMobileSheetOpen(true);
             },
           },
         };
@@ -176,7 +204,7 @@ export function TreeView({
   return (
     <div className="w-full flex flex-col gap-6 select-none">
       {/* Top Header */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b border-rule/50">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-2 border-b border-rule/50">
         <div>
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-lg bg-surface border border-rule flex items-center justify-center text-accent">
@@ -191,7 +219,7 @@ export function TreeView({
           </p>
         </div>
 
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
           <ZoomToolbar
             zoomLevel={zoomLevel}
             onZoomChange={setZoomLevel}
@@ -200,11 +228,11 @@ export function TreeView({
           />
 
           {/* Time Filter Pill */}
-          <div className="relative">
+          <div className="relative self-start sm:self-auto">
             <button
               type="button"
               onClick={() => setTimeDropdownOpen(!timeDropdownOpen)}
-              className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+              className="inline-flex items-center gap-2 px-3.5 py-1.5 min-h-[44px] lg:min-h-0 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
             >
               <Clock size={13} className="text-muted" aria-hidden="true" />
               <span>{timeFilter}</span>
@@ -218,7 +246,7 @@ export function TreeView({
             </button>
 
             {timeDropdownOpen && (
-              <div className="absolute right-0 mt-1.5 w-44 rounded-xl bg-card border border-rule shadow-xl p-1.5 z-50">
+              <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 rounded-xl bg-card border border-rule shadow-xl p-1.5 z-50">
                 {timeOptions.map((opt) => (
                   <button
                     key={opt}
@@ -227,7 +255,7 @@ export function TreeView({
                       onTimeFilterChange?.(opt);
                       setTimeDropdownOpen(false);
                     }}
-                    className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                    className={`w-full text-left px-3 py-1.5 min-h-[44px] lg:min-h-0 flex items-center rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                       timeFilter === opt
                         ? "bg-accent/15 text-accent"
                         : "text-muted hover:text-ink hover:bg-surface"
@@ -243,7 +271,7 @@ export function TreeView({
       </div>
 
       {/* Main ReactFlow Canvas Container */}
-      <div className="relative w-full h-[580px] rounded-2xl border border-rule bg-card/80 backdrop-blur-sm flex overflow-hidden shadow-lg">
+      <div className="relative w-full h-[65dvh] min-h-[380px] lg:h-[580px] lg:min-h-0 rounded-2xl border border-rule bg-card/80 backdrop-blur-sm flex overflow-hidden shadow-lg">
         <div className="relative flex-1 w-full h-full">
           <ReactFlow
             nodes={enhancedNodes}
@@ -284,6 +312,34 @@ export function TreeView({
           </div>
         )}
       </div>
+
+      {/* Mobile / Tablet (<1024px) Bottom Sheet Inspector */}
+      {selectedReality && mobileSheetOpen && (
+        <div className="lg:hidden fixed inset-0 z-50 flex flex-col justify-end">
+          <div
+            className="fixed inset-0 bg-black/70 backdrop-blur-xs"
+            onClick={() => setMobileSheetOpen(false)}
+            aria-hidden="true"
+          />
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={selectedReality.name || "Reality details"}
+            className="relative z-10 w-full max-h-[82dvh] flex flex-col rounded-t-2xl border-t border-rule bg-card shadow-2xl overflow-hidden"
+          >
+            <RealityDetailPanel
+              reality={selectedReality}
+              letter="A"
+              universeId={universe?.id}
+              onClose={() => setMobileSheetOpen(false)}
+              onExploreMoreBranches={(rel) => {
+                setMobileSheetOpen(false);
+                setBranchModalNode({ reality: rel || selectedReality });
+              }}
+            />
+          </div>
+        </div>
+      )}
 
       {/* Branch Modal */}
       {branchModalNode && (

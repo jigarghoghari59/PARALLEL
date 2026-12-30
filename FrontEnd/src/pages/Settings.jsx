@@ -222,9 +222,9 @@ export default function Settings() {
     <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 select-none">
       {/* Floating Status Toast */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-full bg-card border border-accent/60 text-xs font-semibold text-ink">
-          <CheckCircle2 size={14} className="text-accent" aria-hidden="true" />
-          <span>{toastMessage}</span>
+        <div className="fixed bottom-4 left-4 right-4 md:left-auto md:bottom-6 md:right-6 max-w-[calc(100vw-2rem)] md:max-w-none z-50 flex items-center gap-2.5 px-4 py-2.5 rounded-2xl md:rounded-full bg-card border border-accent/60 text-xs font-semibold text-ink">
+          <CheckCircle2 size={14} className="text-accent shrink-0" aria-hidden="true" />
+          <span className="min-w-0 break-words">{toastMessage}</span>
         </div>
       )}
 
@@ -247,7 +247,7 @@ export default function Settings() {
       {/* MAIN TWO-COLUMN SETTINGS WORKSPACE */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* LEFT COLUMN: NAVIGATION SIDEBAR (4 Cols) */}
-        <aside className="lg:col-span-4 space-y-4">
+        <aside className="lg:col-span-4 space-y-4 min-w-0">
           {/* User Account Capsule */}
           <div className="bg-card border border-rule rounded-card p-4">
             <div className="flex items-center gap-3">
@@ -270,7 +270,7 @@ export default function Settings() {
                 <div className="text-[11px] text-muted truncate">
                   {profile.email}
                 </div>
-                <div className="mt-1 flex items-center gap-2">
+                <div className="mt-1 flex flex-wrap items-center gap-2">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface border border-rule text-xs font-medium text-accent">
                     {profile.role || "Explorer"}
                   </span>
@@ -283,7 +283,7 @@ export default function Settings() {
           </div>
 
           {/* Navigation Category Tabs */}
-          <nav className="bg-card border border-rule rounded-card p-2 space-y-1">
+          <nav className="bg-card border border-rule rounded-card p-2 flex flex-row lg:flex-col gap-1.5 lg:gap-0 lg:space-y-1 overflow-x-auto lg:overflow-x-visible">
             {TABS.map((tab) => {
               const Icon = tab.icon;
               const isActive = activeTab === tab.id;
@@ -292,7 +292,7 @@ export default function Settings() {
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id)}
-                  className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-btn transition-colors text-left cursor-pointer group relative focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+                  className={`w-auto lg:w-full shrink-0 lg:shrink whitespace-nowrap lg:whitespace-normal min-h-[44px] lg:min-h-0 flex items-center gap-3 px-3 py-2.5 rounded-btn transition-colors text-left cursor-pointer group relative focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
                     isActive
                       ? "bg-accent/10 text-ink border border-accent/40"
                       : "text-muted hover:text-ink hover:bg-surface border border-transparent"
@@ -316,7 +316,7 @@ export default function Settings() {
                     >
                       {tab.label}
                     </div>
-                    <div className="text-[11px] text-muted leading-tight mt-0.5 truncate">
+                    <div className="hidden lg:block text-[11px] text-muted leading-tight mt-0.5 truncate">
                       {tab.description}
                     </div>
                   </div>
@@ -351,7 +351,7 @@ export default function Settings() {
         </aside>
 
         {/* RIGHT COLUMN: ACTIVE SETTINGS PANEL (8 Cols) */}
-        <main className="lg:col-span-8 min-h-[520px]">
+        <main className="lg:col-span-8 min-h-[520px] min-w-0">
           {/* TAB 1: PROFILE & IDENTITY */}
           {activeTab === "profile" && (
             <div className="bg-card border border-rule rounded-card p-6 sm:p-7 space-y-6">
@@ -382,14 +382,14 @@ export default function Settings() {
                   />
                 </div>
 
-                <div className="space-y-1.5 flex-1">
+                <div className="space-y-1.5 flex-1 min-w-0">
                   <div className="text-xs font-semibold text-ink">
                     Profile photo
                   </div>
                   <p className="text-xs text-muted">
                     Upload a square image under 2MB. Stored locally in your client cache.
                   </p>
-                  <div className="flex items-center gap-2 pt-1">
+                  <div className="flex flex-wrap items-center gap-2 pt-1">
                     <input
                       type="file"
                       ref={fileInputRef}
@@ -400,7 +400,7 @@ export default function Settings() {
                     <button
                       type="button"
                       onClick={() => fileInputRef.current?.click()}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 min-h-[44px] md:min-h-0 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                     >
                       <Upload size={13} className="text-accent" aria-hidden="true" />
                       <span>Upload photo</span>
@@ -409,7 +409,7 @@ export default function Settings() {
                       <button
                         type="button"
                         onClick={handleRemoveAvatar}
-                        className="px-3 py-1.5 rounded-btn text-xs text-muted hover:text-ink hover:bg-surface transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                        className="inline-flex items-center px-3 py-1.5 min-h-[44px] md:min-h-0 rounded-btn text-xs text-muted hover:text-ink hover:bg-surface transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                       >
                         Reset default
                       </button>
@@ -433,7 +433,7 @@ export default function Settings() {
                         setEditForm((prev) => ({ ...prev, name: e.target.value }));
                         setIsDirty(true);
                       }}
-                      className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 text-xs text-ink outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
+                      className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs text-ink outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
                       placeholder="e.g. Jigar Ghoghari"
                     />
                   </div>
@@ -449,7 +449,7 @@ export default function Settings() {
                         setEditForm((prev) => ({ ...prev, role: e.target.value }));
                         setIsDirty(true);
                       }}
-                      className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 text-xs text-ink outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
+                      className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs text-ink outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
                       placeholder="e.g. Chrononaut, Reality Architect"
                     />
                   </div>
@@ -467,7 +467,7 @@ export default function Settings() {
                       setEditForm((prev) => ({ ...prev, email: e.target.value }));
                       setIsDirty(true);
                     }}
-                    className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 text-xs text-ink outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
+                    className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs text-ink outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
                     placeholder="explorer@parallel.multiverse"
                   />
                   <p className="text-[11px] text-muted mt-1">
@@ -486,13 +486,13 @@ export default function Settings() {
                       setEditForm((prev) => ({ ...prev, bio: e.target.value }));
                       setIsDirty(true);
                     }}
-                    className="w-full bg-surface border border-rule focus:border-accent rounded-input p-3 text-xs text-ink outline-none transition-colors resize-none focus-visible:ring-1 focus-visible:ring-accent"
+                    className="w-full bg-surface border border-rule focus:border-accent rounded-input p-3 text-base md:text-xs text-ink outline-none transition-colors resize-none focus-visible:ring-1 focus-visible:ring-accent"
                     placeholder="Brief manifesto or chronicle of your counterfactual explorations…"
                   />
                 </div>
 
                 {/* Form Actions */}
-                <div className="pt-3 border-t border-rule flex items-center justify-between">
+                <div className="pt-3 border-t border-rule flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div className="text-xs text-muted">
                     {isDirty ? (
                       <span className="text-accent font-medium flex items-center gap-1.5">
@@ -504,12 +504,12 @@ export default function Settings() {
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-2 w-full sm:w-auto">
                     {isDirty && (
                       <button
                         type="button"
                         onClick={handleDiscardProfile}
-                        className="px-3.5 py-1.5 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                        className="inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-3.5 py-1.5 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                       >
                         Discard
                       </button>
@@ -517,7 +517,7 @@ export default function Settings() {
                     <button
                       type="submit"
                       disabled={!isDirty}
-                      className={`px-4 py-2 rounded-btn text-xs font-semibold transition-transform cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+                      className={`inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-4 py-2 rounded-btn text-xs font-semibold transition-transform cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
                         isDirty
                           ? "bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink"
                           : "bg-surface text-muted/50"
@@ -572,7 +572,7 @@ export default function Settings() {
                         key={item.key}
                         className="flex items-center justify-between py-3"
                       >
-                        <div className="space-y-0.5 pr-4">
+                        <div className="space-y-0.5 pr-4 min-w-0 flex-1">
                           <div className="text-xs font-semibold text-ink">
                             {item.title}
                           </div>
@@ -586,15 +586,19 @@ export default function Settings() {
                           role="switch"
                           aria-checked={enabled}
                           onClick={() => handleToggleNotification(item.key)}
-                          className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
-                            enabled ? "bg-accent" : "bg-paper-3"
-                          }`}
+                          className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                         >
                           <span
-                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-paper shadow-sm transition duration-150 ${
-                              enabled ? "translate-x-5" : "translate-x-0.5"
+                            className={`inline-flex h-5 w-10 rounded-full border border-transparent transition-colors duration-150 ${
+                              enabled ? "bg-accent" : "bg-paper-3"
                             }`}
-                          />
+                          >
+                            <span
+                              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-paper shadow-sm transition duration-150 ${
+                                enabled ? "translate-x-5" : "translate-x-0.5"
+                              }`}
+                            />
+                          </span>
                         </button>
                       </div>
                     );
@@ -627,7 +631,7 @@ export default function Settings() {
                         key={item.key}
                         className="flex items-center justify-between py-3"
                       >
-                        <div className="space-y-0.5 pr-4">
+                        <div className="space-y-0.5 pr-4 min-w-0 flex-1">
                           <div className="text-xs font-semibold text-ink">
                             {item.title}
                           </div>
@@ -641,15 +645,19 @@ export default function Settings() {
                           role="switch"
                           aria-checked={enabled}
                           onClick={() => handleToggleNotification(item.key)}
-                          className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
-                            enabled ? "bg-accent" : "bg-paper-3"
-                          }`}
+                          className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                         >
                           <span
-                            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-paper shadow-sm transition duration-150 ${
-                              enabled ? "translate-x-5" : "translate-x-0.5"
+                            className={`inline-flex h-5 w-10 rounded-full border border-transparent transition-colors duration-150 ${
+                              enabled ? "bg-accent" : "bg-paper-3"
                             }`}
-                          />
+                          >
+                            <span
+                              className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-paper shadow-sm transition duration-150 ${
+                                enabled ? "translate-x-5" : "translate-x-0.5"
+                              }`}
+                            />
+                          </span>
                         </button>
                       </div>
                     );
@@ -678,7 +686,7 @@ export default function Settings() {
               {/* Local-first Sovereignty Inset */}
               <div className="py-3 border-b border-rule flex items-start gap-3">
                 <Lock size={16} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0 flex-1">
                   <div className="text-xs font-semibold text-ink">
                     Zero-cloud local sovereignty
                   </div>
@@ -695,7 +703,7 @@ export default function Settings() {
                 </h3>
 
                 <div className="py-3 border-b border-rule flex items-center justify-between gap-4">
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 min-w-0 flex-1">
                     <div className="text-xs font-semibold text-ink">
                       Anonymous graph topology telemetry
                     </div>
@@ -709,15 +717,19 @@ export default function Settings() {
                     role="switch"
                     aria-checked={Boolean(settings.privacy?.dataSharing)}
                     onClick={() => handleTogglePrivacy("dataSharing")}
-                    className={`relative inline-flex h-5 w-10 shrink-0 cursor-pointer rounded-full border border-transparent transition-colors duration-150 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
-                      settings.privacy?.dataSharing ? "bg-accent" : "bg-paper-3"
-                    }`}
+                    className="relative inline-flex items-center justify-center min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 shrink-0 cursor-pointer rounded-full focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                   >
                     <span
-                      className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-paper shadow-sm transition duration-150 ${
-                        settings.privacy?.dataSharing ? "translate-x-5" : "translate-x-0.5"
+                      className={`inline-flex h-5 w-10 rounded-full border border-transparent transition-colors duration-150 ${
+                        settings.privacy?.dataSharing ? "bg-accent" : "bg-paper-3"
                       }`}
-                    />
+                    >
+                      <span
+                        className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-paper shadow-sm transition duration-150 ${
+                          settings.privacy?.dataSharing ? "translate-x-5" : "translate-x-0.5"
+                        }`}
+                      />
+                    </span>
                   </button>
                 </div>
               </div>
@@ -729,7 +741,7 @@ export default function Settings() {
                 </h3>
 
                 <div className="py-3 border-b border-rule flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 min-w-0 flex-1">
                     <div className="text-xs font-semibold text-ink">
                       Export complete multiverse archive
                     </div>
@@ -740,7 +752,7 @@ export default function Settings() {
 
                   <button
                     onClick={handleExportData}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[44px] md:min-h-0 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                   >
                     <Download size={13} className="text-accent" aria-hidden="true" />
                     <span>Download JSON</span>
@@ -755,7 +767,7 @@ export default function Settings() {
                 </h3>
 
                 <div className="py-3 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                  <div className="space-y-0.5">
+                  <div className="space-y-0.5 min-w-0 flex-1">
                     <div className="text-xs font-semibold text-ink">
                       Purge all multiverse data
                     </div>
@@ -766,7 +778,7 @@ export default function Settings() {
 
                   <button
                     onClick={() => setClearDataModalOpen(true)}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule text-xs font-semibold text-ink hover:text-accent transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[44px] md:min-h-0 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule text-xs font-semibold text-ink hover:text-accent transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                   >
                     <Trash2 size={13} aria-hidden="true" />
                     <span>Purge everything</span>
@@ -858,15 +870,15 @@ export default function Settings() {
               </div>
 
               {/* Data Actions Strip */}
-              <div className="pt-2 flex flex-col sm:flex-row items-center justify-between gap-3 border-t border-rule">
+              <div className="pt-2 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 border-t border-rule">
                 <div className="text-xs text-muted">
                   Looking to review all saved multiverse trees?
                 </div>
 
-                <div className="flex items-center gap-2.5 w-full sm:w-auto">
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 w-full sm:w-auto">
                   <button
                     onClick={handleExportData}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 min-h-[44px] md:min-h-0 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                   >
                     <Download size={13} className="text-accent" aria-hidden="true" />
                     <span>Export JSON</span>
@@ -874,7 +886,7 @@ export default function Settings() {
 
                   <button
                     onClick={() => navigate("/saved")}
-                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-1.5 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                    className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-1.5 px-4 py-1.5 min-h-[44px] md:min-h-0 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                   >
                     <span>View saved timelines</span>
                     <ArrowRight size={13} aria-hidden="true" />
@@ -903,7 +915,7 @@ export default function Settings() {
               {/* Speculative Fiction Ethical Notice */}
               <div className="py-3 border-b border-rule flex items-start gap-3">
                 <Compass size={18} className="text-accent shrink-0 mt-0.5" aria-hidden="true" />
-                <div className="space-y-1">
+                <div className="space-y-1 min-w-0 flex-1">
                   <div className="text-xs font-semibold text-ink">
                     Mandatory speculative fiction disclosure
                   </div>
@@ -947,8 +959,8 @@ export default function Settings() {
               </div>
 
               {/* Author Credits & Actions */}
-              <div className="pt-3 border-t border-rule flex items-center justify-between">
-                <div>
+              <div className="pt-3 border-t border-rule flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                <div className="min-w-0">
                   <div className="text-xs font-bold text-ink">
                     Created by Jigar Ghoghari
                   </div>
@@ -959,7 +971,7 @@ export default function Settings() {
 
                 <button
                   onClick={() => setCreditsModalOpen(true)}
-                  className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                  className="shrink-0 inline-flex items-center gap-1.5 px-3.5 py-1.5 min-h-[44px] md:min-h-0 rounded-btn bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                 >
                   <Cpu size={13} className="text-accent" aria-hidden="true" />
                   <span>View full manifest</span>
@@ -986,16 +998,16 @@ export default function Settings() {
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 pt-2">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
             <button
               onClick={() => setClearDataModalOpen(false)}
-              className="px-4 py-2 rounded-btn border border-rule bg-surface hover:bg-surface/80 active:bg-paper-2 text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-4 py-2 rounded-btn border border-rule bg-surface hover:bg-surface/80 active:bg-paper-2 text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               Cancel
             </button>
             <button
               onClick={handleConfirmClear}
-              className="px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               Purge everything
             </button>
@@ -1027,7 +1039,7 @@ export default function Settings() {
             <h5 className="font-semibold text-ink text-xs">
               Technology foundation
             </h5>
-            <div className="grid grid-cols-2 gap-2 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
               <div className="bg-surface border border-rule p-2.5 rounded-card flex items-center gap-2">
                 <Zap size={14} className="text-accent shrink-0" aria-hidden="true" />
                 <div>
@@ -1071,7 +1083,7 @@ export default function Settings() {
           <div className="flex justify-end pt-2">
             <button
               onClick={() => setCreditsModalOpen(false)}
-              className="px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               Close
             </button>

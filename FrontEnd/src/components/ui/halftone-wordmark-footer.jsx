@@ -102,7 +102,7 @@ const MONO_STACK = '"JetBrains Mono", "SF Mono", ui-monospace, Menlo, Consolas, 
 
 const HWF_CSS = `
 .hwf-root {
-  position: relative; width: 100%; overflow: hidden; isolation: isolate;
+  position: relative; width: 100%; height: var(--hwf-height, 560px); overflow: hidden; isolation: isolate;
   background: var(--hwf-bg); color: var(--hwf-ink); -webkit-font-smoothing: antialiased;
 }
 .hwf-root canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; max-width: none; }
@@ -114,7 +114,7 @@ const HWF_CSS = `
 .hwf-brand strong { display: block; font-weight: 700; letter-spacing: 0.22em; color: #F2F3F0; }
 .hwf-brand span { opacity: .65; color: #A5A7A3; font-size: 10px; display: block; margin-top: 4px; }
 .hwf-brand .hwf-speculative {
-  display: inline-flex; align-items: center; gap: 6px; margin-top: 14px;
+  display: inline-flex; align-items: center; gap: 6px; margin-top: 14px; max-width: 100%;
   padding: 4px 10px; border-radius: 9999px; background: rgba(255,255,255,0.03);
   border: 1px solid rgba(255,255,255,0.08); font-size: 9.5px; color: #A5A7A3;
   text-transform: none; letter-spacing: 0.04em;
@@ -143,9 +143,24 @@ const HWF_CSS = `
   .hwf-top { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); row-gap: 24px; }
   .hwf-brand { grid-column: 1 / -1; }
 }
-@media (max-width: 520px) {
-  .hwf-top { grid-template-columns: minmax(0, 1fr); }
+@media (max-width: 767px) {
+  .hwf-root {
+    height: auto;
+    min-height: var(--hwf-height, 560px);
+    padding-bottom: clamp(100px, 26vw, 160px);
+  }
+  .hwf-top { column-gap: 16px; }
+  .hwf-col ul { gap: 2px; }
+  .hwf-col a { overflow-wrap: break-word; }
+  .hwf-col a, .hwf-up, .hwf-brand a, .hwf-rule a {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
   .hwf-rule { flex-direction: column-reverse; align-items: flex-start; gap: 12px; }
+}
+@media (max-width: 359px) {
+  .hwf-top { grid-template-columns: minmax(0, 1fr); }
 }
 @media (prefers-reduced-motion: reduce) {
   .hwf-col a, .hwf-up { transition: none; }
@@ -484,7 +499,7 @@ export default function HalftoneWordmarkFooter({
       ref={rootRef}
       className={`hwf-root ${className}`}
       style={{
-        height,
+        "--hwf-height": height,
         "--hwf-bg": colors.background,
         "--hwf-ink": colors.ink,
         "--hwf-mono": monoFamily,

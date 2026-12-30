@@ -56,7 +56,7 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
   return (
     <section
       ref={heroRef}
-      className="relative min-h-dvh w-full flex flex-col items-center justify-center overflow-hidden select-none bg-[#050505] pt-20 pb-24"
+      className="relative min-h-dvh w-full flex flex-col items-center justify-center overflow-hidden select-none bg-[#050505] pt-24 pb-10 md:pt-20 md:pb-24"
     >
       {/* ── EARTH GLOBE ───────────────────────────────────────────────────── */}
       <motion.div
@@ -84,7 +84,7 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
 
       {/* ── FOREGROUND CONTENT ────────────────────────────────────────────── */}
       <motion.div
-        style={{ y: contentY, opacity: contentOpacity }}
+        style={{ y: isMobile ? 0 : contentY, opacity: contentOpacity }}
         className="relative z-20 w-full flex flex-col items-center text-center px-4 sm:px-6"
       >
         {/* ── HEADLINE ──────────────────────────────────────────────────────
@@ -104,7 +104,7 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
           <div
             className="flex items-baseline justify-center flex-wrap"
             style={{
-              fontSize: "clamp(2.2rem, 7vw, 5.5rem)",
+              fontSize: "clamp(1.85rem, 7vw, 5.5rem)",
               gap: "0 0.28em",
               lineHeight: 1.1,
             }}
@@ -118,7 +118,7 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
           <div
             className="flex items-baseline justify-center flex-wrap"
             style={{
-              fontSize: "clamp(2.2rem, 7vw, 5.5rem)",
+              fontSize: "clamp(1.85rem, 7vw, 5.5rem)",
               gap: "0 0.28em",
               lineHeight: 1.1,
             }}
@@ -133,7 +133,7 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
           initial={{ opacity: 0, y: 16 }}
           animate={contentVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.8, delay: 0.15, ease: [0.16, 1, 0.3, 1] }}
-          className="mb-8 sm:mb-10 max-w-xl px-7 py-4 rounded-full bg-[#0B0D0E]/75 border border-white/12 shadow-lg backdrop-blur-md"
+          className="mb-6 sm:mb-10 max-w-xl px-5 py-3 sm:px-7 sm:py-4 rounded-2xl sm:rounded-full bg-[#0B0D0E]/75 border border-white/12 shadow-lg backdrop-blur-md"
         >
           <p className="text-xs sm:text-sm font-normal text-[#F2F3F0]/85 leading-relaxed">
             Explore counterfactual life trajectories and decisions across parallel digital realities.
@@ -148,14 +148,14 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
           initial={{ opacity: 0, y: 18 }}
           animate={contentVisible ? { opacity: 1, y: 0 } : {}}
           transition={{ duration: 0.85, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-          className="flex flex-wrap items-center justify-center gap-4 sm:gap-5"
+          className="flex flex-wrap items-center justify-center gap-3 sm:gap-5"
         >
           <motion.button
             onClick={() => navigate("/explore")}
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            className="group relative flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-[#C8E9A9] text-[#050505] font-semibold text-sm tracking-tight cursor-pointer overflow-hidden btn-shimmer-sweep focus-visible:outline-2 focus-visible:outline-[#C8E9A9] focus-visible:outline-offset-2 shadow-[0_0_28px_rgba(200,233,169,0.35)]"
+            className="group relative flex items-center gap-2.5 min-h-[44px] px-7 py-3.5 rounded-full bg-[#C8E9A9] text-[#050505] font-semibold text-sm tracking-tight cursor-pointer overflow-hidden btn-shimmer-sweep focus-visible:outline-2 focus-visible:outline-[#C8E9A9] focus-visible:outline-offset-2 shadow-[0_0_28px_rgba(200,233,169,0.35)]"
           >
             <svg
               className="w-4 h-4 shrink-0 stroke-[2] transition-transform duration-300 group-hover:rotate-45"
@@ -173,7 +173,7 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
             whileHover={{ scale: 1.03 }}
             whileTap={{ scale: 0.98 }}
             transition={{ type: "spring", stiffness: 400, damping: 25 }}
-            className="group flex items-center gap-2 px-7 py-3.5 rounded-full bg-[#0B0D0E]/80 hover:bg-[#101113] border border-white/15 hover:border-[#C8E9A9]/50 text-[#F2F3F0]/90 hover:text-[#F2F3F0] font-medium text-sm cursor-pointer backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-[#C8E9A9] focus-visible:outline-offset-2"
+            className="group flex items-center gap-2 min-h-[44px] px-7 py-3.5 rounded-full bg-[#0B0D0E]/80 hover:bg-[#101113] border border-white/15 hover:border-[#C8E9A9]/50 text-[#F2F3F0]/90 hover:text-[#F2F3F0] font-medium text-sm cursor-pointer backdrop-blur-md transition-colors focus-visible:outline-2 focus-visible:outline-[#C8E9A9] focus-visible:outline-offset-2"
           >
             <Plus size={15} className="shrink-0 group-hover:text-[#C8E9A9] transition-colors" aria-hidden="true" />
             <span>Create Reality</span>
@@ -187,7 +187,7 @@ export const Hero = ({ isLoaded = false, onLearnMoreClick }) => {
         animate={contentVisible ? { opacity: 1 } : {}}
         transition={{ duration: 0.8, delay: 0.5 }}
         onClick={onLearnMoreClick}
-        className="absolute bottom-6 sm:bottom-8 left-1/2 -translate-x-1/2 flex flex-col items-center gap-2 z-20 cursor-pointer group select-none"
+        className="relative mt-8 md:mt-0 md:absolute md:bottom-8 md:left-1/2 md:-translate-x-1/2 flex flex-col items-center gap-2 z-20 cursor-pointer group select-none min-h-[44px] md:min-h-0 px-3 md:px-0"
       >
         <div className="w-5 h-8 rounded-full border border-[#292C2C] group-hover:border-[#C8E9A9]/50 flex justify-center pt-1.5 transition-colors">
           <motion.div

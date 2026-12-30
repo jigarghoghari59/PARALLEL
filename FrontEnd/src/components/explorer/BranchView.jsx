@@ -1,5 +1,5 @@
 // src/components/explorer/BranchView.jsx
-import React, { useState } from "react";
+import React, { useState, useRef } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import {
   GitBranch,
@@ -25,6 +25,7 @@ export function BranchView({
   const navigate = useNavigate();
   const [timeDropdownOpen, setTimeDropdownOpen] = useState(false);
   const [previewModalOpen, setPreviewModalOpen] = useState(false);
+  const detailPanelRef = useRef(null);
 
   // Extract dynamic realities from universe
   const originalReality =
@@ -210,6 +211,17 @@ export function BranchView({
     altRealities[0]?.id || rootId
   );
 
+  const handleSelectBranch = (branchId) => {
+    setSelectedBranchId(branchId);
+    if (typeof window !== "undefined" && window.innerWidth < 1024) {
+      const prefersReduced = window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
+      detailPanelRef.current?.scrollIntoView({
+        behavior: prefersReduced ? "auto" : "smooth",
+        block: "start",
+      });
+    }
+  };
+
   const activeBranch = branchData[selectedBranchId] || branchData[rootId] || {
     id: "original",
     title: "Original Timeline",
@@ -248,11 +260,11 @@ export function BranchView({
         </div>
 
         {/* Time Filter Pill */}
-        <div className="relative">
+        <div className="relative self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setTimeDropdownOpen(!timeDropdownOpen)}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+            className="inline-flex items-center gap-2 px-3.5 py-2.5 lg:py-1.5 min-h-[44px] lg:min-h-0 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
           >
             <Clock size={13} className="text-muted" aria-hidden="true" />
             <span>{timeFilter}</span>
@@ -266,7 +278,7 @@ export function BranchView({
           </button>
 
           {timeDropdownOpen && (
-            <div className="absolute right-0 mt-1.5 w-44 rounded-xl bg-card border border-rule shadow-xl p-1.5 z-50">
+            <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 rounded-xl bg-card border border-rule shadow-xl p-1.5 z-50">
               {timeOptions.map((opt) => (
                 <button
                   key={opt}
@@ -275,7 +287,7 @@ export function BranchView({
                     onTimeFilterChange?.(opt);
                     setTimeDropdownOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`w-full text-left px-3 py-2.5 lg:py-1.5 min-h-[44px] lg:min-h-0 flex items-center rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     timeFilter === opt
                       ? "bg-accent/15 text-accent"
                       : "text-muted hover:text-ink hover:bg-surface"
@@ -292,9 +304,264 @@ export function BranchView({
       {/* Main Grid: Branch Graph (7-8 cols) + Detail Panel (4-5 cols) */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
         {/* Branch Graph Workspace (7-8 Cols) */}
-        <div className="lg:col-span-8 bg-card/80 backdrop-blur-sm border border-rule rounded-2xl p-4 sm:p-6 overflow-x-auto min-h-[560px] flex items-center relative shadow-lg">
-          {/* Tree Layout Structure */}
-          <div className="relative min-w-[620px] w-full flex items-center justify-start gap-12 sm:gap-14 py-4">
+        <div className="lg:col-span-8 bg-card/80 backdrop-blur-sm border border-rule rounded-2xl p-4 sm:p-6 overflow-x-hidden md:overflow-x-auto md:min-h-[560px] flex items-start md:items-center relative shadow-lg">
+          {/* Mobile (<768px) 3-Level Indented Vertical List */}
+          <div className="flex flex-col gap-2.5 w-full md:hidden">
+            {/* Level 0: Root Node (Original Timeline) */}
+            <button
+              type="button"
+              onClick={() => handleSelectBranch("original")}
+              className={`w-full min-h-[44px] text-left p-3 rounded-xl border bg-surface/90 backdrop-blur-md transition-colors cursor-pointer flex items-center gap-3 shadow-md ${
+                selectedBranchId === "original"
+                  ? "border-accent ring-1 ring-accent"
+                  : "border-rule hover:border-rule/80"
+              }`}
+            >
+              <div className="w-11 h-11 rounded-lg overflow-hidden shrink-0 bg-paper">
+                <img
+                  src={branchData.original.image}
+                  alt="Original timeline"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-2">
+                  <h4 className="text-xs font-bold text-ink truncate leading-tight">
+                    {branchData.original.title}
+                  </h4>
+                  <span className="inline-block px-2 py-0.5 rounded-full text-[11px] font-semibold bg-accent/20 text-accent border border-accent/40 shrink-0">
+                    Now
+                  </span>
+                </div>
+                <p className="text-[11px] text-muted truncate mt-0.5">
+                  {branchData.original.subtitle}
+                </p>
+              </div>
+            </button>
+
+            {/* Level 1 Branches */}
+            <div className="ml-3 pl-3 border-l border-rule/70 space-y-2.5">
+              {/* Branch 1: Career Focus + Level 2 Sub-branches */}
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => handleSelectBranch("career")}
+                  className={`w-full min-h-[44px] text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
+                    selectedBranchId === "career"
+                      ? "border-accent ring-1 ring-accent"
+                      : "border-rule hover:border-rule/80"
+                  }`}
+                >
+                  <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-paper">
+                    <img
+                      src={branchData.career.image}
+                      alt={branchData.career.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-muted mb-0.5">
+                      <span className="font-semibold text-ink truncate">{branchData.career.title}</span>
+                      <span className="shrink-0">{branchData.career.date}</span>
+                    </div>
+                    <p className="text-[11px] text-muted/70 truncate">{branchData.career.subtitle}</p>
+                  </div>
+                </button>
+
+                {/* Level 2: Career Sub-branches */}
+                <div className="ml-3 pl-3 border-l border-rule/60 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectBranch("startup")}
+                    className={`w-full min-h-[44px] text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
+                      selectedBranchId === "startup"
+                        ? "border-accent ring-1 ring-accent"
+                        : "border-rule hover:border-rule/80"
+                    }`}
+                  >
+                    <div className="w-8 h-8 rounded overflow-hidden shrink-0 bg-paper">
+                      <img
+                        src={branchData.startup.image}
+                        alt="Startup"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-semibold text-ink truncate">Startup Founder</p>
+                        <span className="text-[11px] text-muted shrink-0">2030+</span>
+                      </div>
+                      <p className="text-[11px] text-muted truncate">Build your own company...</p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSelectBranch("google")}
+                    className={`w-full min-h-[44px] text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
+                      selectedBranchId === "google"
+                        ? "border-accent ring-1 ring-accent"
+                        : "border-rule hover:border-rule/80"
+                    }`}
+                  >
+                    <div className="w-8 h-8 rounded overflow-hidden shrink-0 bg-paper">
+                      <img
+                        src={branchData.google.image}
+                        alt="Google"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-semibold text-ink truncate">Google SDE</p>
+                        <span className="text-[11px] text-muted shrink-0">2030+</span>
+                      </div>
+                      <p className="text-[11px] text-muted truncate">Join Google</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Branch 2: Travel Branch + Level 2 Sub-branches */}
+              <div className="space-y-2">
+                <button
+                  type="button"
+                  onClick={() => handleSelectBranch("travel")}
+                  className={`w-full min-h-[44px] text-left p-2.5 rounded-xl border bg-surface/95 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
+                    selectedBranchId === "travel"
+                      ? "border-accent ring-1 ring-accent shadow-[0_0_20px_rgba(200,233,169,0.25)]"
+                      : "border-rule hover:border-rule/80"
+                  }`}
+                >
+                  <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-paper">
+                    <img
+                      src={branchData.travel.image}
+                      alt={branchData.travel.title}
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1 min-w-0">
+                        <span className="text-[11px] font-bold text-accent truncate">{branchData.travel.title}</span>
+                        <span className="w-1 h-1 rounded-full bg-accent shrink-0" />
+                      </div>
+                      <span className="text-[11px] text-accent/80 font-medium shrink-0">{branchData.travel.date}</span>
+                    </div>
+                    <p className="text-[11px] text-muted truncate">{branchData.travel.subtitle}</p>
+                  </div>
+                </button>
+
+                {/* Level 2: Travel Sub-branches */}
+                <div className="ml-3 pl-3 border-l border-accent/40 space-y-2">
+                  <button
+                    type="button"
+                    onClick={() => handleSelectBranch("japan")}
+                    className={`w-full min-h-[44px] text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
+                      selectedBranchId === "japan"
+                        ? "border-accent ring-1 ring-accent"
+                        : "border-rule hover:border-rule/80"
+                    }`}
+                  >
+                    <div className="w-8 h-8 rounded overflow-hidden shrink-0 bg-paper">
+                      <img
+                        src={branchData.japan.image}
+                        alt="Japan"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-semibold text-ink truncate">Japan Trip</p>
+                        <span className="text-[11px] text-muted shrink-0">2028</span>
+                      </div>
+                      <p className="text-[11px] text-muted truncate">Experience Tokyo</p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSelectBranch("switzerland")}
+                    className={`w-full min-h-[44px] text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
+                      selectedBranchId === "switzerland"
+                        ? "border-accent ring-1 ring-accent"
+                        : "border-rule hover:border-rule/80"
+                    }`}
+                  >
+                    <div className="w-8 h-8 rounded overflow-hidden shrink-0 bg-paper">
+                      <img
+                        src={branchData.switzerland.image}
+                        alt="Switzerland"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-[11px] font-semibold text-ink truncate">Switzerland</p>
+                        <span className="text-[11px] text-muted shrink-0">2028</span>
+                      </div>
+                      <p className="text-[11px] text-muted truncate">Alpine adventures</p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              {/* Branch 3: Education Path */}
+              <button
+                type="button"
+                onClick={() => handleSelectBranch("education")}
+                className={`w-full min-h-[44px] text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
+                  selectedBranchId === "education"
+                    ? "border-accent ring-1 ring-accent"
+                    : "border-rule hover:border-rule/80"
+                }`}
+              >
+                <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-paper">
+                  <img
+                    src={branchData.education.image}
+                    alt="Education"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-semibold text-ink truncate">Education Path</p>
+                    <span className="text-[11px] text-muted shrink-0">Oct 2027</span>
+                  </div>
+                  <p className="text-[11px] text-muted/70 truncate">Higher Studies Abroad</p>
+                </div>
+              </button>
+
+              {/* Branch 4: Different Life */}
+              <button
+                type="button"
+                onClick={() => handleSelectBranch("different")}
+                className={`w-full min-h-[44px] text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
+                  selectedBranchId === "different"
+                    ? "border-accent ring-1 ring-accent"
+                    : "border-rule hover:border-rule/80"
+                }`}
+              >
+                <div className="w-10 h-10 rounded-lg overflow-hidden shrink-0 bg-paper">
+                  <img
+                    src={branchData.different.image}
+                    alt="Different Life"
+                    className="w-full h-full object-cover"
+                  />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-semibold text-ink truncate">Different Life</p>
+                    <span className="text-[11px] text-muted shrink-0">2026</span>
+                  </div>
+                  <p className="text-[11px] text-muted/70 truncate">A peaceful life</p>
+                </div>
+              </button>
+            </div>
+          </div>
+
+          {/* Tree Layout Structure (>=768px) */}
+          <div className="hidden md:flex relative min-w-[620px] w-full items-center justify-start gap-12 sm:gap-14 py-4">
             {/* SVG Connecting Bezier Paths */}
             <svg
               className="absolute inset-0 w-full h-full pointer-events-none"
@@ -369,7 +636,7 @@ export function BranchView({
             <div className="relative z-10 shrink-0 w-[170px]">
               <button
                 type="button"
-                onClick={() => setSelectedBranchId("original")}
+                onClick={() => handleSelectBranch("original")}
                 className={`w-full text-left p-3 rounded-xl border bg-surface/90 backdrop-blur-md transition-colors cursor-pointer group shadow-md ${
                   selectedBranchId === "original"
                     ? "border-accent ring-1 ring-accent"
@@ -405,7 +672,7 @@ export function BranchView({
               {/* Branch 1: Career Focus */}
               <button
                 type="button"
-                onClick={() => setSelectedBranchId("career")}
+                onClick={() => handleSelectBranch("career")}
                 className={`w-full text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
                   selectedBranchId === "career"
                     ? "border-accent ring-1 ring-accent"
@@ -431,7 +698,7 @@ export function BranchView({
               {/* Branch 2: Travel Branch (Active Glow!) */}
               <button
                 type="button"
-                onClick={() => setSelectedBranchId("travel")}
+                onClick={() => handleSelectBranch("travel")}
                 className={`w-full text-left p-2.5 rounded-xl border bg-surface/95 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
                   selectedBranchId === "travel"
                     ? "border-accent ring-1 ring-accent shadow-[0_0_20px_rgba(200,233,169,0.25)]"
@@ -458,7 +725,7 @@ export function BranchView({
               {/* Branch 3: Education Path */}
               <button
                 type="button"
-                onClick={() => setSelectedBranchId("education")}
+                onClick={() => handleSelectBranch("education")}
                 className={`w-full text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
                   selectedBranchId === "education"
                     ? "border-accent ring-1 ring-accent"
@@ -482,7 +749,7 @@ export function BranchView({
               {/* Branch 4: Different Life */}
               <button
                 type="button"
-                onClick={() => setSelectedBranchId("different")}
+                onClick={() => handleSelectBranch("different")}
                 className={`w-full text-left p-2.5 rounded-xl border bg-surface/90 backdrop-blur-sm transition-colors cursor-pointer flex items-center gap-2.5 ${
                   selectedBranchId === "different"
                     ? "border-accent ring-1 ring-accent"
@@ -510,7 +777,7 @@ export function BranchView({
               <div className="space-y-2 pt-2">
                 <button
                   type="button"
-                  onClick={() => setSelectedBranchId("startup")}
+                  onClick={() => handleSelectBranch("startup")}
                   className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
                     selectedBranchId === "startup"
                       ? "border-accent ring-1 ring-accent"
@@ -535,7 +802,7 @@ export function BranchView({
 
                 <button
                   type="button"
-                  onClick={() => setSelectedBranchId("google")}
+                  onClick={() => handleSelectBranch("google")}
                   className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
                     selectedBranchId === "google"
                       ? "border-accent ring-1 ring-accent"
@@ -563,7 +830,7 @@ export function BranchView({
               <div className="space-y-2 py-4">
                 <button
                   type="button"
-                  onClick={() => setSelectedBranchId("japan")}
+                  onClick={() => handleSelectBranch("japan")}
                   className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
                     selectedBranchId === "japan"
                       ? "border-accent ring-1 ring-accent"
@@ -588,7 +855,7 @@ export function BranchView({
 
                 <button
                   type="button"
-                  onClick={() => setSelectedBranchId("switzerland")}
+                  onClick={() => handleSelectBranch("switzerland")}
                   className={`w-full text-left p-2 rounded-lg border bg-surface/80 text-xs flex items-center gap-2 cursor-pointer transition-colors ${
                     selectedBranchId === "switzerland"
                       ? "border-accent ring-1 ring-accent"
@@ -619,33 +886,34 @@ export function BranchView({
         </div>
 
         {/* Right Detail Panel matching Image 2 (4 Cols) */}
-        <AnimatePresence mode="wait">
-          <motion.div
-            key={activeBranch.id}
-            initial={{ opacity: 0, x: 10 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -10 }}
-            transition={{ duration: 0.2 }}
-            className="lg:col-span-4 bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between shadow-lg"
-          >
-            <div>
-              {/* Large Image Preview with Expand Button */}
-              <div className="relative w-full h-48 rounded-xl overflow-hidden bg-surface border border-rule/60 mb-4 group">
-                <img
-                  src={activeBranch.image}
-                  alt={activeBranch.title}
-                  className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                />
-                <button
-                  type="button"
-                  onClick={() => setPreviewModalOpen(true)}
-                  className="absolute top-2.5 right-2.5 w-7 h-7 rounded-lg bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
-                  aria-label="Expand image preview"
-                >
-                  <Maximize2 size={13} aria-hidden="true" />
-                </button>
-                <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent pointer-events-none" />
-              </div>
+        <div ref={detailPanelRef} className="lg:col-span-4 scroll-mt-24">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={activeBranch.id}
+              initial={{ opacity: 0, x: 10 }}
+              animate={{ opacity: 1, x: 0 }}
+              exit={{ opacity: 0, x: -10 }}
+              transition={{ duration: 0.2 }}
+              className="bg-card/90 backdrop-blur-sm border border-rule rounded-2xl p-5 flex flex-col justify-between shadow-lg"
+            >
+              <div>
+                {/* Large Image Preview with Expand Button */}
+                <div className="relative w-full h-48 rounded-xl overflow-hidden bg-surface border border-rule/60 mb-4 group">
+                  <img
+                    src={activeBranch.image}
+                    alt={activeBranch.title}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setPreviewModalOpen(true)}
+                    className="absolute top-2.5 right-2.5 w-11 h-11 lg:w-7 lg:h-7 rounded-lg bg-black/60 backdrop-blur-md border border-white/10 flex items-center justify-center text-white/80 hover:text-white transition-colors cursor-pointer"
+                    aria-label="Expand image preview"
+                  >
+                    <Maximize2 size={13} aria-hidden="true" />
+                  </button>
+                  <div className="absolute inset-0 bg-gradient-to-t from-card via-transparent to-transparent pointer-events-none" />
+                </div>
 
               {/* Active Branch Badge */}
               <div className="mb-2">
@@ -727,7 +995,7 @@ export function BranchView({
                     `/universe/${universe?.id || "uni-computer-eng-01"}/reality/${activeBranch.realityId || activeBranch.id}`
                   );
                 }}
-                className="w-full py-2.5 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
+                className="w-full py-3 min-h-[44px] lg:py-2.5 lg:min-h-0 px-4 rounded-xl border border-rule hover:border-accent/50 bg-surface hover:bg-surface/80 text-xs font-semibold text-ink flex items-center justify-center gap-2 transition-colors cursor-pointer shadow-sm active:scale-[0.98] focus-visible:outline-2 focus-visible:outline-focus"
               >
                 <span>Explore this branch</span>
                 <ArrowRight size={13} className="text-accent" aria-hidden="true" />
@@ -741,7 +1009,7 @@ export function BranchView({
                       `/simulate/${universe?.id || "uni-computer-eng-01"}/${activeBranch.realityId || activeBranch.id}`
                     );
                   }}
-                  className="py-2 px-3 rounded-xl border border-rule hover:border-accent/40 bg-surface text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer text-center"
+                  className="py-3 min-h-[44px] lg:py-2 lg:min-h-0 px-3 rounded-xl border border-rule hover:border-accent/40 bg-surface text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer text-center"
                 >
                   Simulate Day
                 </button>
@@ -752,7 +1020,7 @@ export function BranchView({
                       `/compare?universe=${universe?.id || "uni-computer-eng-01"}&a=${rootId}&b=${activeBranch.realityId || activeBranch.id}`
                     );
                   }}
-                  className="py-2 px-3 rounded-xl border border-rule hover:border-accent/40 bg-surface text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer text-center"
+                  className="py-3 min-h-[44px] lg:py-2 lg:min-h-0 px-3 rounded-xl border border-rule hover:border-accent/40 bg-surface text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer text-center"
                 >
                   Compare
                 </button>
@@ -760,6 +1028,7 @@ export function BranchView({
             </div>
           </motion.div>
         </AnimatePresence>
+        </div>
       </div>
 
       {/* Modal for Full Image Expansion */}

@@ -39,6 +39,25 @@ export default function Compare() {
   const [searchParams, setSearchParams] = useSearchParams();
   const { universes, getComparison, saveComparison } = useUniverse();
 
+  const [isMobileChart, setIsMobileChart] = useState(() =>
+    typeof window !== "undefined"
+      ? window.matchMedia("(max-width: 767px)").matches
+      : false
+  );
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const mql = window.matchMedia("(max-width: 767px)");
+    const onChange = (e) => setIsMobileChart(e.matches);
+    setIsMobileChart(mql.matches);
+    if (mql.addEventListener) {
+      mql.addEventListener("change", onChange);
+      return () => mql.removeEventListener("change", onChange);
+    }
+    mql.addListener(onChange);
+    return () => mql.removeListener(onChange);
+  }, []);
+
   // Dynamic presets generated only from real universes with >= 2 realities
   const dynamicPresets = useMemo(() => {
     if (!Array.isArray(universes)) return [];
@@ -316,13 +335,13 @@ export default function Compare() {
         {/* TOP LEVEL GRID (Left Sidebar 3 Cols, Right Content 9 Cols) */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
           {/* LEFT COLUMN: PRESETS & EXPLORE MORE (3 Cols) */}
-          <div className="lg:col-span-3 space-y-4">
+          <div className="lg:col-span-3 space-y-4 min-w-0">
             <h2 className="text-xs font-semibold text-muted px-1">
               Comparison presets
             </h2>
 
             {/* Presets List */}
-            <div className="space-y-2 pt-1">
+            <div className="flex flex-row lg:flex-col gap-2.5 lg:gap-2 pt-1 overflow-x-auto lg:overflow-x-visible pb-2 lg:pb-0">
               {dynamicPresets.length > 0 ? (
                 dynamicPresets.map((preset) => {
                   const active = isPresetActive(preset);
@@ -331,7 +350,7 @@ export default function Compare() {
                     <button
                       key={preset.id}
                       onClick={() => handleSelectPreset(preset)}
-                      className={`w-full text-left p-3 rounded-card flex items-center gap-3 transition-colors duration-150 cursor-pointer overflow-hidden border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
+                      className={`shrink-0 w-64 sm:w-72 lg:w-full min-h-[44px] text-left p-3 rounded-card flex items-center gap-3 transition-colors duration-150 cursor-pointer overflow-hidden border focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                         active
                           ? "bg-accent/10 border-accent/40 text-ink"
                           : "bg-surface/50 hover:bg-surface border-rule text-muted hover:text-ink"
@@ -351,7 +370,7 @@ export default function Compare() {
                         <h4 className="text-xs font-semibold text-ink truncate leading-tight">
                           {preset.title}
                         </h4>
-                        <p className="text-[11px] text-muted mt-0.5">
+                        <p className="text-[11px] text-muted mt-0.5 truncate">
                           {preset.subtitle}
                         </p>
                       </div>
@@ -359,7 +378,7 @@ export default function Compare() {
                   );
                 })
               ) : (
-                <div className="p-3.5 rounded-card bg-surface/30 border border-rule text-xs text-muted leading-relaxed">
+                <div className="w-full p-3.5 rounded-card bg-surface/30 border border-rule text-xs text-muted leading-relaxed">
                   No multi-reality universes available yet. Create alternate branches to compare them here.
                 </div>
               )}
@@ -377,7 +396,7 @@ export default function Compare() {
 
               <button
                 onClick={handleOpenNewComparison}
-                className="mt-3 w-full py-2 px-3 rounded-full bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs flex items-center justify-center gap-2 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                className="mt-3 w-full min-h-[44px] lg:min-h-0 py-2.5 lg:py-2 px-3 rounded-full bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs flex items-center justify-center gap-2 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
               >
                 <span>Create new comparison</span>
                 <ArrowRight size={13} aria-hidden="true" />
@@ -386,11 +405,11 @@ export default function Compare() {
           </div>
 
           {/* MAIN COMPARISON WORKSPACE (9 Cols) */}
-          <div className="lg:col-span-9 space-y-6">
+          <div className="lg:col-span-9 space-y-6 min-w-0">
             {/* UPPER ROW: SIDE-BY-SIDE REALITY CARDS + QUICK INSIGHTS */}
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
               {/* CENTER AREA: REALITY A & REALITY B CARDS (8 Cols) */}
-              <div className="xl:col-span-8 relative">
+              <div className="xl:col-span-8 relative min-w-0">
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-4 relative">
                   {/* REALITY A CARD */}
                   {realityA && (
@@ -424,68 +443,68 @@ export default function Compare() {
 
                         {/* Attributes List */}
                         <div className="space-y-2 text-xs pt-1 divide-y divide-rule/60">
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <Briefcase size={12} className="text-muted" aria-hidden="true" />
                               <span className="text-xs text-muted">Career</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {realityA.career || "Software Development"}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <GraduationCap size={12} className="text-muted" aria-hidden="true" />
                               <span className="text-xs text-muted">Skills</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {Array.isArray(realityA.skills)
                                 ? realityA.skills.slice(0, 3).join(", ")
                                 : "Programming, System Design"}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <Building2 size={12} className="text-muted" aria-hidden="true" />
                               <span className="text-xs text-muted">Industry</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {realityA.industry || "Tech & Product"}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <Trophy size={12} className="text-muted" aria-hidden="true" />
                               <span className="text-xs text-muted">Opportunities</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {Array.isArray(realityA.opportunities)
                                 ? realityA.opportunities.slice(0, 2).join(", ")
                                 : "FAANG, Startups"}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <AlertTriangle size={12} className="text-muted" aria-hidden="true" />
                               <span className="text-xs text-muted">Challenges</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {Array.isArray(realityA.challenges)
                                 ? realityA.challenges.slice(0, 1).join(", ")
                                 : "High Competition"}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <Target size={12} className="text-accent" aria-hidden="true" />
                               <span className="text-xs text-muted">Outcome</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {realityA.outcome || "Successful Tech Career"}
                             </span>
                           </div>
@@ -531,68 +550,68 @@ export default function Compare() {
 
                         {/* Attributes List */}
                         <div className="space-y-2 text-xs pt-1 divide-y divide-rule/60">
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <Briefcase size={12} className="text-muted" aria-hidden="true" />
                               <span className="text-xs text-muted">Career</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {realityB.career || "Robotics & Automation"}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <GraduationCap size={12} className="text-muted" aria-hidden="true" />
                               <span className="text-xs text-muted">Skills</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {Array.isArray(realityB.skills)
                                 ? realityB.skills.slice(0, 3).join(", ")
                                 : "Mechanical Design, AI"}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <Building2 size={12} className="text-muted" aria-hidden="true" />
                               <span className="text-xs text-muted">Industry</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {realityB.industry || "Automotive, Robotics"}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <Trophy size={12} className="text-muted" aria-hidden="true" />
                               <span className="text-xs text-muted">Opportunities</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {Array.isArray(realityB.opportunities)
                                 ? realityB.opportunities.slice(0, 2).join(", ")
                                 : "R&D, Innovation"}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <AlertTriangle size={12} className="text-muted" aria-hidden="true" />
                               <span className="text-xs text-muted">Challenges</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {Array.isArray(realityB.challenges)
                                 ? realityB.challenges.slice(0, 1).join(", ")
                                 : "Technical Complexity"}
                             </span>
                           </div>
 
-                          <div className="flex items-center justify-between text-muted pt-1.5">
-                            <div className="flex items-center gap-2">
+                          <div className="flex items-start md:items-center justify-between gap-3 text-muted pt-1.5">
+                            <div className="flex items-center gap-2 shrink-0">
                               <Target size={12} className="text-accent" aria-hidden="true" />
                               <span className="text-xs text-muted">Outcome</span>
                             </div>
-                            <span className="text-xs font-medium text-ink truncate max-w-[150px]">
+                            <span className="text-xs font-medium text-ink text-right whitespace-normal break-words min-w-0 md:text-left md:truncate md:max-w-[150px]">
                               {realityB.outcome || "Leader in Robotics Field"}
                             </span>
                           </div>
@@ -604,7 +623,7 @@ export default function Compare() {
               </div>
 
               {/* RIGHT UPPER: QUICK INSIGHTS & PROGRESS BARS (4 Cols) */}
-              <div className="xl:col-span-4 flex flex-col justify-between bg-card border border-rule rounded-card p-5 space-y-4 overflow-hidden">
+              <div className="xl:col-span-4 min-w-0 flex flex-col justify-between bg-card border border-rule rounded-card p-5 space-y-4 overflow-hidden">
                 <div>
                   {/* Header */}
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-ink mb-2">
@@ -668,7 +687,7 @@ export default function Compare() {
                   <div className="text-accent shrink-0 mt-0.5">
                     <Lightbulb size={14} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <h5 className="text-xs font-semibold text-ink">Key takeaway</h5>
                     <p className="text-xs text-muted mt-0.5 leading-relaxed">
                       {keyTakeawayText}
@@ -681,9 +700,9 @@ export default function Compare() {
             {/* LOWER ROW: GROUPED BAR CHART & FINAL VERDICT */}
             <div className="grid grid-cols-1 xl:grid-cols-12 gap-5 items-stretch">
               {/* RECHARTS GROUPED BAR CHART (8 Cols) */}
-              <div className="xl:col-span-8 bg-card border border-rule rounded-card p-5 overflow-hidden">
+              <div className="xl:col-span-8 min-w-0 bg-card border border-rule rounded-card p-5 overflow-hidden">
                 {/* Chart Header + Legend */}
-                <div className="flex items-center justify-between mb-4">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <div className="flex items-center gap-2">
                     <BarChart3 size={15} className="text-muted" aria-hidden="true" />
                     <h3 className="text-xs font-semibold text-ink">
@@ -692,15 +711,15 @@ export default function Compare() {
                   </div>
 
                   {/* Legend Indicators */}
-                  <div className="flex items-center gap-3 text-xs">
+                  <div className="flex flex-wrap items-center gap-3 text-xs">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-accent" />
+                      <span className="w-2 h-2 rounded-full bg-accent shrink-0" />
                       <span className="text-muted text-xs">
                         Reality A
                       </span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full bg-purple" />
+                      <span className="w-2 h-2 rounded-full bg-purple shrink-0" />
                       <span className="text-muted text-xs">
                         Reality B
                       </span>
@@ -709,80 +728,157 @@ export default function Compare() {
                 </div>
 
                 {/* Grouped Bar Chart */}
-                <div className="w-full h-52 sm:h-56">
+                <div className="w-full h-64 md:h-56">
                   <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={chartData}
-                      margin={{ top: 20, right: 10, left: -20, bottom: 5 }}
-                      barGap={6}
-                    >
-                      <CartesianGrid
-                        stroke="var(--color-rule)"
-                        strokeOpacity={0.3}
-                        vertical={false}
-                      />
-                      <XAxis
-                        dataKey="category"
-                        tick={{ fill: "var(--color-muted)", fontSize: 10, fontWeight: 500 }}
-                        axisLine={{ stroke: "var(--color-rule)" }}
-                        tickLine={false}
-                      />
-                      <YAxis
-                        domain={[0, 100]}
-                        ticks={[0, 25, 50, 75, 100]}
-                        tick={{ fill: "var(--color-muted)", fontSize: 10 }}
-                        axisLine={false}
-                        tickLine={false}
-                        tickFormatter={(v) => `${v}%`}
-                      />
-                      <Tooltip
-                        contentStyle={{
-                          backgroundColor: "var(--color-card)",
-                          borderColor: "var(--color-rule)",
-                          borderRadius: "8px",
-                          fontSize: "11px",
-                          color: "var(--color-ink)",
-                        }}
-                        formatter={(val) => [`${val}%`, ""]}
-                      />
-                      {/* Reality A Bar: Sage */}
-                      <Bar
-                        dataKey="realityA"
-                        fill="var(--color-accent)"
-                        radius={[4, 4, 0, 0]}
-                        name="Reality A"
+                    {isMobileChart ? (
+                      <BarChart
+                        key="vertical"
+                        layout="vertical"
+                        data={chartData}
+                        margin={{ top: 8, right: 38, left: 4, bottom: 4 }}
+                        barGap={4}
                       >
-                        <LabelList
-                          dataKey="realityALabel"
-                          position="top"
-                          fill="var(--color-ink)"
-                          fontSize={10}
-                          fontWeight={500}
+                        <CartesianGrid
+                          stroke="var(--color-rule)"
+                          strokeOpacity={0.3}
+                          horizontal={false}
+                          vertical={true}
                         />
-                      </Bar>
+                        <XAxis
+                          type="number"
+                          domain={[0, 100]}
+                          ticks={[0, 25, 50, 75, 100]}
+                          tick={{ fill: "var(--color-muted)", fontSize: 10 }}
+                          axisLine={false}
+                          tickLine={false}
+                          tickFormatter={(v) => `${v}%`}
+                        />
+                        <YAxis
+                          type="category"
+                          dataKey="category"
+                          width={108}
+                          interval={0}
+                          tick={{ fill: "var(--color-muted)", fontSize: 10, fontWeight: 500 }}
+                          axisLine={{ stroke: "var(--color-rule)" }}
+                          tickLine={false}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: "var(--color-card)",
+                            borderColor: "var(--color-rule)",
+                            borderRadius: "8px",
+                            fontSize: "11px",
+                            color: "var(--color-ink)",
+                          }}
+                          formatter={(val) => [`${val}%`, ""]}
+                        />
+                        {/* Reality A Bar: Sage */}
+                        <Bar
+                          dataKey="realityA"
+                          fill="var(--color-accent)"
+                          radius={[0, 4, 4, 0]}
+                          name="Reality A"
+                        >
+                          <LabelList
+                            dataKey="realityALabel"
+                            position="right"
+                            fill="var(--color-ink)"
+                            fontSize={10}
+                            fontWeight={500}
+                          />
+                        </Bar>
 
-                      {/* Reality B Bar: Purple */}
-                      <Bar
-                        dataKey="realityB"
-                        fill="var(--color-purple)"
-                        radius={[4, 4, 0, 0]}
-                        name="Reality B"
+                        {/* Reality B Bar: Purple */}
+                        <Bar
+                          dataKey="realityB"
+                          fill="var(--color-purple)"
+                          radius={[0, 4, 4, 0]}
+                          name="Reality B"
+                        >
+                          <LabelList
+                            dataKey="realityBLabel"
+                            position="right"
+                            fill="var(--color-ink)"
+                            fontSize={10}
+                            fontWeight={500}
+                          />
+                        </Bar>
+                      </BarChart>
+                    ) : (
+                      <BarChart
+                        key="horizontal"
+                        data={chartData}
+                        margin={{ top: 20, right: 10, left: -20, bottom: 5 }}
+                        barGap={6}
                       >
-                        <LabelList
-                          dataKey="realityBLabel"
-                          position="top"
-                          fill="var(--color-ink)"
-                          fontSize={10}
-                          fontWeight={500}
+                        <CartesianGrid
+                          stroke="var(--color-rule)"
+                          strokeOpacity={0.3}
+                          vertical={false}
                         />
-                      </Bar>
-                    </BarChart>
+                        <XAxis
+                          dataKey="category"
+                          tick={{ fill: "var(--color-muted)", fontSize: 10, fontWeight: 500 }}
+                          axisLine={{ stroke: "var(--color-rule)" }}
+                          tickLine={false}
+                        />
+                        <YAxis
+                          domain={[0, 100]}
+                          ticks={[0, 25, 50, 75, 100]}
+                          tick={{ fill: "var(--color-muted)", fontSize: 10 }}
+                          axisLine={false}
+                          tickLine={false}
+                          tickFormatter={(v) => `${v}%`}
+                        />
+                        <Tooltip
+                          contentStyle={{
+                            backgroundColor: "var(--color-card)",
+                            borderColor: "var(--color-rule)",
+                            borderRadius: "8px",
+                            fontSize: "11px",
+                            color: "var(--color-ink)",
+                          }}
+                          formatter={(val) => [`${val}%`, ""]}
+                        />
+                        {/* Reality A Bar: Sage */}
+                        <Bar
+                          dataKey="realityA"
+                          fill="var(--color-accent)"
+                          radius={[4, 4, 0, 0]}
+                          name="Reality A"
+                        >
+                          <LabelList
+                            dataKey="realityALabel"
+                            position="top"
+                            fill="var(--color-ink)"
+                            fontSize={10}
+                            fontWeight={500}
+                          />
+                        </Bar>
+
+                        {/* Reality B Bar: Purple */}
+                        <Bar
+                          dataKey="realityB"
+                          fill="var(--color-purple)"
+                          radius={[4, 4, 0, 0]}
+                          name="Reality B"
+                        >
+                          <LabelList
+                            dataKey="realityBLabel"
+                            position="top"
+                            fill="var(--color-ink)"
+                            fontSize={10}
+                            fontWeight={500}
+                          />
+                        </Bar>
+                      </BarChart>
+                    )}
                   </ResponsiveContainer>
                 </div>
               </div>
 
               {/* FINAL VERDICT CARD (4 Cols) */}
-              <div className="xl:col-span-4 relative bg-card border border-rule rounded-card p-5 overflow-hidden flex flex-col justify-between">
+              <div className="xl:col-span-4 min-w-0 relative bg-card border border-rule rounded-card p-5 overflow-hidden flex flex-col justify-between">
                 <div className="relative z-10">
                   {/* Header */}
                   <div className="flex items-center gap-1.5 text-xs font-semibold text-ink mb-2">
@@ -836,7 +932,7 @@ export default function Compare() {
                   setModalSelectedRealities([]);
                 }
               }}
-              className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 text-xs text-ink outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs text-ink outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               {universes.map((u) => (
                 <option key={u.id} value={u.id} className="bg-card text-ink">
@@ -886,7 +982,7 @@ export default function Compare() {
                       <div
                         key={r.id}
                         onClick={toggleSelect}
-                        className={`p-2.5 rounded-card border flex items-center justify-between cursor-pointer transition-colors duration-150 ${
+                        className={`min-h-[44px] p-2.5 rounded-card border flex items-center justify-between cursor-pointer transition-colors duration-150 ${
                           isSelected
                             ? "bg-accent/10 border-accent/40 text-ink"
                             : "bg-surface/50 border-rule hover:border-rule/80 text-muted"
@@ -917,11 +1013,11 @@ export default function Compare() {
           </div>
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end gap-3 pt-3 border-t border-rule">
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-3 border-t border-rule">
             <button
               type="button"
               onClick={() => setNewComparisonModalOpen(false)}
-              className="px-4 py-2 rounded-btn bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 text-xs text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="min-h-[44px] md:min-h-0 px-4 py-2 rounded-btn bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 text-xs text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               Cancel
             </button>
@@ -929,7 +1025,7 @@ export default function Compare() {
               type="button"
               disabled={modalSelectedRealities.length < 2}
               onClick={handleApplyCustomComparison}
-              className="px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="min-h-[44px] md:min-h-0 px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               Compare realities
             </button>

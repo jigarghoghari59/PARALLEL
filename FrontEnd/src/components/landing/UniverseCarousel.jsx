@@ -256,6 +256,57 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
   const drag = useRef(null);
   const touched = useRef(false);
   const reducedRef = useRef(false);
+  const mobileTrackRef = useRef(null);
+  const programmaticScrollRef = useRef(false);
+  const programmaticTimerRef = useRef(null);
+
+  // Sync prefers-reduced-motion media query
+  useEffect(() => {
+    if (typeof window === "undefined" || !window.matchMedia) return;
+    const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const sync = () => {
+      reducedRef.current = mq.matches;
+    };
+    sync();
+    mq.addEventListener("change", sync);
+    return () => mq.removeEventListener("change", sync);
+  }, []);
+
+  const handleExplore = useCallback(
+    (card) => {
+      if (customUniverses && customUniverses.some((u) => u.id === card.id)) {
+        navigate(`/explore/${card.id}`);
+      } else if (customUniverses?.[0]?.id) {
+        navigate(`/explore/${customUniverses[0].id}`);
+      } else {
+        navigate("/explore");
+      }
+    },
+    [customUniverses, navigate]
+  );
+
+  const handleSimulate = useCallback(
+    (card) => {
+      const targetUni =
+        (customUniverses || []).find((u) => u.id === card.id) || customUniverses?.[0];
+      if (targetUni && targetUni.realities?.[0]) {
+        navigate(
+          `/simulate/${targetUni.id}/${targetUni.realities[1]?.id || targetUni.realities[0].id}`
+        );
+      } else {
+        navigate("/simulate");
+      }
+    },
+    [customUniverses, navigate]
+  );
+
+  const handleImgError = useCallback((e, fallbackImage) => {
+    if (e.currentTarget.dataset.fallbackApplied) return;
+    e.currentTarget.dataset.fallbackApplied = "1";
+    if (fallbackImage) {
+      e.currentTarget.src = fallbackImage;
+    }
+  }, []);
 
   // Paint 3D transformation matrices for each spread
   const paint = useCallback(() => {
@@ -311,17 +362,79 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
 
   const go = useCallback(
     (to, ease = easeInOut) => {
+      if (n <= 0) return;
       const next = clamp(to, 0, Math.max(0, n - 1));
       if (next !== target.current) {
         target.current = next;
         setIndex(next);
       }
-      const dur = reducedRef.current ? 0 : durationFor(Math.abs(next - pos.current));
-      tween.current = { from: pos.current, to: next, t0: performance.now(), dur, ease };
-      kick();
+      if (width.current > 0) {
+        const dur = reducedRef.current ? 0 : durationFor(Math.abs(next - pos.current));
+        tween.current = { from: pos.current, to: next, t0: performance.now(), dur, ease };
+        kick();
+      } else {
+        pos.current = next;
+        tween.current = null;
+      }
+
+      const track = mobileTrackRef.current;
+      if (track && track.clientWidth > 0) {
+        window.clearTimeout(programmaticTimerRef.current);
+        programmaticScrollRef.current = true;
+        track.scrollTo({
+          left: next * track.clientWidth,
+          behavior: reducedRef.current ? "auto" : "smooth",
+        });
+        programmaticTimerRef.current = window.setTimeout(() => {
+          programmaticScrollRef.current = false;
+        }, reducedRef.current ? 50 : 650);
+      }
     },
     [n, kick]
   );
+
+  // Clamp indices if spreads length shrinks
+  useEffect(() => {
+    const maxIdx = Math.max(0, n - 1);
+    if (target.current > maxIdx) {
+      target.current = maxIdx;
+      pos.current = maxIdx;
+      setIndex(maxIdx);
+    }
+  }, [n]);
+
+  // Keep mobile scroll-snap track aligned across resizes (and >=768px -> <768px)
+  useEffect(() => {
+    const track = mobileTrackRef.current;
+    if (!track) return;
+    let prevW = track.clientWidth;
+    let rafId = 0;
+
+    const syncTrackPosition = () => {
+      const cw = track.clientWidth;
+      if (cw <= 0) {
+        prevW = 0;
+        return;
+      }
+      if (cw !== prevW) {
+        prevW = cw;
+        programmaticScrollRef.current = true;
+        track.scrollLeft = target.current * cw;
+        cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(() => {
+          programmaticScrollRef.current = false;
+        });
+      }
+    };
+
+    const ro = new ResizeObserver(syncTrackPosition);
+    ro.observe(track);
+    return () => {
+      ro.disconnect();
+      cancelAnimationFrame(rafId);
+      window.clearTimeout(programmaticTimerRef.current);
+    };
+  }, []);
 
   // ResizeObserver: measure stage once and store width
   useEffect(() => {
@@ -456,7 +569,7 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
       ref={rootRef}
       tabIndex={0}
       onKeyDown={onKeyDown}
-      className="relative z-20 w-full min-h-[820px] lg:min-h-[920px] flex flex-col justify-between bg-paper overflow-hidden select-none py-10 lg:py-14 outline-none"
+      className="relative z-20 w-full min-h-0 md:min-h-[820px] lg:min-h-[920px] flex flex-col justify-between bg-paper overflow-hidden select-none py-10 lg:py-14 outline-none"
       style={{
         "--jsc-w": "920px",
         "--jsc-h": "580px",
@@ -469,16 +582,16 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
       <div className="max-w-[1440px] w-full mx-auto px-4 sm:px-6 lg:px-12 mb-6 shrink-0 relative z-30">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
           <div>
-            <h2 className="text-3xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-ink leading-none">
+            <h2 className="text-2xl sm:text-4xl lg:text-[44px] font-bold tracking-tight text-ink leading-tight sm:leading-none">
               Step into different possibilities
             </h2>
           </div>
 
           {/* Right Header Navigation Controls */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center justify-between sm:justify-start gap-4 w-full sm:w-auto">
             <Link
               to="/explore"
-              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-accent transition-colors group cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted hover:text-accent transition-colors group cursor-pointer min-h-[44px] md:min-h-0 py-2 md:py-0"
             >
               <span>View all universes</span>
               <ArrowRight size={13} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true" />
@@ -494,7 +607,7 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                 }}
                 disabled={index === 0}
                 aria-label="Previous universe"
-                className="w-9 h-9 rounded-full bg-surface hover:bg-accent text-ink hover:text-accent-ink disabled:opacity-30 disabled:pointer-events-none border border-rule hover:border-accent flex items-center justify-center transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="w-11 h-11 md:w-9 md:h-9 rounded-full bg-surface hover:bg-accent text-ink hover:text-accent-ink disabled:opacity-30 disabled:pointer-events-none border border-rule hover:border-accent flex items-center justify-center transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 <ChevronLeft size={16} aria-hidden="true" />
               </button>
@@ -506,7 +619,7 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                 }}
                 disabled={index === n - 1}
                 aria-label="Next universe"
-                className="w-9 h-9 rounded-full bg-surface hover:bg-accent text-ink hover:text-accent-ink disabled:opacity-30 disabled:pointer-events-none border border-rule hover:border-accent flex items-center justify-center transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
+                className="w-11 h-11 md:w-9 md:h-9 rounded-full bg-surface hover:bg-accent text-ink hover:text-accent-ink disabled:opacity-30 disabled:pointer-events-none border border-rule hover:border-accent flex items-center justify-center transition-colors cursor-pointer active:scale-95 focus-visible:outline-2 focus-visible:outline-focus focus-visible:outline-offset-2"
               >
                 <ChevronRight size={16} aria-hidden="true" />
               </button>
@@ -515,7 +628,7 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
         </div>
       </div>
 
-      {/* 3D Journal / Book Stage Area */}
+      {/* 3D Journal / Book Stage Area (Desktop & Tablet >=768px) */}
       <div
         ref={stageRef}
         data-drag={dragging ? "" : undefined}
@@ -523,7 +636,7 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
         onPointerMove={onPointerMove}
         onPointerUp={onPointerUp}
         onPointerCancel={onPointerUp}
-        className="relative flex-1 w-full flex items-center justify-center cursor-grab active:cursor-grabbing touch-pan-y min-h-[460px] sm:min-h-[520px] lg:min-h-[580px]"
+        className="relative flex-1 w-full hidden md:flex items-center justify-center cursor-grab active:cursor-grabbing touch-pan-y min-h-[460px] sm:min-h-[520px] lg:min-h-[580px]"
       >
         {/* Ambient Floor Shadow under the book */}
         <div
@@ -598,9 +711,7 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                               src={card.image}
                               alt={card.title}
                               draggable={false}
-                              onError={(e) => {
-                                e.currentTarget.src = card.fallbackImage;
-                              }}
+                              onError={(e) => handleImgError(e, card.fallbackImage)}
                               className="w-full h-full object-cover opacity-75 contrast-105 select-none pointer-events-none"
                             />
                             {/* Layered Gradient Overlays */}
@@ -700,13 +811,7 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                if (customUniverses && customUniverses.some(u => u.id === card.id)) {
-                                  navigate(`/explore/${card.id}`);
-                                } else if (customUniverses?.[0]?.id) {
-                                  navigate(`/explore/${customUniverses[0].id}`);
-                                } else {
-                                  navigate('/explore');
-                                }
+                                handleExplore(card);
                               }}
                               className="flex-1 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-accent-ink font-semibold text-xs hover:bg-accent/90 active:scale-[0.98] transition-colors shadow-sm group cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                             >
@@ -718,14 +823,10 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
                               type="button"
                               onClick={(e) => {
                                 e.stopPropagation();
-                                const targetUni = (customUniverses || []).find(u => u.id === card.id) || customUniverses?.[0];
-                                if (targetUni && targetUni.realities?.[0]) {
-                                  navigate(`/simulate/${targetUni.id}/${targetUni.realities[1]?.id || targetUni.realities[0].id}`);
-                                } else {
-                                  navigate('/simulate');
-                                }
+                                handleSimulate(card);
                               }}
                               title="Simulate Divergence"
+                              aria-label="Simulate Divergence"
                               className="w-10 h-10 rounded-btn bg-surface hover:bg-surface/80 border border-rule flex items-center justify-center text-muted hover:text-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                             >
                               <Compass size={16} aria-hidden="true" />
@@ -758,68 +859,217 @@ export const UniverseCarousel = ({ customUniverses = [] }) => {
         </div>
       </div>
 
-      {/* Bottom Spread Indicators & Controls */}
-      <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 mt-4 shrink-0 relative z-30">
-        <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-2">
-          {/* Active Spread Title and Counter */}
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-accent font-semibold tabular-nums">
-              0{index + 1} / 0{n}
-            </span>
-            <span className="w-1 h-1 rounded-full bg-rule" />
-            <span className="text-xs font-semibold text-ink truncate max-w-[200px] sm:max-w-[280px]">
-              {current.title}
-            </span>
-            <span className="text-xs text-muted">
-              ({current.subtitle})
-            </span>
-          </div>
+      {/* Mobile Single-Card Scroll-Snap Carousel (<768px) */}
+      <div
+        ref={mobileTrackRef}
+        onTouchStart={() => {
+          stopAutoPlay();
+          programmaticScrollRef.current = false;
+          window.clearTimeout(programmaticTimerRef.current);
+        }}
+        onPointerDown={() => {
+          stopAutoPlay();
+          programmaticScrollRef.current = false;
+          window.clearTimeout(programmaticTimerRef.current);
+        }}
+        onScrollEnd={() => {
+          programmaticScrollRef.current = false;
+          window.clearTimeout(programmaticTimerRef.current);
+        }}
+        onScroll={() => {
+          const el = mobileTrackRef.current;
+          if (!el || el.clientWidth <= 0 || programmaticScrollRef.current) return;
+          const next = clamp(Math.round(el.scrollLeft / el.clientWidth), 0, Math.max(0, n - 1));
+          if (next !== target.current) {
+            target.current = next;
+            pos.current = next;
+            tween.current = null;
+            setIndex(next);
+          }
+        }}
+        className="md:hidden w-full flex overflow-x-auto snap-x snap-mandatory [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        aria-label="Universes carousel"
+      >
+        {spreads.map((card, i) => (
+          <div
+            key={card.id || i}
+            data-mobile-slide={i}
+            className="w-full shrink-0 snap-center snap-always px-4"
+          >
+            <article className="rounded-card bg-card border border-rule overflow-hidden flex flex-col">
+              {/* Top Visual Cover */}
+              <div className="relative h-52 sm:h-60 w-full overflow-hidden bg-paper-2 flex flex-col justify-between p-4">
+                <div className="absolute inset-0 bg-paper">
+                  <img
+                    src={card.image}
+                    alt={card.title}
+                    draggable={false}
+                    onError={(e) => handleImgError(e, card.fallbackImage)}
+                    className="w-full h-full object-cover opacity-75 contrast-105 select-none pointer-events-none"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-paper via-paper/30 to-paper/60" />
+                </div>
 
-          {/* Interactive Pagination Spread Pills */}
-          <div className="flex items-center gap-2">
-            {spreads.map((_, i) => (
+                <div className="relative z-10 flex items-center justify-between gap-2">
+                  <span className="text-xs font-medium text-accent bg-paper/60 px-2.5 py-1 rounded-md border border-rule truncate max-w-[60%]">
+                    {card.sector}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-paper/75 border border-rule shrink-0">
+                    <span className="w-1.5 h-1.5 rounded-full bg-accent" />
+                    <span className="text-xs font-semibold text-ink">
+                      {card.tag}
+                    </span>
+                  </span>
+                </div>
+
+                <div className="relative z-10 pt-4">
+                  <span className="inline-block px-3 py-1 text-xs text-accent-ink bg-accent font-semibold rounded mb-2">
+                    Divergence active
+                  </span>
+                  <h3 className="text-xl font-black text-ink tracking-tight leading-tight mb-1 line-clamp-2">
+                    {card.title}
+                  </h3>
+                  <p className="text-xs font-semibold text-accent tracking-wide truncate">
+                    {card.subtitle}
+                  </p>
+                </div>
+              </div>
+
+              {/* Bottom Dossier & Actions */}
+              <div className="p-4 bg-paper-2 flex flex-col gap-3 min-w-0">
+                <div className="pb-2.5 border-b border-rule flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 min-w-0">
+                    <GitBranch size={13} className="text-accent shrink-0" aria-hidden="true" />
+                    <span className="text-xs text-muted truncate">
+                      Archive log : {card.id}
+                    </span>
+                  </div>
+                  <span className="text-xs text-accent bg-accent/10 px-2 py-0.5 rounded border border-accent/20 shrink-0">
+                    {card.divergence}
+                  </span>
+                </div>
+
+                <p className="text-xs font-normal leading-relaxed text-muted line-clamp-3">
+                  {card.description}
+                </p>
+
+                <div className="p-3 rounded-md border border-rule/50">
+                  <div className="flex items-center gap-2 mb-1">
+                    <Compass size={12} className="text-purple shrink-0" aria-hidden="true" />
+                    <span className="text-xs font-semibold text-purple">
+                      Branch observation
+                    </span>
+                  </div>
+                  <p className="text-xs italic text-ink/90 leading-snug line-clamp-2">
+                    &ldquo;{card.log}&rdquo;
+                  </p>
+                  <div className="mt-2 pt-2 border-t border-rule/50 flex items-center justify-between gap-2 text-xs text-muted">
+                    <span className="truncate">Anchor: {card.branchPoint}</span>
+                    <span className="text-accent shrink-0">{card.nodes} Nodes</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface/40 border border-rule">
+                  <span className="w-1.5 h-1.5 rounded-full bg-purple shrink-0" aria-hidden="true" />
+                  <span className="text-xs text-muted/80">
+                    Speculative fiction: branch reflects simulated probability.
+                  </span>
+                </div>
+
+                <div className="pt-2.5 border-t border-rule flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    onClick={() => handleExplore(card)}
+                    className="flex-1 min-h-[44px] inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg bg-accent text-accent-ink font-semibold text-xs hover:bg-accent/90 active:scale-[0.98] transition-colors shadow-sm group cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                  >
+                    <span>Explore timeline</span>
+                    <ArrowRight size={13} className="motion-safe:transition-transform motion-safe:group-hover:translate-x-1" aria-hidden="true" />
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => handleSimulate(card)}
+                    aria-label="Simulate Divergence"
+                    title="Simulate Divergence"
+                    className="w-11 h-11 shrink-0 rounded-btn bg-surface hover:bg-surface/80 border border-rule flex items-center justify-center text-muted hover:text-accent transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                  >
+                    <Compass size={16} aria-hidden="true" />
+                  </button>
+                </div>
+              </div>
+            </article>
+          </div>
+        ))}
+      </div>
+
+      {/* Bottom Spread Indicators & Controls */}
+      {current && (
+        <div className="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-10 mt-4 shrink-0 relative z-30">
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 py-2">
+            {/* Active Spread Title and Counter */}
+            <div className="flex flex-wrap md:flex-nowrap items-center justify-center sm:justify-start gap-x-3 gap-y-1 min-w-0 max-w-full">
+              <span className="text-xs text-accent font-semibold tabular-nums shrink-0">
+                0{index + 1} / 0{n}
+              </span>
+              <span className="w-1 h-1 rounded-full bg-rule shrink-0" />
+              <span className="text-xs font-semibold text-ink truncate max-w-[180px] sm:max-w-[280px]">
+                {current.title}
+              </span>
+              <span className="text-xs text-muted truncate max-w-full sm:max-w-[240px] md:max-w-none">
+                ({current.subtitle})
+              </span>
+            </div>
+
+            {/* Interactive Pagination Spread Pills */}
+            <div className="flex items-center gap-0 md:gap-2">
+              {spreads.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => {
+                    stopAutoPlay();
+                    go(i);
+                  }}
+                  aria-label={`Jump to universe ${i + 1}`}
+                  className="group min-w-[44px] min-h-[44px] md:min-w-0 md:min-h-0 flex items-center justify-center cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                >
+                  <span
+                    className={`block transition-colors duration-150 rounded-full ${
+                      i === index
+                        ? "w-7 h-1.5 bg-accent"
+                        : "w-1.5 h-1.5 bg-rule group-hover:bg-muted"
+                    }`}
+                  />
+                </button>
+              ))}
+            </div>
+
+            {/* AutoPlay Pause / Resume Button */}
+            <div className="flex items-center gap-3">
               <button
-                key={i}
                 type="button"
                 onClick={() => {
-                  stopAutoPlay();
-                  go(i);
+                  setIsAutoPlayActive((prev) => !prev);
+                  touched.current = false;
                 }}
-                aria-label={`Jump to universe ${i + 1}`}
-                className={`transition-colors duration-150 rounded-full cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
-                  i === index
-                    ? "w-7 h-1.5 bg-accent"
-                    : "w-1.5 h-1.5 bg-rule hover:bg-muted"
-                }`}
-              />
-            ))}
-          </div>
-
-          {/* AutoPlay Pause / Resume Button */}
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => {
-                setIsAutoPlayActive((prev) => !prev);
-                touched.current = false;
-              }}
-              className="inline-flex items-center gap-1.5 text-xs text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
-            >
-              {isAutoPlayActive ? (
-                <>
-                  <Pause size={12} className="text-accent" aria-hidden="true" />
-                  <span>Autoplay on</span>
-                </>
-              ) : (
-                <>
-                  <Play size={12} aria-hidden="true" />
-                  <span>Paused</span>
-                </>
-              )}
-            </button>
+                className="inline-flex items-center gap-1.5 min-h-[44px] px-3 md:min-h-0 md:px-0 text-xs text-muted hover:text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              >
+                {isAutoPlayActive ? (
+                  <>
+                    <Pause size={12} className="text-accent" aria-hidden="true" />
+                    <span>Autoplay on</span>
+                  </>
+                ) : (
+                  <>
+                    <Play size={12} aria-hidden="true" />
+                    <span>Paused</span>
+                  </>
+                )}
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 };

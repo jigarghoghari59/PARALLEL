@@ -227,7 +227,7 @@ export const AddBranchNode = ({ data }) => {
       onClick={handleClick}
       onKeyDown={handleKeyDown}
       aria-label="Branch from this timeline"
-      className="relative flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-rule hover:border-accent/60 text-xs text-muted hover:text-ink transition-colors cursor-pointer shadow-sm group active:scale-95 select-none focus-visible:outline-2 focus-visible:outline-focus"
+      className="relative flex items-center gap-2 px-3.5 py-1.5 min-h-[44px] lg:min-h-0 rounded-full bg-surface border border-rule hover:border-accent/60 text-xs text-muted hover:text-ink transition-colors cursor-pointer shadow-sm group active:scale-95 select-none focus-visible:outline-2 focus-visible:outline-focus"
     >
       <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none rounded-full" />
       <Handle

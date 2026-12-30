@@ -182,7 +182,7 @@ export default function Simulate() {
           </p>
           <Link
             to="/explore"
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            className="inline-flex items-center gap-2 px-5 py-2.5 min-h-[44px] md:min-h-0 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
             <ArrowLeft size={14} aria-hidden="true" /> Back to explorer
           </Link>
@@ -211,7 +211,7 @@ export default function Simulate() {
     <div className="relative w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-10 py-8 select-none">
       {/* Top Header */}
       <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 mb-8">
-        <div>
+        <div className="min-w-0">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-rule w-fit mb-3">
             <span className="w-1.5 h-1.5 rounded-full bg-accent motion-safe:animate-pulse" />
             <span className="text-xs font-medium text-ink">
@@ -230,12 +230,12 @@ export default function Simulate() {
         <div className="flex flex-wrap items-center gap-2.5">
           {/* Day Switcher */}
           {simulations.length > 1 && (
-            <div className="flex items-center gap-1 bg-surface border border-rule p-1 rounded-full">
+            <div className="flex flex-wrap items-center gap-1 bg-surface border border-rule p-1 rounded-2xl md:rounded-full max-w-full">
               {simulations.map((sim, sIdx) => (
                 <button
                   key={sim.id || sIdx}
                   onClick={() => setActiveSimIndex(sIdx)}
-                  className={`px-3 py-1 rounded-full text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
+                  className={`px-3 py-1 min-h-[44px] md:min-h-0 rounded-full text-xs font-medium transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent ${
                     activeSimIndex === sIdx
                       ? "bg-accent text-accent-ink font-semibold"
                       : "text-muted hover:text-ink"
@@ -251,7 +251,7 @@ export default function Simulate() {
           <button
             onClick={handleGenerateDay}
             disabled={loading}
-            className="px-4 py-2 rounded-full bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule text-xs font-semibold text-ink flex items-center gap-2 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            className="px-4 py-2 min-h-[44px] md:min-h-0 rounded-full bg-surface hover:bg-surface/80 active:bg-paper-2 border border-rule text-xs font-semibold text-ink flex items-center gap-2 transition-colors group disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
             <RefreshCw
               size={13}
@@ -265,7 +265,7 @@ export default function Simulate() {
 
           <Link
             to={`/explore/${universe.id}`}
-            className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 text-xs text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+            className="inline-flex items-center gap-2 px-4 py-2 min-h-[44px] md:min-h-0 whitespace-nowrap rounded-full bg-surface border border-rule hover:border-accent/40 active:bg-paper-2 text-xs text-ink transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
           >
             <ArrowLeft size={13} className="text-accent" aria-hidden="true" />
             <span>Back to explorer</span>
@@ -316,11 +316,11 @@ export default function Simulate() {
                   <div className="w-6 h-6 rounded-md bg-surface border border-rule flex items-center justify-center text-muted shrink-0">
                     <Briefcase size={12} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-muted">
                       Career path
                     </div>
-                    <div className="text-xs font-medium text-ink mt-0.5">
+                    <div className="text-xs font-medium text-ink mt-0.5 break-words">
                       {reality.career || "Robotics Engineer"}
                     </div>
                   </div>
@@ -331,11 +331,11 @@ export default function Simulate() {
                   <div className="w-6 h-6 rounded-md bg-surface border border-rule flex items-center justify-center text-muted shrink-0">
                     <GraduationCap size={12} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-muted">
                       Skills gained
                     </div>
-                    <div className="text-xs font-medium text-ink mt-0.5">
+                    <div className="text-xs font-medium text-ink mt-0.5 break-words">
                       {Array.isArray(reality.skills)
                         ? reality.skills.slice(0, 3).join(", ")
                         : "Mechanical Design, AI"}
@@ -348,11 +348,11 @@ export default function Simulate() {
                   <div className="w-6 h-6 rounded-md bg-surface border border-rule flex items-center justify-center text-muted shrink-0">
                     <Building2 size={12} aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-muted">
                       Industry
                     </div>
-                    <div className="text-xs font-medium text-ink mt-0.5">
+                    <div className="text-xs font-medium text-ink mt-0.5 break-words">
                       {reality.industry || "Automation"}
                     </div>
                   </div>
@@ -363,11 +363,11 @@ export default function Simulate() {
                   <div className="w-6 h-6 rounded-md bg-surface border border-rule flex items-center justify-center text-muted shrink-0">
                     <Lightbulb size={12} className="text-accent" aria-hidden="true" />
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <div className="text-xs text-muted">
                       Outcome
                     </div>
-                    <div className="text-xs font-medium text-ink mt-0.5">
+                    <div className="text-xs font-medium text-ink mt-0.5 break-words">
                       {reality.outcome || "Innovation Leader"}
                     </div>
                   </div>
@@ -380,7 +380,7 @@ export default function Simulate() {
               onClick={() =>
                 navigate(`/universe/${universe.id}/reality/${reality.id}`)
               }
-              className="mt-5 w-full py-2 px-3 rounded-full bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs flex items-center justify-center gap-2 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+              className="mt-5 w-full py-2 px-3 min-h-[44px] md:min-h-0 rounded-full bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs flex items-center justify-center gap-2 transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               <span>Explore this reality</span>
               <ArrowRight size={13} aria-hidden="true" />
@@ -430,7 +430,7 @@ export default function Simulate() {
                 <button
                   onClick={handleGenerateDay}
                   disabled={loading}
-                  className="px-5 py-2.5 rounded-full bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs inline-flex items-center gap-2 cursor-pointer transition-transform whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
+                  className="px-5 py-2.5 min-h-[44px] md:min-h-0 rounded-full bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs inline-flex items-center gap-2 cursor-pointer transition-transform whitespace-nowrap focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
                 >
                   <Play size={13} className="fill-current" aria-hidden="true" />
                   <span>Simulate this day</span>
@@ -446,7 +446,7 @@ export default function Simulate() {
                       initial={{ opacity: 0, y: 8 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ duration: 0.25, delay: idx * 0.05 }}
-                      className="relative z-10 flex items-center justify-between gap-3 sm:gap-4 group border-b border-rule/50 pb-3 last:border-b-0 last:pb-0"
+                      className="relative z-10 flex flex-col md:flex-row md:items-center md:justify-between gap-3 md:gap-4 group border-b border-rule/50 pb-4 md:pb-3 last:border-b-0 last:pb-0"
                     >
                       {/* Left: Time string */}
                       <div className="flex items-center gap-2 shrink-0">
@@ -457,7 +457,7 @@ export default function Simulate() {
                       </div>
 
                       {/* Center: Icon + Content */}
-                      <div className="flex items-start gap-2.5 flex-1 min-w-0 pr-2">
+                      <div className="flex items-start gap-2.5 w-full md:w-auto md:flex-1 min-w-0 md:pr-2">
                         <div className="w-7 h-7 rounded-md bg-surface border border-rule flex items-center justify-center shrink-0 mt-0.5">
                           {getTimelineIcon(entry.time, entry.title, entry.iconType)}
                         </div>
@@ -473,7 +473,7 @@ export default function Simulate() {
                       </div>
 
                       {/* Right: Rectangular Photo Thumbnail */}
-                      <div className="w-20 sm:w-24 h-12 sm:h-14 rounded-lg overflow-hidden bg-paper-3 border border-rule shrink-0 relative">
+                      <div className="w-full h-36 sm:h-40 md:w-24 md:h-14 rounded-lg overflow-hidden bg-paper-3 border border-rule shrink-0 relative">
                         <img
                           src={
                             entry.image ||
@@ -502,34 +502,34 @@ export default function Simulate() {
 
             <div className="space-y-2.5 text-xs divide-y divide-rule/60">
               {/* Career */}
-              <div className="flex items-center justify-between text-muted pt-1">
-                <span>Career</span>
-                <span className="font-medium text-ink">
+              <div className="flex flex-wrap md:flex-nowrap items-start md:items-center justify-between gap-3 text-muted pt-1">
+                <span className="shrink-0">Career</span>
+                <span className="font-medium text-ink text-right min-w-0 break-words">
                   {overview.career}
                 </span>
               </div>
 
               {/* Location */}
-              <div className="flex items-center justify-between text-muted pt-2">
-                <span>Location</span>
-                <span className="font-medium text-ink">
+              <div className="flex flex-wrap md:flex-nowrap items-start md:items-center justify-between gap-3 text-muted pt-2">
+                <span className="shrink-0">Location</span>
+                <span className="font-medium text-ink text-right min-w-0 break-words">
                   {overview.location}
                 </span>
               </div>
 
               {/* Lifestyle */}
-              <div className="flex items-center justify-between text-muted pt-2">
-                <span>Lifestyle</span>
-                <span className="font-medium text-ink">
+              <div className="flex flex-wrap md:flex-nowrap items-start md:items-center justify-between gap-3 text-muted pt-2">
+                <span className="shrink-0">Lifestyle</span>
+                <span className="font-medium text-ink text-right min-w-0 break-words">
                   {overview.lifestyle}
                 </span>
               </div>
 
               {/* Happiness with progress bar */}
               <div className="pt-2">
-                <div className="flex items-center justify-between text-muted mb-1">
-                  <span>Satisfaction rate</span>
-                  <span className="font-medium text-ink tabular-nums">
+                <div className="flex flex-wrap md:flex-nowrap items-start md:items-center justify-between gap-3 text-muted mb-1">
+                  <span className="shrink-0">Satisfaction rate</span>
+                  <span className="font-medium text-ink tabular-nums text-right min-w-0">
                     {overview.happiness}
                   </span>
                 </div>
@@ -570,7 +570,7 @@ export default function Simulate() {
                     className="text-accent shrink-0 mt-0.5"
                     aria-hidden="true"
                   />
-                  <span>{highlight}</span>
+                  <span className="min-w-0 break-words">{highlight}</span>
                 </div>
               ))}
             </div>

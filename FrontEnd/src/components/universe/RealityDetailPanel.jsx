@@ -81,11 +81,11 @@ export const RealityDetailPanel = ({
       ];
 
   return (
-    <div className="w-full h-full bg-card border border-rule rounded-card overflow-hidden flex flex-col relative select-none">
+    <div className="w-full flex-1 min-h-0 lg:h-full bg-card border border-rule rounded-t-2xl lg:rounded-card overflow-hidden flex flex-col relative select-none">
       <div className="absolute inset-x-0 top-0 h-[1.5px] bg-gradient-to-r from-transparent via-white/15 to-transparent pointer-events-none z-20" />
 
       {/* Top Banner Image with Overlay Badge */}
-      <div className="relative w-full h-40 sm:h-44 overflow-hidden shrink-0 bg-paper">
+      <div className="relative w-full h-32 sm:h-40 lg:h-44 overflow-hidden shrink-0 bg-paper">
         <img
           src={bannerImage}
           alt={reality.name}
@@ -105,7 +105,7 @@ export const RealityDetailPanel = ({
         {onClose && (
           <button
             onClick={onClose}
-            className="absolute top-3 right-3 w-7 h-7 rounded-full bg-paper/90 border border-rule flex items-center justify-center text-muted hover:text-ink transition-colors focus-visible:outline-2 focus-visible:outline-focus cursor-pointer"
+            className="absolute top-2.5 right-2.5 lg:top-3 lg:right-3 w-11 h-11 lg:w-7 lg:h-7 rounded-full bg-paper/90 border border-rule flex items-center justify-center text-muted hover:text-ink transition-colors focus-visible:outline-2 focus-visible:outline-focus cursor-pointer"
             aria-label="Close reality inspector"
           >
             <X size={14} aria-hidden="true" />
@@ -114,7 +114,7 @@ export const RealityDetailPanel = ({
       </div>
 
       {/* Panel Scrollable Content */}
-      <div className="flex-1 overflow-y-auto px-5 py-4 space-y-4">
+      <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain px-5 py-4 space-y-4">
         {/* Title & Metadata */}
         <div>
           <h2 className="text-xl font-bold text-ink tracking-tight leading-snug">
@@ -146,7 +146,7 @@ export const RealityDetailPanel = ({
             </div>
             <button
               onClick={handleExploreReality}
-              className="text-xs text-accent hover:underline flex items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+              className="text-xs text-accent hover:underline flex items-center gap-1 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus min-h-[44px] lg:min-h-0 px-2 -mr-2 lg:px-0 lg:mr-0"
             >
               <span>Full timeline</span>
               <ExternalLink size={10} aria-hidden="true" />
@@ -233,7 +233,7 @@ export const RealityDetailPanel = ({
 
         <button
           onClick={handleExploreReality}
-          className="w-full flex items-center justify-center gap-2 py-2.5 rounded-lg bg-accent hover:bg-accent-muted text-accent-ink font-semibold text-xs transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+          className="w-full flex items-center justify-center gap-2 py-2.5 min-h-[44px] lg:min-h-0 rounded-lg bg-accent hover:bg-accent-muted text-accent-ink font-semibold text-xs transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
         >
           <span>Explore reality details</span>
           <ArrowRight size={13} aria-hidden="true" />
@@ -242,7 +242,7 @@ export const RealityDetailPanel = ({
         <div className="grid grid-cols-2 gap-2">
           <button
             onClick={handleSimulateDay}
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-paper hover:bg-surface border border-rule hover:border-accent/40 text-ink font-medium text-xs transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+            className="flex items-center justify-center gap-1.5 py-2 px-2 min-h-[44px] lg:min-h-0 rounded-lg bg-paper hover:bg-surface border border-rule hover:border-accent/40 text-ink font-medium text-xs transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
           >
             <Clock size={12} className="text-accent" aria-hidden="true" />
             <span className="truncate">Simulate day</span>
@@ -250,7 +250,7 @@ export const RealityDetailPanel = ({
 
           <button
             onClick={handleCompare}
-            className="flex items-center justify-center gap-1.5 py-2 px-2 rounded-lg bg-paper hover:bg-surface border border-rule hover:border-accent/40 text-ink font-medium text-xs transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+            className="flex items-center justify-center gap-1.5 py-2 px-2 min-h-[44px] lg:min-h-0 rounded-lg bg-paper hover:bg-surface border border-rule hover:border-accent/40 text-ink font-medium text-xs transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
           >
             <Scale size={12} className="text-accent" aria-hidden="true" />
             <span className="truncate">Compare</span>
@@ -260,7 +260,7 @@ export const RealityDetailPanel = ({
         {onExploreMoreBranches && (
           <button
             onClick={() => onExploreMoreBranches(reality)}
-            className="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-paper hover:bg-surface border border-rule hover:border-accent/40 text-ink font-medium text-xs transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus whitespace-nowrap"
+            className="w-full flex items-center justify-center gap-2 py-2 min-h-[44px] lg:min-h-0 rounded-lg bg-paper hover:bg-surface border border-rule hover:border-accent/40 text-ink font-medium text-xs transition-colors active:scale-95 cursor-pointer focus-visible:outline-2 focus-visible:outline-focus whitespace-nowrap"
           >
             <GitBranch size={13} className="text-accent" aria-hidden="true" />
             <span>Branch timeline</span>

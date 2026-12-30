@@ -95,11 +95,11 @@ export function PerspectiveView({
         </div>
 
         {/* Time Filter Pill */}
-        <div className="relative">
+        <div className="relative self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setTimeDropdownOpen(!timeDropdownOpen)}
-            className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
+            className="inline-flex items-center gap-2 px-3.5 py-1.5 min-h-[44px] lg:min-h-0 rounded-full bg-surface border border-rule hover:border-accent/40 text-xs font-medium text-ink transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-focus"
           >
             <Clock size={13} className="text-muted" aria-hidden="true" />
             <span>{timeFilter}</span>
@@ -113,7 +113,7 @@ export function PerspectiveView({
           </button>
 
           {timeDropdownOpen && (
-            <div className="absolute right-0 mt-1.5 w-44 rounded-xl bg-card border border-rule shadow-xl p-1.5 z-50">
+            <div className="absolute left-0 sm:left-auto sm:right-0 mt-1.5 w-44 rounded-xl bg-card border border-rule shadow-xl p-1.5 z-50">
               {timeOptions.map((opt) => (
                 <button
                   key={opt}
@@ -122,7 +122,7 @@ export function PerspectiveView({
                     onTimeFilterChange?.(opt);
                     setTimeDropdownOpen(false);
                   }}
-                  className={`w-full text-left px-3 py-1.5 rounded-lg text-xs font-medium transition-colors cursor-pointer ${
+                  className={`w-full text-left px-3 py-1.5 min-h-[44px] lg:min-h-0 flex items-center rounded-lg text-xs font-medium transition-colors cursor-pointer ${
                     timeFilter === opt
                       ? "bg-accent/15 text-accent"
                       : "text-muted hover:text-ink hover:bg-surface"
@@ -146,14 +146,14 @@ export function PerspectiveView({
               key={p.id}
               whileHover={{ y: -4, transition: { duration: 0.2 } }}
               onClick={() => setActivePerspectiveIndex(idx)}
-              className={`rounded-2xl border p-5 bg-card/80 backdrop-blur-sm flex flex-col justify-between cursor-pointer transition-colors shadow-md group ${
+              className={`min-w-0 rounded-2xl border p-5 bg-card/80 backdrop-blur-sm flex flex-col justify-between cursor-pointer transition-colors shadow-md group ${
                 isActive
                   ? "border-accent ring-1 ring-accent shadow-[0_0_24px_rgba(200,233,169,0.2)]"
                   : "border-rule hover:border-rule/80 hover:bg-card"
               }`}
             >
-              <div>
-                <div className="flex items-center justify-between mb-3">
+              <div className="min-w-0">
+                <div className="flex items-center justify-between gap-2 flex-wrap mb-3">
                   <span
                     className={`px-2.5 py-0.5 rounded-full text-[11px] font-semibold border ${
                       isActive
@@ -198,8 +198,8 @@ export function PerspectiveView({
                 </div>
               </div>
 
-              <div className="pt-4 border-t border-rule/50 mt-4 flex items-center justify-between text-xs">
-                <span className="text-muted font-medium">Trajectory: {p.velocity}</span>
+              <div className="pt-4 border-t border-rule/50 mt-4 flex items-center justify-between gap-2 flex-wrap text-xs">
+                <span className="text-muted font-medium min-w-0">Trajectory: {p.velocity}</span>
                 <button
                   type="button"
                   onClick={(e) => {
@@ -208,7 +208,7 @@ export function PerspectiveView({
                       `/universe/${universe?.id || "uni-computer-eng-01"}/reality/${p.realityId}`
                     );
                   }}
-                  className="flex items-center gap-1 text-accent font-semibold hover:underline"
+                  className="inline-flex items-center justify-end gap-1 text-accent font-semibold hover:underline cursor-pointer shrink-0 min-h-[44px] min-w-[44px] lg:min-h-0 lg:min-w-0 px-2 -mr-2 lg:px-0 lg:mr-0"
                 >
                   <span>Explore</span>
                   <ArrowRight size={12} aria-hidden="true" />
