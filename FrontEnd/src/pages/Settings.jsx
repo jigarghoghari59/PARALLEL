@@ -23,7 +23,9 @@ import {
   BarChart3,
 } from "lucide-react";
 import { useUniverse } from "../context/UniverseContext";
+import { useAuth } from "../context/AuthContext";
 import { settingsService } from "../services/settingsService";
+import { api } from "../services/apiClient";
 import { Modal } from "../components/common/Modal";
 
 const TABS = [
@@ -62,6 +64,7 @@ const TABS = [
 export default function Settings() {
   const navigate = useNavigate();
   const { universes, refresh } = useUniverse();
+  const { user, isAuthenticated, isConfigured, signOut } = useAuth();
 
   // Active navigation tab
   const [activeTab, setActiveTab] = useState("profile");
@@ -75,19 +78,34 @@ export default function Settings() {
 
   // Modals state
   const [clearDataModalOpen, setClearDataModalOpen] = useState(false);
+  const [deleteAccountModalOpen, setDeleteAccountModalOpen] = useState(false);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
+  const [deleteError, setDeleteError] = useState("");
+  const [deletingAccount, setDeletingAccount] = useState(false);
   const [creditsModalOpen, setCreditsModalOpen] = useState(false);
   const [toastMessage, setToastMessage] = useState(null);
 
   // Edit Profile form state
   const [editForm, setEditForm] = useState({
-    name: profile.name || "Jigar Ghoghari",
-    email: profile.email || "jigar@example.com",
+    name: profile.name || "",
+    email: profile.email || "",
     role: profile.role || "Explorer",
-    bio: profile.bio || "Chrononaut mapping counterfactual life trajectories across divergent causal graphs.",
+    bio: profile.bio || "",
     avatar: profile.avatar || "",
   });
   const [isDirty, setIsDirty] = useState(false);
   const fileInputRef = useRef(null);
+
+  // Keep Settings identity synced with the signed-in AuthContext user
+  useEffect(() => {
+    if (!user) return;
+    const syncedName = user.name || user.user_metadata?.full_name || profile.name || "";
+    const syncedEmail = user.email || profile.email || "";
+    setProfile((prev) => ({ ...prev, name: syncedName, email: syncedEmail }));
+    if (!isDirty) {
+      setEditForm((prev) => ({ ...prev, name: syncedName, email: syncedEmail }));
+    }
+  }, [user, isDirty]);
 
   // Synchronize profile changes from external events
   useEffect(() => {
@@ -111,7 +129,7 @@ export default function Settings() {
   // Compute live statistics
   const universesCount = universes?.length || 0;
   const totalBranchesCount = useMemo(() => {
-    if (!universes || universes.length === 0) return 24;
+    if (!universes || universes.length === 0) return 0;
     return universes.reduce((acc, u) => {
       const realityCount = u.realities?.length || 0;
       const eventCount =
@@ -160,10 +178,10 @@ export default function Settings() {
   // Discard profile edits
   const handleDiscardProfile = () => {
     setEditForm({
-      name: profile.name || "Jigar Ghoghari",
-      email: profile.email || "jigar@example.com",
+      name: profile.name || "",
+      email: profile.email || "",
       role: profile.role || "Explorer",
-      bio: profile.bio || "Chrononaut mapping counterfactual life trajectories across divergent causal graphs.",
+      bio: profile.bio || "",
       avatar: profile.avatar || "",
     });
     setIsDirty(false);
@@ -194,7 +212,7 @@ export default function Settings() {
   const handleRemoveAvatar = () => {
     setEditForm((prev) => ({
       ...prev,
-      avatar: "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85",
+      avatar: "",
     }));
     setIsDirty(true);
   };
@@ -216,6 +234,31 @@ export default function Settings() {
     refresh();
     setStorageUsage(settingsService.getStorageUsage());
     triggerToast("All multiverse repositories cleared");
+  };
+
+  // Delete account handler (calls backend DELETE /api/account with verified JWT)
+  const handleConfirmDeleteAccount = async () => {
+    setDeleteError("");
+    if (deleteConfirmText.trim().toUpperCase() !== "DELETE") {
+      setDeleteError("Please type DELETE to confirm permanent account removal.");
+      return;
+    }
+
+    setDeletingAccount(true);
+    try {
+      await api.deleteAccount();
+      try {
+        await signOut();
+      } catch {
+        // Session may already be invalidated after account deletion
+      }
+      setDeleteAccountModalOpen(false);
+      navigate("/login", { replace: true });
+    } catch (err) {
+      setDeleteError(err.message || "Unable to delete account. Please try again.");
+    } finally {
+      setDeletingAccount(false);
+    }
   };
 
   return (
@@ -251,32 +294,37 @@ export default function Settings() {
           {/* User Account Capsule */}
           <div className="bg-card border border-rule rounded-card p-4">
             <div className="flex items-center gap-3">
-              <div className="relative w-12 h-12 rounded-full border border-rule overflow-hidden bg-paper-3 shrink-0">
-                <img
-                  src={
-                    profile.avatar ||
-                    "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85"
-                  }
-                  alt={profile.name}
-                  className="w-full h-full object-cover"
-                />
+              <div className="relative w-12 h-12 rounded-full border border-rule overflow-hidden bg-paper-3 shrink-0 flex items-center justify-center">
+                {profile.avatar ? (
+                  <img
+                    src={profile.avatar}
+                    alt={profile.name || "Explorer"}
+                    className="w-full h-full object-cover"
+                  />
+                ) : (
+                  <User size={20} className="text-muted" aria-hidden="true" />
+                )}
               </div>
 
               <div className="min-w-0 flex-1">
                 <div className="flex items-center gap-1.5 font-bold text-sm text-ink truncate">
-                  <span className="truncate">{profile.name}</span>
+                  <span className="truncate">{profile.name || "Anonymous Explorer"}</span>
                   <span className="w-1.5 h-1.5 rounded-full bg-accent shrink-0" />
                 </div>
-                <div className="text-[11px] text-muted truncate">
-                  {profile.email}
-                </div>
-                <div className="mt-1 flex flex-wrap items-center gap-2">
+                {profile.email && (
+                  <div className="text-[11px] text-muted truncate">
+                    {profile.email}
+                  </div>
+                )}
+                <div className="mt-1 flex items-center gap-2">
                   <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-surface border border-rule text-xs font-medium text-accent">
                     {profile.role || "Explorer"}
                   </span>
-                  <span className="text-xs text-muted">
-                    Joined {profile.joined || "Oct 2025"}
-                  </span>
+                  {profile.joined && (
+                    <span className="text-xs text-muted">
+                      Joined {profile.joined}
+                    </span>
+                  )}
                 </div>
               </div>
             </div>
@@ -334,18 +382,18 @@ export default function Settings() {
             <div className="flex items-center justify-between text-xs">
               <span className="text-muted font-medium">Repository footprint</span>
               <span className="text-ink font-semibold tabular-nums">
-                {storageUsage.formatted || "12.5 MB"}
+                {storageUsage.formatted || "0 B"}
               </span>
             </div>
             <div className="w-full h-1.5 rounded-full bg-surface overflow-hidden">
               <div
                 className="h-full bg-accent rounded-full"
-                style={{ width: "28%" }}
+                style={{ width: `${storageUsage.percent ?? 0}%` }}
               />
             </div>
             <div className="flex items-center justify-between text-xs text-muted pt-1">
               <span>Local storage</span>
-              <span className="text-accent font-medium">Active</span>
+              <span className="text-accent font-medium">{storageUsage.percent ?? 0}% of ~5 MB</span>
             </div>
           </div>
         </aside>
@@ -370,16 +418,16 @@ export default function Settings() {
 
               {/* Avatar Uploader Row */}
               <div className="flex flex-col sm:flex-row items-start sm:items-center gap-4 pb-5 border-b border-rule">
-                <div className="relative w-16 h-16 rounded-full overflow-hidden bg-paper-3 border border-rule shrink-0">
-                  <img
-                    src={
-                      editForm.avatar ||
-                      profile.avatar ||
-                      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=600&q=85"
-                    }
-                    alt="Avatar Preview"
-                    className="w-full h-full object-cover"
-                  />
+                <div className="relative w-16 h-16 rounded-full overflow-hidden bg-paper-3 border border-rule shrink-0 flex items-center justify-center">
+                  {editForm.avatar || profile.avatar ? (
+                    <img
+                      src={editForm.avatar || profile.avatar}
+                      alt="Avatar Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  ) : (
+                    <User size={24} className="text-muted" aria-hidden="true" />
+                  )}
                 </div>
 
                 <div className="space-y-1.5 flex-1 min-w-0">
@@ -433,8 +481,8 @@ export default function Settings() {
                         setEditForm((prev) => ({ ...prev, name: e.target.value }));
                         setIsDirty(true);
                       }}
-                      className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 min-h-[44px] md:min-h-0 text-base md:text-xs text-ink outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
-                      placeholder="e.g. Jigar Ghoghari"
+                      className="w-full bg-surface border border-rule focus:border-accent rounded-input px-3 py-2 text-xs text-ink outline-none transition-colors focus-visible:ring-1 focus-visible:ring-accent"
+                      placeholder="Your name"
                     />
                   </div>
 
@@ -784,6 +832,31 @@ export default function Settings() {
                     <span>Purge everything</span>
                   </button>
                 </div>
+
+                {isConfigured && isAuthenticated && (
+                  <div className="py-3 border-t border-rule flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div className="space-y-0.5">
+                      <div className="text-xs font-semibold text-red-300">
+                        Delete account
+                      </div>
+                      <div className="text-xs text-muted leading-relaxed">
+                        Permanently delete your Parallel account ({user?.email}) and all cloud universes, realities, timelines, simulations, and bookmarks.
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={() => {
+                        setDeleteConfirmText("");
+                        setDeleteError("");
+                        setDeleteAccountModalOpen(true);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-btn bg-red-500/10 hover:bg-red-500/20 border border-red-500/40 text-xs font-semibold text-red-300 transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-red-400"
+                    >
+                      <Trash2 size={13} aria-hidden="true" />
+                      <span>Delete account</span>
+                    </button>
+                  </div>
+                )}
               </div>
             </div>
           )}
@@ -841,7 +914,7 @@ export default function Settings() {
                     <Database size={14} aria-hidden="true" />
                   </div>
                   <div className="text-2xl font-black text-ink tabular-nums">
-                    {storageUsage.formatted || "12.5 MB"}
+                    {storageUsage.formatted || "0 B"}
                   </div>
                   <div className="text-xs font-medium text-muted mt-0.5">
                     Cache consumed
@@ -856,12 +929,14 @@ export default function Settings() {
               <div className="py-3 border-t border-rule space-y-2">
                 <div className="flex items-center justify-between text-xs">
                   <span className="font-semibold text-ink">Client storage quota usage</span>
-                  <span className="text-accent font-semibold">Optimal</span>
+                  <span className="text-accent font-semibold tabular-nums">
+                    {storageUsage.percent ?? 0}% used
+                  </span>
                 </div>
                 <div className="w-full h-1.5 rounded-full bg-paper-3 overflow-hidden">
                   <div
                     className="h-full bg-accent rounded-full"
-                    style={{ width: "24%" }}
+                    style={{ width: `${storageUsage.percent ?? 0}%` }}
                   />
                 </div>
                 <p className="text-xs text-muted leading-relaxed">
@@ -1010,6 +1085,64 @@ export default function Settings() {
               className="inline-flex items-center justify-center min-h-[44px] md:min-h-0 px-4 py-2 rounded-btn bg-accent hover:bg-accent/90 active:scale-[0.98] text-accent-ink font-semibold text-xs transition-transform cursor-pointer focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-accent"
             >
               Purge everything
+            </button>
+          </div>
+        </div>
+      </Modal>
+
+      {/* MODAL 1B: DELETE ACCOUNT CONFIRMATION */}
+      <Modal
+        open={deleteAccountModalOpen}
+        onClose={() => {
+          if (!deletingAccount) setDeleteAccountModalOpen(false);
+        }}
+        title="Delete Account Permanently"
+        maxWidth="max-w-md"
+      >
+        <div className="space-y-4 pt-1">
+          <div className="flex items-start gap-3 p-3.5 rounded-card bg-red-500/10 border border-red-500/30">
+            <AlertTriangle size={16} className="text-red-300 shrink-0 mt-0.5" aria-hidden="true" />
+            <div className="text-xs text-muted leading-relaxed">
+              This permanently removes your account and cascades to delete all cloud universes,
+              realities, timeline events, simulations, comparisons, and bookmarks. This cannot be undone.
+            </div>
+          </div>
+
+          {deleteError && (
+            <div className="rounded-btn border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-300">
+              {deleteError}
+            </div>
+          )}
+
+          <div>
+            <label htmlFor="delete-account-confirm" className="block text-xs font-medium text-muted mb-1.5">
+              Type <span className="text-ink font-semibold">DELETE</span> to confirm
+            </label>
+            <input
+              id="delete-account-confirm"
+              type="text"
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
+              placeholder="DELETE"
+              autoComplete="off"
+              className="w-full rounded-btn bg-surface border border-rule px-3 py-2 text-sm text-ink focus:outline-none focus:border-red-400"
+            />
+          </div>
+
+          <div className="flex items-center justify-end gap-3 pt-2">
+            <button
+              onClick={() => setDeleteAccountModalOpen(false)}
+              disabled={deletingAccount}
+              className="px-4 py-2 rounded-btn border border-rule bg-surface hover:bg-surface/80 text-xs font-medium text-muted hover:text-ink transition-colors cursor-pointer disabled:opacity-50"
+            >
+              Cancel
+            </button>
+            <button
+              onClick={handleConfirmDeleteAccount}
+              disabled={deletingAccount || deleteConfirmText.trim().toUpperCase() !== "DELETE"}
+              className="px-4 py-2 rounded-btn bg-red-500/80 hover:bg-red-500 text-white font-semibold text-xs transition-colors cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+            >
+              {deletingAccount ? "Deleting..." : "Delete account"}
             </button>
           </div>
         </div>

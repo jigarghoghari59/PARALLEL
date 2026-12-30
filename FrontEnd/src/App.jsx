@@ -3,6 +3,8 @@ import gsap from 'gsap';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
 import { AppLayout } from './components/layout/AppLayout';
 import { UniverseProvider } from './context/UniverseContext';
+import { AuthProvider } from './context/AuthContext';
+import { AuthTransitionOverlay } from './components/auth/AuthTransitionOverlay';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { ParallelLoader } from './components/common/ParallelLoader';
 import LandingPage from './pages/LandingPage';
@@ -14,6 +16,9 @@ import Simulate from './pages/Simulate';
 import Saved from './pages/Saved';
 import Settings from './pages/Settings';
 import Legal from './pages/Legal';
+import SentenceAuth from './pages/SentenceAuth';
+import ForgotPassword from './pages/ForgotPassword';
+import ResetPassword from './pages/ResetPassword';
 import NotFound from './pages/NotFound';
 
 const App = () => {
@@ -53,28 +58,47 @@ const App = () => {
       />
       <div ref={appContentRef} className="w-full min-h-dvh">
         <Router>
-          <UniverseProvider>
-            <AppLayout>
+          <AuthProvider>
+            <UniverseProvider>
+              <AuthTransitionOverlay />
               <Routes>
-                <Route path="/" element={<LandingPage isLoaded={isLoaded} />} />
-                <Route path="/create" element={<CreateUniverse />} />
-                <Route path="/explore" element={<Explorer />} />
-                <Route path="/explore/:universeId" element={<Explorer />} />
-                <Route path="/universe/:universeId" element={<Explorer />} />
-                <Route path="/universe/:universeId/reality/:realityId" element={<TimelineDetails />} />
-                <Route path="/compare" element={<Compare />} />
-                <Route path="/simulate" element={<Simulate />} />
-                <Route path="/simulate/:universeId" element={<Simulate />} />
-                <Route path="/simulate/:universeId/:realityId" element={<Simulate />} />
-                <Route path="/saved" element={<Saved />} />
-                <Route path="/archive" element={<Saved />} />
-                <Route path="/settings" element={<Settings />} />
-                <Route path="/legal" element={<Legal />} />
+                {/* Standalone Finish-the-sentence auth routes (outside AppLayout; stays mounted across /login <-> /signup) */}
+                <Route element={<SentenceAuth />}>
+                  <Route path="/login" element={null} />
+                  <Route path="/signup" element={null} />
+                </Route>
 
-                <Route path="*" element={<NotFound />} />
+                {/* Main app routes inside AppLayout */}
+                <Route
+                  path="*"
+                  element={
+                    <AppLayout>
+                      <Routes>
+                        <Route path="/" element={<LandingPage isLoaded={isLoaded} />} />
+                        <Route path="/dashboard" element={<Explorer />} />
+                        <Route path="/forgot-password" element={<ForgotPassword />} />
+                        <Route path="/reset-password" element={<ResetPassword />} />
+                        <Route path="/legal" element={<Legal />} />
+                        <Route path="/create" element={<CreateUniverse />} />
+                        <Route path="/explore" element={<Explorer />} />
+                        <Route path="/explore/:universeId" element={<Explorer />} />
+                        <Route path="/universe/:universeId" element={<Explorer />} />
+                        <Route path="/universe/:universeId/reality/:realityId" element={<TimelineDetails />} />
+                        <Route path="/compare" element={<Compare />} />
+                        <Route path="/simulate" element={<Simulate />} />
+                        <Route path="/simulate/:universeId" element={<Simulate />} />
+                        <Route path="/simulate/:universeId/:realityId" element={<Simulate />} />
+                        <Route path="/saved" element={<Saved />} />
+                        <Route path="/archive" element={<Saved />} />
+                        <Route path="/settings" element={<Settings />} />
+                        <Route path="*" element={<NotFound />} />
+                      </Routes>
+                    </AppLayout>
+                  }
+                />
               </Routes>
-            </AppLayout>
-          </UniverseProvider>
+            </UniverseProvider>
+          </AuthProvider>
         </Router>
       </div>
     </ErrorBoundary>
