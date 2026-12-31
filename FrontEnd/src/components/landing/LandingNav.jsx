@@ -136,12 +136,71 @@ export const LandingNav = () => {
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, [profileMenuOpen]);
 
-  // Close menus on route change
+  // Close menus on route or search query change
   useEffect(() => {
     setMobileMenuOpen(false);
     setShowNotifications(false);
     setProfileMenuOpen(false);
-  }, [location.pathname]);
+  }, [location.pathname, location.search]);
+
+  // Lock background & Lenis scroll while mobile drawer is open, auto-close at >=768px
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const prevBodyOverflow = document.body.style.overflow;
+    const prevHtmlOverflow = document.documentElement.style.overflow;
+    const prevBodyOverscroll = document.body.style.overscrollBehavior;
+    const prevHtmlOverscroll = document.documentElement.style.overscrollBehavior;
+
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+    document.documentElement.style.overscrollBehavior = "none";
+
+    const mq = window.matchMedia("(min-width: 768px)");
+    const handleMediaChange = (e) => {
+      if (e.matches) setMobileMenuOpen(false);
+    };
+    if (mq.matches) {
+      setMobileMenuOpen(false);
+    }
+    mq.addEventListener("change", handleMediaChange);
+
+    return () => {
+      document.body.style.overflow = prevBodyOverflow;
+      document.documentElement.style.overflow = prevHtmlOverflow;
+      document.body.style.overscrollBehavior = prevBodyOverscroll;
+      document.documentElement.style.overscrollBehavior = prevHtmlOverscroll;
+      mq.removeEventListener("change", handleMediaChange);
+    };
+  }, [mobileMenuOpen]);
+
+  // Close notification popover on outside pointerdown
+  useEffect(() => {
+    if (!showNotifications) return;
+    const handlePointerDown = (e) => {
+      if (notificationsRef.current && !notificationsRef.current.contains(e.target)) {
+        setShowNotifications(false);
+      }
+    };
+    document.addEventListener("pointerdown", handlePointerDown);
+    return () => document.removeEventListener("pointerdown", handlePointerDown);
+  }, [showNotifications]);
+
+  const toggleNotifications = () => {
+    setShowNotifications((prev) => {
+      const next = !prev;
+      if (next) setMobileMenuOpen(false);
+      return next;
+    });
+  };
+
+  const toggleMobileMenu = () => {
+    setMobileMenuOpen((prev) => {
+      const next = !prev;
+      if (next) setShowNotifications(false);
+      return next;
+    });
+  };
 
   const handleSearchSubmit = (e) => {
     e.preventDefault();
